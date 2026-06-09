@@ -14,12 +14,12 @@ import {
 } from "../theme-tokens";
 
 describe("theme token CSS variable refs", () => {
-  it("tokens.ink is a CSS var reference, not a hex", () => {
-    expect(tokens.ink).toBe("var(--ink)");
+  it("tokens.text.primary is a CSS var reference, not a hex", () => {
+    expect(tokens.text.primary).toBe("var(--ink)");
   });
 
-  it("tokens.paper references --paper", () => {
-    expect(tokens.paper).toBe("var(--paper)");
+  it("tokens.background.primary references --paper", () => {
+    expect(tokens.background.primary).toBe("var(--paper)");
   });
 
   it("fontMono references --font-mono CSS variable", () => {
@@ -129,17 +129,17 @@ describe("fmtYearMonth", () => {
 
 describe("amtColor", () => {
   it("returns green for positive amounts", () => {
-    expect(amtColor(10)).toBe(tokens.green);
-    expect(amtColor(0.01)).toBe(tokens.green);
+    expect(amtColor(10)).toBe(tokens.accent.success);
+    expect(amtColor(0.01)).toBe(tokens.accent.success);
   });
 
   it("returns accent (red) for negative amounts", () => {
-    expect(amtColor(-10)).toBe(tokens.accent);
-    expect(amtColor(-0.01)).toBe(tokens.accent);
+    expect(amtColor(-10)).toBe(tokens.accent.danger);
+    expect(amtColor(-0.01)).toBe(tokens.accent.danger);
   });
 
   it("returns inkMute for zero", () => {
-    expect(amtColor(0)).toBe(tokens.inkMute);
+    expect(amtColor(0)).toBe(tokens.text.tertiary);
   });
 });
 

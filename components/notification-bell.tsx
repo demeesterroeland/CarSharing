@@ -36,7 +36,7 @@ export function NotificationBell() {
         alignItems: "center",
         justifyContent: "center",
         padding: "4px 7px",
-        color: count > 0 ? tokens.ink : tokens.inkDim,
+        color: count > 0 ? tokens.text.primary : tokens.text.secondary,
         textDecoration: "none",
       }}
     >
@@ -50,7 +50,7 @@ export function NotificationBell() {
             minWidth: 14,
             height: 14,
             borderRadius: "50%",
-            background: tokens.accent,
+            background: tokens.accent.danger,
             color: "white",
             fontFamily: fontMono,
             fontSize: 8,

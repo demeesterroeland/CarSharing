@@ -74,7 +74,7 @@ const fieldsetReset: React.CSSProperties = {
 };
 
 const dashedBox: React.CSSProperties = {
-  border: `1.5px dashed ${tokens.paperDark}`,
+  border: `1.5px dashed ${tokens.background.tertiary}`,
 };
 
 export function ExpenseForm({
@@ -161,7 +161,7 @@ export function ExpenseForm({
         }
         handleSubmit(handleSubmitForm)(e);
       }}
-      style={{ background: tokens.paperDeep }}
+      style={{ background: tokens.background.secondary }}
     >
       {/* Top bar */}
       <div
@@ -171,8 +171,10 @@ export function ExpenseForm({
           justifyContent: "space-between",
           padding: "0 16px",
           height: 52,
-          borderBottom: mono ? `1px solid ${tokens.paperDark}` : `1.5px solid ${tokens.paperDark}`,
-          background: tokens.paper,
+          borderBottom: mono
+            ? `1px solid ${tokens.background.tertiary}`
+            : `1.5px solid ${tokens.background.tertiary}`,
+          background: tokens.background.primary,
           position: "sticky",
           top: 0,
           zIndex: 10,
@@ -190,7 +192,7 @@ export function ExpenseForm({
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: tokens.ink,
+            color: tokens.text.primary,
             padding: "0 4px",
             lineHeight: 1,
           }}
@@ -205,14 +207,14 @@ export function ExpenseForm({
                     "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                   fontSize: 16,
                   fontWeight: 700,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                 }
               : {
                   fontFamily: fontMono,
                   fontSize: 10,
                   fontWeight: 700,
                   letterSpacing: 3,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   textTransform: "uppercase" as const,
                 }
           }
@@ -230,10 +232,10 @@ export function ExpenseForm({
               fontWeight: 700,
               letterSpacing: 2,
               textTransform: "uppercase",
-              color: tokens.inkMute,
+              color: tokens.text.tertiary,
             }}
           >
-            <Lock size={13} color={tokens.inkMute} strokeWidth={1.75} />
+            <Lock size={13} color={tokens.text.tertiary} strokeWidth={1.75} />
             {t("form.read_only")}
           </div>
         ) : (
@@ -247,7 +249,7 @@ export function ExpenseForm({
                       fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                       fontSize: 14,
                       fontWeight: 600,
-                      background: tokens.accent,
+                      background: tokens.accent.danger,
                       color: "#fff",
                       border: "none",
                       padding: "8px 18px",
@@ -262,7 +264,7 @@ export function ExpenseForm({
                       fontWeight: 700,
                       letterSpacing: 2,
                       textTransform: "uppercase" as const,
-                      background: tokens.inkDim,
+                      background: tokens.text.secondary,
                       color: "#fff",
                       border: "none",
                       padding: "8px 14px",
@@ -280,8 +282,8 @@ export function ExpenseForm({
                   position: "absolute",
                   right: 0,
                   top: "calc(100% + 6px)",
-                  background: tokens.ink,
-                  color: tokens.paper,
+                  background: tokens.text.primary,
+                  color: tokens.background.primary,
                   fontFamily: fontMono,
                   fontSize: 9,
                   letterSpacing: 1,
@@ -310,10 +312,10 @@ export function ExpenseForm({
               fontSize: 9,
               fontWeight: 700,
               letterSpacing: 1,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               borderBottom: mono
-                ? `1px solid ${tokens.paperDark}`
-                : `1.5px dashed ${tokens.paperDark}`,
+                ? `1px solid ${tokens.background.tertiary}`
+                : `1.5px dashed ${tokens.background.tertiary}`,
             }}
           >
             🔒 {t("form.read_only_hint")}
@@ -334,8 +336,8 @@ export function ExpenseForm({
           style={{
             display: "flex",
             borderBottom: mono
-              ? `1px solid ${tokens.paperDark}`
-              : `1.5px dashed ${tokens.paperDark}`,
+              ? `1px solid ${tokens.background.tertiary}`
+              : `1.5px dashed ${tokens.background.tertiary}`,
           }}
         >
           <div
@@ -343,8 +345,8 @@ export function ExpenseForm({
               flex: 1,
               padding: "10px 14px",
               borderRight: mono
-                ? `1px solid ${tokens.paperDark}`
-                : `1.5px dashed ${tokens.paperDark}`,
+                ? `1px solid ${tokens.background.tertiary}`
+                : `1.5px dashed ${tokens.background.tertiary}`,
             }}
           >
             {mono ? (
@@ -359,7 +361,7 @@ export function ExpenseForm({
                         fontFamily: fontSerif,
                         fontSize: 17,
                         fontWeight: 600,
-                        color: tokens.ink,
+                        color: tokens.text.primary,
                         background: "transparent",
                         border: "none",
                         outline: "none",
@@ -388,12 +390,12 @@ export function ExpenseForm({
                           "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                         fontSize: 19,
                         fontWeight: 700,
-                        color: tokens.ink,
+                        color: tokens.text.primary,
                       }}
                     >
                       {person ? fullNameOf(person) : (me?.shortName ?? "—")}
                     </span>
-                    <Lock size={14} color={tokens.inkMute} strokeWidth={1.75} />
+                    <Lock size={14} color={tokens.text.tertiary} strokeWidth={1.75} />
                   </div>
                 )}
               </>
@@ -408,7 +410,7 @@ export function ExpenseForm({
                       fontFamily: fontSerif,
                       fontSize: 17,
                       fontWeight: 600,
-                      color: tokens.ink,
+                      color: tokens.text.primary,
                       background: "transparent",
                       border: "none",
                       outline: "none",
@@ -435,13 +437,13 @@ export function ExpenseForm({
                         fontFamily: fontSerif,
                         fontSize: 17,
                         fontWeight: 600,
-                        color: tokens.ink,
+                        color: tokens.text.primary,
                       }}
                     >
                       {person ? fullNameOf(person) : (me?.shortName ?? "—")}
                     </span>
                     {(person?.discount ?? 0) > 0 && (
-                      <span style={{ color: tokens.accent, fontSize: 13 }}>★</span>
+                      <span style={{ color: tokens.accent.danger, fontSize: 13 }}>★</span>
                     )}
                     <span style={{ fontSize: 13 }}>🔒</span>
                   </div>
@@ -459,7 +461,7 @@ export function ExpenseForm({
                       "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                     fontSize: 17,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     pointerEvents: "none",
                   }}
                 >
@@ -489,7 +491,7 @@ export function ExpenseForm({
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
                     outline: "none",
@@ -508,7 +510,7 @@ export function ExpenseForm({
               padding: "6px 14px",
               fontFamily: fontMono,
               fontSize: 9,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               letterSpacing: 1,
             }}
           >
@@ -526,7 +528,7 @@ export function ExpenseForm({
                       "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                     fontSize: 13,
                     fontWeight: 600,
-                    color: tokens.inkDim,
+                    color: tokens.text.secondary,
                     display: "block",
                     marginBottom: 8,
                   }
@@ -536,7 +538,7 @@ export function ExpenseForm({
                     fontWeight: 700,
                     letterSpacing: 2,
                     textTransform: "uppercase" as const,
-                    color: tokens.inkMute,
+                    color: tokens.text.tertiary,
                     display: "block",
                     marginBottom: 8,
                   }
@@ -548,7 +550,11 @@ export function ExpenseForm({
             style={
               mono
                 ? { display: "flex", width: "100%", gap: 6 }
-                : { display: "flex", width: "100%", border: `1.5px solid ${tokens.paperDark}` }
+                : {
+                    display: "flex",
+                    width: "100%",
+                    border: `1.5px solid ${tokens.background.tertiary}`,
+                  }
             }
           >
             {EXPENSE_CATEGORIES.map((cat, i, arr) => {
@@ -563,8 +569,8 @@ export function ExpenseForm({
                       ? {
                           flex: 1,
                           padding: "10px 4px",
-                          background: selected ? tokens.ink : "transparent",
-                          border: selected ? "none" : `1px solid ${tokens.paperDark}`,
+                          background: selected ? tokens.text.primary : "transparent",
+                          border: selected ? "none" : `1px solid ${tokens.background.tertiary}`,
                           borderRadius: "var(--radius-sm, 6px)",
                           cursor: "pointer",
                           textAlign: "center" as const,
@@ -573,12 +579,12 @@ export function ExpenseForm({
                       : {
                           flex: 1,
                           padding: "12px 4px",
-                          background: selected ? tokens.ink : "transparent",
+                          background: selected ? tokens.text.primary : "transparent",
                           borderTop: "none",
                           borderLeft: "none",
                           borderBottom: "none",
                           borderRight:
-                            i < arr.length - 1 ? `1px solid ${tokens.paperDark}` : "none",
+                            i < arr.length - 1 ? `1px solid ${tokens.background.tertiary}` : "none",
                           cursor: "pointer",
                           textAlign: "center" as const,
                         }
@@ -589,14 +595,14 @@ export function ExpenseForm({
                       <cat.Icon
                         size={18}
                         strokeWidth={1.75}
-                        color={selected ? tokens.paper : tokens.inkDim}
+                        color={selected ? tokens.background.primary : tokens.text.secondary}
                       />
                       <div
                         style={{
                           fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                           fontSize: 9,
                           fontWeight: 500,
-                          color: selected ? tokens.paper : tokens.inkDim,
+                          color: selected ? tokens.background.primary : tokens.text.secondary,
                           marginTop: 4,
                         }}
                       >
@@ -613,7 +619,7 @@ export function ExpenseForm({
                           fontWeight: 700,
                           letterSpacing: 1,
                           textTransform: "uppercase" as const,
-                          color: selected ? tokens.paper : tokens.inkDim,
+                          color: selected ? tokens.background.primary : tokens.text.secondary,
                         }}
                       >
                         {t(cat.labelKey as any)}
@@ -632,7 +638,7 @@ export function ExpenseForm({
             mono
               ? {
                   margin: "12px 14px",
-                  border: `1px solid ${tokens.paperDark}`,
+                  border: `1px solid ${tokens.background.tertiary}`,
                   borderRadius: "var(--radius-md, 10px)",
                   padding: "12px 14px",
                 }
@@ -642,7 +648,12 @@ export function ExpenseForm({
           <span style={lbl}>{t("form.amount")}</span>
           <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
             <span
-              style={{ fontFamily: fontSerif, fontSize: 32, fontWeight: 700, color: tokens.inkDim }}
+              style={{
+                fontFamily: fontSerif,
+                fontSize: 32,
+                fontWeight: 700,
+                color: tokens.text.secondary,
+              }}
             >
               €
             </span>
@@ -655,7 +666,7 @@ export function ExpenseForm({
                 fontFamily: fontSerif,
                 fontSize: 32,
                 fontWeight: 700,
-                color: tokens.ink,
+                color: tokens.text.primary,
                 background: "transparent",
                 border: "none",
                 outline: "none",
@@ -673,7 +684,7 @@ export function ExpenseForm({
             style={
               mono
                 ? {
-                    border: `1px solid ${tokens.paperDark}`,
+                    border: `1px solid ${tokens.background.tertiary}`,
                     borderRadius: "var(--radius-md, 10px)",
                     padding: "10px 14px",
                   }
@@ -688,7 +699,7 @@ export function ExpenseForm({
                 fontFamily: fontSerif,
                 fontSize: 17,
                 fontWeight: 500,
-                color: tokens.ink,
+                color: tokens.text.primary,
                 background: "transparent",
                 border: "none",
                 outline: "none",
@@ -723,8 +734,8 @@ export function ExpenseForm({
                 width: 22,
                 height: 22,
                 borderRadius: "50%",
-                border: `2px solid ${settledOutside ? tokens.ink : tokens.paperDark}`,
-                background: settledOutside ? tokens.ink : "transparent",
+                border: `2px solid ${settledOutside ? tokens.text.primary : tokens.background.tertiary}`,
+                background: settledOutside ? tokens.text.primary : "transparent",
                 cursor: "pointer",
                 flexShrink: 0,
                 display: "flex",
@@ -736,7 +747,12 @@ export function ExpenseForm({
             >
               {settledOutside && (
                 <div
-                  style={{ width: 8, height: 8, borderRadius: "50%", background: tokens.paper }}
+                  style={{
+                    width: 8,
+                    height: 8,
+                    borderRadius: "50%",
+                    background: tokens.background.primary,
+                  }}
                 />
               )}
             </div>
@@ -746,7 +762,7 @@ export function ExpenseForm({
                   fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                   fontSize: 15,
                   fontWeight: 600,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                 }}
               >
                 {t("form.settled_outside")}
@@ -755,7 +771,7 @@ export function ExpenseForm({
                 style={{
                   fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                   fontSize: 12,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                   marginTop: 2,
                 }}
               >
@@ -770,7 +786,12 @@ export function ExpenseForm({
               id="expense_settled_outside"
               checked={!!settledOutside}
               onChange={(e) => setValue("settled_outside", e.target.checked)}
-              style={{ width: 16, height: 16, cursor: "pointer", accentColor: tokens.inkMute }}
+              style={{
+                width: 16,
+                height: 16,
+                cursor: "pointer",
+                accentColor: tokens.text.tertiary,
+              }}
             />
             <label
               htmlFor="expense_settled_outside"
@@ -780,14 +801,19 @@ export function ExpenseForm({
                 fontWeight: 700,
                 letterSpacing: 2,
                 textTransform: "uppercase",
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 cursor: "pointer",
               }}
             >
               {t("form.settled_outside")}
             </label>
             <span
-              style={{ fontFamily: fontMono, fontSize: 9, color: tokens.inkMute, letterSpacing: 1 }}
+              style={{
+                fontFamily: fontMono,
+                fontSize: 9,
+                color: tokens.text.tertiary,
+                letterSpacing: 1,
+              }}
             >
               — {t("form.settled_outside_hint")}
             </span>
@@ -803,8 +829,8 @@ export function ExpenseForm({
                 width: "100%",
                 padding: "10px",
                 background: "transparent",
-                border: `1.5px solid ${tokens.accent}`,
-                color: tokens.accent,
+                border: `1.5px solid ${tokens.accent.danger}`,
+                color: tokens.accent.danger,
                 fontFamily: fontMono,
                 fontSize: 10,
                 fontWeight: 700,

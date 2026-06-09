@@ -49,7 +49,7 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: tokens.paperDeep,
+        background: tokens.background.secondary,
         padding: "16px",
       }}
     >
@@ -60,7 +60,7 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
               fontFamily: fontSerif,
               fontSize: 26,
               fontWeight: 700,
-              color: tokens.ink,
+              color: tokens.text.primary,
               margin: 0,
               lineHeight: 1.2,
             }}
@@ -71,7 +71,7 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
             style={{
               fontFamily: fontMono,
               fontSize: 11,
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               marginTop: 8,
               letterSpacing: 0.5,
             }}
@@ -82,7 +82,7 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
 
         <div
           style={{
-            background: tokens.paper,
+            background: tokens.background.primary,
             padding: "32px 28px",
             boxShadow: "0 1px 2px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.06)",
           }}
@@ -93,9 +93,9 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
               style={{
                 fontFamily: fontMono,
                 fontSize: 11,
-                color: tokens.amber,
-                background: tokens.amberBg,
-                border: `1px solid ${tokens.amberBorder}`,
+                color: tokens.accent.warning,
+                background: tokens.surface.warning,
+                border: `1px solid ${tokens.surface.warningBorder}`,
                 padding: "10px 12px",
                 marginBottom: 20,
                 lineHeight: 1.5,
@@ -108,7 +108,12 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
           {sent ? (
             <p
               role="status"
-              style={{ fontFamily: fontMono, fontSize: 12, color: tokens.ink, lineHeight: 1.6 }}
+              style={{
+                fontFamily: fontMono,
+                fontSize: 12,
+                color: tokens.text.primary,
+                lineHeight: 1.6,
+              }}
             >
               {t("auth.forgot_sent")}
             </p>
@@ -140,7 +145,7 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
                   style={{
                     fontFamily: fontMono,
                     fontSize: 11,
-                    color: tokens.accent,
+                    color: tokens.accent.danger,
                     marginBottom: 16,
                   }}
                 >
@@ -176,7 +181,7 @@ export default function ForgotForm({ mailEnabled }: { mailEnabled: boolean }) {
               border: "none",
               fontFamily: fontMono,
               fontSize: 11,
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               cursor: "pointer",
             }}
           >
@@ -194,18 +199,18 @@ const labelStyle: React.CSSProperties = {
   fontSize: 10,
   letterSpacing: 1.5,
   textTransform: "uppercase",
-  color: tokens.inkDim,
+  color: tokens.text.secondary,
   marginBottom: 6,
 };
 
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "10px 12px",
-  border: "1px solid " + tokens.paperDark,
-  background: tokens.paperDeep,
+  border: "1px solid " + tokens.background.tertiary,
+  background: tokens.background.secondary,
   fontFamily: fontMono,
   fontSize: 13,
-  color: tokens.ink,
+  color: tokens.text.primary,
   outline: "none",
   appearance: "none",
   boxSizing: "border-box",
@@ -213,8 +218,8 @@ const inputStyle: React.CSSProperties = {
 
 const primaryButtonStyle = (greyed: boolean): React.CSSProperties => ({
   width: "100%",
-  background: greyed ? tokens.inkDim : tokens.ink,
-  color: tokens.paper,
+  background: greyed ? tokens.text.secondary : tokens.text.primary,
+  color: tokens.background.primary,
   fontFamily: fontMono,
   fontSize: 10,
   letterSpacing: 2,
@@ -227,13 +232,13 @@ const primaryButtonStyle = (greyed: boolean): React.CSSProperties => ({
 const secondaryButtonStyle = (greyed: boolean): React.CSSProperties => ({
   width: "100%",
   background: "transparent",
-  color: greyed ? tokens.inkDim : tokens.ink,
+  color: greyed ? tokens.text.secondary : tokens.text.primary,
   fontFamily: fontMono,
   fontSize: 10,
   letterSpacing: 2,
   textTransform: "uppercase",
   padding: "13px",
   marginTop: 12,
-  border: `1.5px solid ${tokens.paperDark}`,
+  border: `1.5px solid ${tokens.background.tertiary}`,
   cursor: greyed ? "not-allowed" : "pointer",
 });

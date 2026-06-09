@@ -32,7 +32,7 @@ const sheetStyle: React.CSSProperties = {
   width: "min(100%, 480px)",
   maxHeight: "92dvh",
   borderRadius: "14px 14px 0 0",
-  background: tokens.paperDeep,
+  background: tokens.background.secondary,
   zIndex: 50,
   overflowY: "auto",
 };
@@ -42,16 +42,16 @@ const sharedInputStyle: React.CSSProperties = {
   padding: "6px 8px",
   fontFamily: fontMono,
   fontSize: 11,
-  border: `1px solid ${tokens.paperDark}`,
-  background: tokens.paperDeep,
-  color: tokens.ink,
+  border: `1px solid ${tokens.background.tertiary}`,
+  background: tokens.background.secondary,
+  color: tokens.text.primary,
   outline: "none",
   boxSizing: "border-box",
 };
 const sharedLabelStyle: React.CSSProperties = {
   fontFamily: fontMono,
   fontSize: 9,
-  color: tokens.inkDim,
+  color: tokens.text.secondary,
   letterSpacing: 1.5,
   textTransform: "uppercase",
   display: "block",
@@ -71,7 +71,7 @@ function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) =>
         width: 44,
         height: 24,
         borderRadius: 12,
-        background: value ? tokens.green : tokens.paperDark,
+        background: value ? tokens.accent.success : tokens.background.tertiary,
         position: "relative",
         cursor: "pointer",
         flexShrink: 0,
@@ -86,7 +86,7 @@ function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) =>
           width: 20,
           height: 20,
           borderRadius: "50%",
-          background: tokens.paper,
+          background: tokens.background.primary,
           boxShadow: "0 1px 3px rgba(0,0,0,0.25)",
           transition: "left 0.18s",
         }}
@@ -145,16 +145,16 @@ function CarAccordion({
     padding: "6px 8px",
     fontFamily: fontMono,
     fontSize: 11,
-    border: `1px solid ${tokens.paperDark}`,
-    background: tokens.paperDeep,
-    color: tokens.ink,
+    border: `1px solid ${tokens.background.tertiary}`,
+    background: tokens.background.secondary,
+    color: tokens.text.primary,
     outline: "none",
     boxSizing: "border-box",
   };
   const labelStyle: React.CSSProperties = {
     fontFamily: fontMono,
     fontSize: 9,
-    color: tokens.inkDim,
+    color: tokens.text.secondary,
     letterSpacing: 1.5,
     textTransform: "uppercase",
     display: "block",
@@ -205,10 +205,10 @@ function CarAccordion({
   return (
     <div
       style={{
-        background: car.active !== 0 ? tokens.paper : tokens.paperDeep,
+        background: car.active !== 0 ? tokens.background.primary : tokens.background.secondary,
         marginBottom: 6,
         boxShadow: "0 1px 2px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.06)",
-        borderLeft: expanded ? `3px solid ${tokens.blue}` : "3px solid transparent",
+        borderLeft: expanded ? `3px solid ${tokens.accent.info}` : "3px solid transparent",
       }}
     >
       {/* Collapsed header — click to toggle */}
@@ -233,7 +233,7 @@ function CarAccordion({
             fontFamily: fontSerif,
             fontSize: 14,
             fontWeight: 600,
-            color: tokens.ink,
+            color: tokens.text.primary,
             overflow: "hidden",
             textOverflow: "ellipsis",
             whiteSpace: "nowrap",
@@ -247,7 +247,7 @@ function CarAccordion({
               }
             )
           ) : (
-            <span style={{ color: tokens.inkDim, fontStyle: "italic" }}>—</span>
+            <span style={{ color: tokens.text.secondary, fontStyle: "italic" }}>—</span>
           )}
         </div>
         <div
@@ -255,7 +255,7 @@ function CarAccordion({
             fontFamily: fontMono,
             fontSize: 11,
             fontWeight: 700,
-            color: tokens.ink,
+            color: tokens.text.primary,
             flexShrink: 0,
           }}
         >
@@ -265,7 +265,9 @@ function CarAccordion({
 
       {/* Expanded edit form */}
       {expanded && (
-        <div style={{ padding: "0 14px 14px", borderTop: `1px dashed ${tokens.paperDark}` }}>
+        <div
+          style={{ padding: "0 14px 14px", borderTop: `1px dashed ${tokens.background.tertiary}` }}
+        >
           <div style={{ paddingTop: 12, marginBottom: 8 }}>
             <label style={labelStyle}>{t("form.name")}</label>
             <input value={name} onChange={(e) => setName(e.target.value)} style={inputStyle} />
@@ -294,8 +296,8 @@ function CarAccordion({
                     fontSize: 10,
                     fontWeight: 700,
                     padding: "0 10px",
-                    background: tokens.blue,
-                    color: tokens.paper,
+                    background: tokens.accent.info,
+                    color: tokens.background.primary,
                     border: "none",
                     cursor: "pointer",
                     flexShrink: 0,
@@ -338,8 +340,8 @@ function CarAccordion({
               <div
                 style={{
                   ...inputStyle,
-                  color: tokens.inkDim,
-                  background: tokens.paperDark,
+                  color: tokens.text.secondary,
+                  background: tokens.background.tertiary,
                   cursor: "default",
                 }}
               >
@@ -364,8 +366,8 @@ function CarAccordion({
                 flex: 1,
                 padding: "9px",
                 background: "transparent",
-                color: tokens.inkDim,
-                border: `1px solid ${tokens.paperDark}`,
+                color: tokens.text.secondary,
+                border: `1px solid ${tokens.background.tertiary}`,
                 cursor: "pointer",
                 fontFamily: fontMono,
                 fontSize: 9,
@@ -382,8 +384,10 @@ function CarAccordion({
               style={{
                 flex: 2,
                 padding: "9px",
-                background: dirty && !updateCar.isPending ? tokens.ink : tokens.paperDark,
-                color: dirty && !updateCar.isPending ? tokens.paper : tokens.inkMute,
+                background:
+                  dirty && !updateCar.isPending ? tokens.text.primary : tokens.background.tertiary,
+                color:
+                  dirty && !updateCar.isPending ? tokens.background.primary : tokens.text.tertiary,
                 border: "none",
                 cursor: dirty && !updateCar.isPending ? "pointer" : "default",
                 fontFamily: fontMono,
@@ -402,9 +406,9 @@ function CarAccordion({
             style={{
               width: "100%",
               padding: "9px",
-              background: deleteConfirm ? tokens.accent : "transparent",
-              color: deleteConfirm ? tokens.paper : tokens.accent,
-              border: `1px solid ${tokens.accent}`,
+              background: deleteConfirm ? tokens.accent.danger : "transparent",
+              color: deleteConfirm ? tokens.background.primary : tokens.accent.danger,
+              border: `1px solid ${tokens.accent.danger}`,
               cursor: "pointer",
               fontFamily: fontMono,
               fontSize: 9,
@@ -427,8 +431,8 @@ function CarAccordion({
                 marginTop: 4,
                 padding: "6px",
                 background: "transparent",
-                color: tokens.inkDim,
-                border: `1px solid ${tokens.paperDark}`,
+                color: tokens.text.secondary,
+                border: `1px solid ${tokens.background.tertiary}`,
                 cursor: "pointer",
                 fontFamily: fontMono,
                 fontSize: 8,
@@ -476,7 +480,7 @@ function AddCarForm({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div style={{ background: tokens.paperDeep }}>
+    <div style={{ background: tokens.background.secondary }}>
       <div
         style={{
           display: "flex",
@@ -484,8 +488,8 @@ function AddCarForm({ onBack }: { onBack: () => void }) {
           justifyContent: "space-between",
           padding: "0 16px",
           height: 52,
-          borderBottom: `1.5px solid ${tokens.paperDark}`,
-          background: tokens.paper,
+          borderBottom: `1.5px solid ${tokens.background.tertiary}`,
+          background: tokens.background.primary,
           position: "sticky",
           top: 0,
           zIndex: 10,
@@ -502,7 +506,7 @@ function AddCarForm({ onBack }: { onBack: () => void }) {
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: tokens.ink,
+            color: tokens.text.primary,
             padding: "0 4px",
             lineHeight: 1,
           }}
@@ -515,7 +519,7 @@ function AddCarForm({ onBack }: { onBack: () => void }) {
             fontSize: 10,
             fontWeight: 700,
             letterSpacing: 3,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             textTransform: "uppercase",
           }}
         >
@@ -531,8 +535,9 @@ function AddCarForm({ onBack }: { onBack: () => void }) {
             fontWeight: 700,
             letterSpacing: 2,
             textTransform: "uppercase",
-            background: valid && !createCar.isPending ? tokens.accent : tokens.paperDark,
-            color: valid && !createCar.isPending ? "#fff" : tokens.inkMute,
+            background:
+              valid && !createCar.isPending ? tokens.accent.danger : tokens.background.tertiary,
+            color: valid && !createCar.isPending ? "#fff" : tokens.text.tertiary,
             border: "none",
             padding: "8px 14px",
             cursor: valid && !createCar.isPending ? "pointer" : "default",
@@ -586,8 +591,8 @@ function AddCarForm({ onBack }: { onBack: () => void }) {
             <div
               style={{
                 ...inputStyle,
-                color: tokens.inkDim,
-                background: tokens.paperDark,
+                color: tokens.text.secondary,
+                background: tokens.background.tertiary,
                 cursor: "default",
               }}
             >
@@ -751,11 +756,11 @@ function OwnerFleet() {
         style={{
           padding: "6px 14px",
           background: "transparent",
-          border: `1.5px solid ${tokens.ink}`,
+          border: `1.5px solid ${tokens.text.primary}`,
           fontFamily: fontMono,
           fontSize: 10,
           fontWeight: 700,
-          color: year <= earliestYear ? tokens.inkMute : tokens.ink,
+          color: year <= earliestYear ? tokens.text.tertiary : tokens.text.primary,
           cursor: year <= earliestYear ? "default" : "pointer",
           letterSpacing: 1,
         }}
@@ -765,13 +770,13 @@ function OwnerFleet() {
       <div
         style={{
           padding: "6px 18px",
-          background: tokens.ink,
-          color: tokens.paper,
+          background: tokens.text.primary,
+          color: tokens.background.primary,
           fontFamily: fontMono,
           fontSize: 10,
           fontWeight: 700,
           letterSpacing: 2,
-          border: `1.5px solid ${tokens.ink}`,
+          border: `1.5px solid ${tokens.text.primary}`,
           marginLeft: -1.5,
           marginRight: -1.5,
         }}
@@ -784,11 +789,11 @@ function OwnerFleet() {
         style={{
           padding: "6px 14px",
           background: "transparent",
-          border: `1.5px solid ${tokens.ink}`,
+          border: `1.5px solid ${tokens.text.primary}`,
           fontFamily: fontMono,
           fontSize: 10,
           fontWeight: 700,
-          color: year >= currentYear ? tokens.inkMute : tokens.ink,
+          color: year >= currentYear ? tokens.text.tertiary : tokens.text.primary,
           cursor: year >= currentYear ? "default" : "pointer",
           letterSpacing: 1,
         }}
@@ -804,7 +809,7 @@ function OwnerFleet() {
       return (
         <div style={{ padding: 16 }}>
           {yearSelector}
-          <div style={{ fontFamily: fontMono, fontSize: 11, color: tokens.inkDim }}>
+          <div style={{ fontFamily: fontMono, fontSize: 11, color: tokens.text.secondary }}>
             geen data voor dit jaar
           </div>
         </div>
@@ -832,8 +837,8 @@ function OwnerFleet() {
               top: 0,
               padding: "6px 10px",
               background: "transparent",
-              border: `1.5px solid ${tokens.ink}`,
-              color: tokens.ink,
+              border: `1.5px solid ${tokens.text.primary}`,
+              color: tokens.text.primary,
               cursor: "pointer",
               fontFamily: fontMono,
               fontSize: 12,
@@ -851,8 +856,8 @@ function OwnerFleet() {
               top: 0,
               padding: "6px 10px",
               background: "transparent",
-              border: `1.5px solid ${tokens.ink}`,
-              color: tokens.ink,
+              border: `1.5px solid ${tokens.text.primary}`,
+              color: tokens.text.primary,
               cursor: "pointer",
               fontFamily: fontMono,
               fontSize: 12,
@@ -906,7 +911,7 @@ function OwnerFleet() {
         <>
           <div
             style={{
-              borderTop: `1.5px dashed ${tokens.ink}`,
+              borderTop: `1.5px dashed ${tokens.text.primary}`,
               margin: "12px 0 10px",
             }}
           />
@@ -917,7 +922,7 @@ function OwnerFleet() {
               fontWeight: 700,
               letterSpacing: 1.5,
               textTransform: "uppercase",
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               marginBottom: 8,
             }}
           >
@@ -937,7 +942,7 @@ function OwnerFleet() {
         </>
       )}
       {myCars.length === 0 && (
-        <div style={{ fontFamily: fontMono, fontSize: 11, color: tokens.inkDim }}>
+        <div style={{ fontFamily: fontMono, fontSize: 11, color: tokens.text.secondary }}>
           {t("owner.no_cars")}
         </div>
       )}

@@ -35,8 +35,8 @@ export function ListFilterBar({
     mono
       ? {
           padding: "5px 11px",
-          background: active ? tokens.ink : "transparent",
-          color: active ? tokens.paper : tokens.inkDim,
+          background: active ? tokens.text.primary : "transparent",
+          color: active ? tokens.background.primary : tokens.text.secondary,
           border: "none",
           borderRadius: "var(--radius-pill, 999px)",
           fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
@@ -48,9 +48,9 @@ export function ListFilterBar({
         }
       : {
           padding: "5px 12px",
-          background: active ? tokens.ink : "transparent",
-          color: active ? tokens.paper : tokens.inkDim,
-          border: `1.5px solid ${tokens.ink}`,
+          background: active ? tokens.text.primary : "transparent",
+          color: active ? tokens.background.primary : tokens.text.secondary,
+          border: `1.5px solid ${tokens.text.primary}`,
           fontFamily: fontMono,
           fontSize: 9,
           fontWeight: 700,
@@ -63,7 +63,7 @@ export function ListFilterBar({
     ? {
         display: "inline-flex",
         alignSelf: "flex-start",
-        border: `1px solid ${tokens.paperDark}`,
+        border: `1px solid ${tokens.background.tertiary}`,
         borderRadius: "var(--radius-pill, 999px)",
         padding: 2,
         gap: 1,
@@ -76,7 +76,7 @@ export function ListFilterBar({
     <div
       style={{
         padding: "10px 16px 8px",
-        borderBottom: mono ? "none" : `1px solid ${tokens.paperDark}`,
+        borderBottom: mono ? "none" : `1px solid ${tokens.background.tertiary}`,
         display: "flex",
         flexDirection: "column",
         gap: 6,
@@ -94,7 +94,10 @@ export function ListFilterBar({
                     ...btnStyle(v === "mine" ? isMine : !isMine),
                     ...(mono
                       ? {}
-                      : { borderRight: i < arr.length - 1 ? "none" : `1.5px solid ${tokens.ink}` }),
+                      : {
+                          borderRight:
+                            i < arr.length - 1 ? "none" : `1.5px solid ${tokens.text.primary}`,
+                        }),
                   }}
                 >
                   {v === "all" ? t("filter.all") : t("filter.mine")}
@@ -124,7 +127,10 @@ export function ListFilterBar({
                 ...btnStyle(carFilter === (car ?? "")),
                 ...(mono
                   ? {}
-                  : { borderRight: i < arr.length - 1 ? "none" : `1.5px solid ${tokens.ink}` }),
+                  : {
+                      borderRight:
+                        i < arr.length - 1 ? "none" : `1.5px solid ${tokens.text.primary}`,
+                    }),
               }}
             >
               {car ?? t("filter.all")}

@@ -14,7 +14,7 @@ export const paperLabel: CSSProperties = {
   fontWeight: 700,
   letterSpacing: 2,
   textTransform: "uppercase",
-  color: tokens.inkMute,
+  color: tokens.text.tertiary,
   display: "block",
   marginBottom: 4,
 };
@@ -22,7 +22,7 @@ export const paperLabel: CSSProperties = {
 export const monoLabel: CSSProperties = {
   fontFamily: fontMono,
   fontSize: 11,
-  color: tokens.inkMute,
+  color: tokens.text.tertiary,
   display: "block",
   marginBottom: 4,
 };

@@ -180,7 +180,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
         }
         handleSubmit(handleFormSubmit)(e);
       }}
-      style={{ background: tokens.paperDeep }}
+      style={{ background: tokens.background.secondary }}
     >
       {/* Top bar */}
       <div
@@ -190,8 +190,10 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
           justifyContent: "space-between",
           padding: "0 16px",
           height: 52,
-          borderBottom: mono ? `1px solid ${tokens.paperDark}` : `1.5px solid ${tokens.paperDark}`,
-          background: tokens.paper,
+          borderBottom: mono
+            ? `1px solid ${tokens.background.tertiary}`
+            : `1.5px solid ${tokens.background.tertiary}`,
+          background: tokens.background.primary,
           position: "sticky",
           top: 0,
           zIndex: 10,
@@ -209,7 +211,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: tokens.ink,
+            color: tokens.text.primary,
             padding: "0 4px",
             lineHeight: 1,
           }}
@@ -224,14 +226,14 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                     "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                   fontSize: 16,
                   fontWeight: 700,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                 }
               : {
                   fontFamily: fontMono,
                   fontSize: 10,
                   fontWeight: 700,
                   letterSpacing: 3,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   textTransform: "uppercase" as const,
                 }
           }
@@ -249,10 +251,10 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
               fontWeight: 700,
               letterSpacing: 2,
               textTransform: "uppercase",
-              color: tokens.inkMute,
+              color: tokens.text.tertiary,
             }}
           >
-            <Lock size={13} color={tokens.inkMute} strokeWidth={1.75} />
+            <Lock size={13} color={tokens.text.tertiary} strokeWidth={1.75} />
             {t("form.read_only")}
           </div>
         ) : (
@@ -266,7 +268,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                       fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                       fontSize: 14,
                       fontWeight: 600,
-                      background: tokens.accent,
+                      background: tokens.accent.danger,
                       color: "#fff",
                       border: "none",
                       padding: "8px 18px",
@@ -281,7 +283,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                       fontWeight: 700,
                       letterSpacing: 2,
                       textTransform: "uppercase" as const,
-                      background: isAdmin ? tokens.blue : tokens.accent,
+                      background: isAdmin ? tokens.accent.info : tokens.accent.danger,
                       color: "#fff",
                       border: "none",
                       padding: "8px 14px",
@@ -303,8 +305,8 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                   position: "absolute",
                   right: 0,
                   top: "calc(100% + 6px)",
-                  background: tokens.ink,
-                  color: tokens.paper,
+                  background: tokens.text.primary,
+                  color: tokens.background.primary,
                   fontFamily: fontMono,
                   fontSize: 9,
                   letterSpacing: 1,
@@ -333,10 +335,10 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
               fontSize: 9,
               fontWeight: 700,
               letterSpacing: 1,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               borderBottom: mono
-                ? `1px solid ${tokens.paperDark}`
-                : `1.5px dashed ${tokens.paperDark}`,
+                ? `1px solid ${tokens.background.tertiary}`
+                : `1.5px dashed ${tokens.background.tertiary}`,
             }}
           >
             🔒 {t("form.read_only_hint")}
@@ -350,10 +352,10 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
               fontSize: 9,
               fontWeight: 700,
               letterSpacing: 1,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               borderBottom: mono
-                ? `1px solid ${tokens.paperDark}`
-                : `1.5px dashed ${tokens.paperDark}`,
+                ? `1px solid ${tokens.background.tertiary}`
+                : `1.5px dashed ${tokens.background.tertiary}`,
             }}
           >
             ⚠ {t("form.edit_reopens_hint")}
@@ -374,9 +376,9 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
           style={{
             padding: "10px 14px",
             borderBottom: mono
-              ? `1px solid ${tokens.paperDark}`
-              : `1.5px dashed ${tokens.paperDark}`,
-            background: tokens.paper,
+              ? `1px solid ${tokens.background.tertiary}`
+              : `1.5px dashed ${tokens.background.tertiary}`,
+            background: tokens.background.primary,
           }}
         >
           {mono ? (
@@ -390,7 +392,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
                     outline: "none",
@@ -419,12 +421,12 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                       "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                     fontSize: 19,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                   }}
                 >
                   {person ? fullNameOf(person) : (me?.shortName ?? "—")}
                 </span>
-                <Lock size={14} color={tokens.inkMute} strokeWidth={1.75} />
+                <Lock size={14} color={tokens.text.tertiary} strokeWidth={1.75} />
               </div>
             )
           ) : (
@@ -438,7 +440,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
                     outline: "none",
@@ -465,7 +467,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                       fontFamily: fontSerif,
                       fontSize: 17,
                       fontWeight: 600,
-                      color: tokens.ink,
+                      color: tokens.text.primary,
                     }}
                   >
                     {person ? fullNameOf(person) : (me?.shortName ?? "—")}
@@ -482,7 +484,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
               padding: "6px 14px",
               fontFamily: fontMono,
               fontSize: 9,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               letterSpacing: 1,
             }}
           >
@@ -500,15 +502,15 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
             mono
               ? {
                   margin: "12px 14px",
-                  background: tokens.paper,
-                  border: `1px solid ${tokens.paperDark}`,
+                  background: tokens.background.primary,
+                  border: `1px solid ${tokens.background.tertiary}`,
                   borderRadius: "var(--radius-md, 10px)",
                   overflow: "hidden",
                 }
               : {
                   margin: "12px 14px",
-                  background: tokens.paper,
-                  border: `1.5px solid ${tokens.paperDark}`,
+                  background: tokens.background.primary,
+                  border: `1.5px solid ${tokens.background.tertiary}`,
                 }
           }
         >
@@ -520,8 +522,8 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
               alignItems: "center",
               padding: "8px 14px",
               borderBottom: mono
-                ? `1px solid ${tokens.paperDark}`
-                : `1px dashed ${tokens.paperDark}`,
+                ? `1px solid ${tokens.background.tertiary}`
+                : `1px dashed ${tokens.background.tertiary}`,
             }}
           >
             <div>
@@ -532,7 +534,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                     fontSize: 10,
                     fontWeight: 700,
                     letterSpacing: 2,
-                    color: tokens.blue,
+                    color: tokens.accent.info,
                   }}
                 >
                   ● {t("page.reservation_request")}
@@ -547,13 +549,13 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                             "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                           fontSize: 15,
                           fontWeight: 700,
-                          color: tokens.ink,
+                          color: tokens.text.primary,
                         }
                       : {
                           fontFamily: fontSerif,
                           fontSize: 13,
                           fontWeight: 600,
-                          color: tokens.inkDim,
+                          color: tokens.text.secondary,
                           marginTop: 2,
                         }
                   }
@@ -571,13 +573,13 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                             "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                           fontSize: 15,
                           fontWeight: 700,
-                          color: tokens.ink,
+                          color: tokens.text.primary,
                         }
                       : {
                           fontFamily: fontSerif,
                           fontSize: 13,
                           fontWeight: 600,
-                          color: tokens.inkDim,
+                          color: tokens.text.secondary,
                           marginTop: 2,
                         }
                   }
@@ -590,7 +592,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                     style={{
                       fontFamily: fontMono,
                       fontSize: 12,
-                      color: tokens.inkMute,
+                      color: tokens.text.tertiary,
                     }}
                   >
                     {t("field.dates")}
@@ -604,7 +606,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                   fontFamily: fontSerif,
                   fontSize: 24,
                   fontWeight: 700,
-                  color: datesSelected ? tokens.ink : tokens.inkMute,
+                  color: datesSelected ? tokens.text.primary : tokens.text.tertiary,
                   lineHeight: 1,
                 }}
               >
@@ -616,12 +618,12 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                     ? {
                         fontFamily: fontMono,
                         fontSize: 9,
-                        color: tokens.inkMute,
+                        color: tokens.text.tertiary,
                       }
                     : {
                         fontFamily: fontMono,
                         fontSize: 7,
-                        color: tokens.inkMute,
+                        color: tokens.text.tertiary,
                         letterSpacing: 1.5,
                         textTransform: "uppercase" as const,
                       }
@@ -657,15 +659,15 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
               mono
                 ? {
                     margin: "0 14px 12px",
-                    border: `1px solid ${tokens.amber}`,
+                    border: `1px solid ${tokens.accent.warning}`,
                     borderRadius: "var(--radius-md, 10px)",
                     padding: "10px 14px",
-                    background: tokens.amberTint,
+                    background: tokens.surface.warningTint,
                   }
                 : {
                     margin: "0 14px 12px",
                     background: "transparent",
-                    border: `1.5px solid ${tokens.accent}`,
+                    border: `1.5px solid ${tokens.accent.danger}`,
                     padding: "10px 14px",
                   }
             }
@@ -678,14 +680,14 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                         "var(--font-inter-tight, 'Inter Tight', 'Inter', system-ui, sans-serif)",
                       fontSize: 13,
                       fontWeight: 600,
-                      color: tokens.amber,
+                      color: tokens.accent.warning,
                       marginBottom: 6,
                     }
                   : {
                       fontFamily: fontMono,
                       fontSize: 9,
                       fontWeight: 700,
-                      color: tokens.accent,
+                      color: tokens.accent.danger,
                       letterSpacing: 1.5,
                       textTransform: "uppercase" as const,
                       marginBottom: 6,
@@ -704,13 +706,13 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                           fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                           fontSize: 13,
                           fontWeight: 600,
-                          color: tokens.ink,
+                          color: tokens.text.primary,
                         }
                       : {
                           fontFamily: fontSerif,
                           fontSize: 13,
                           fontWeight: 600,
-                          color: tokens.ink,
+                          color: tokens.text.primary,
                         }
                   }
                 >
@@ -720,7 +722,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                   style={{
                     fontFamily: fontMono,
                     fontSize: 9,
-                    color: tokens.inkDim,
+                    color: tokens.text.secondary,
                     letterSpacing: mono ? 0 : 1,
                   }}
                 >
@@ -732,7 +734,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
               style={{
                 fontFamily: mono ? "var(--font-inter, 'Inter', system-ui, sans-serif)" : fontMono,
                 fontSize: mono ? 11 : 9,
-                color: tokens.inkMute,
+                color: tokens.text.tertiary,
                 letterSpacing: mono ? 0 : 1,
                 marginTop: 6,
                 fontStyle: "italic",
@@ -755,7 +757,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                     fontWeight: 700,
                     letterSpacing: 2,
                     textTransform: "uppercase" as const,
-                    color: tokens.inkMute,
+                    color: tokens.text.tertiary,
                     display: "block",
                     marginBottom: 4,
                   }
@@ -767,12 +769,12 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
             style={
               mono
                 ? {
-                    border: `1px solid ${tokens.paperDark}`,
+                    border: `1px solid ${tokens.background.tertiary}`,
                     borderRadius: "var(--radius-md, 10px)",
                     padding: "8px 14px",
                   }
                 : {
-                    border: `1.5px dashed ${tokens.paperDark}`,
+                    border: `1.5px dashed ${tokens.background.tertiary}`,
                     padding: "8px 14px",
                   }
             }
@@ -785,7 +787,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                 fontFamily: fontSerif,
                 fontSize: 15,
                 fontWeight: 600,
-                color: tokens.ink,
+                color: tokens.text.primary,
                 background: "transparent",
                 border: "none",
                 outline: "none",
@@ -862,7 +864,7 @@ export function ReservationForm({ defaultValues, onSubmit, onCancel, readOnly = 
                 marginTop: 8,
                 fontFamily: fontMono,
                 fontSize: 10,
-                color: tokens.accent,
+                color: tokens.accent.danger,
                 letterSpacing: 0.5,
               }}
             >

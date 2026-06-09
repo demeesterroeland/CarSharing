@@ -59,8 +59,12 @@ export function Fab({ onClick, label }: Props) {
           bottom: 0,
           width: 56,
           height: 56,
-          background: online ? (mono ? tokens.accent : tokens.ink) : tokens.inkMute,
-          color: tokens.paper,
+          background: online
+            ? mono
+              ? tokens.accent.danger
+              : tokens.text.primary
+            : tokens.text.tertiary,
+          color: tokens.background.primary,
           border: "none",
           borderRadius: mono ? "50%" : 0,
           cursor: online ? "pointer" : "default",
@@ -145,15 +149,15 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
                   alignItems: "center",
                   gap: 8,
                   padding: "9px 16px",
-                  background: hovered ? tokens.ink : tokens.paper,
-                  border: `1px solid ${tokens.paperDark}`,
+                  background: hovered ? tokens.text.primary : tokens.background.primary,
+                  border: `1px solid ${tokens.background.tertiary}`,
                   borderRadius: "var(--radius-pill, 999px)",
                   cursor: "pointer",
                   fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                   fontSize: 13,
                   fontWeight: 500,
                   letterSpacing: 0,
-                  color: hovered ? tokens.paper : tokens.ink,
+                  color: hovered ? tokens.background.primary : tokens.text.primary,
                   boxShadow: "0 2px 8px rgba(0,0,0,0.12)",
                   transition: "background 0.1s, color 0.1s",
                   whiteSpace: "nowrap",
@@ -177,15 +181,15 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
                   alignItems: "center",
                   gap: 10,
                   padding: "10px 14px",
-                  background: hovered ? tokens.ink : tokens.paper,
-                  border: `1.5px solid ${tokens.ink}`,
+                  background: hovered ? tokens.text.primary : tokens.background.primary,
+                  border: `1.5px solid ${tokens.text.primary}`,
                   cursor: "pointer",
                   fontFamily: fontMono,
                   fontSize: 11,
                   letterSpacing: 2,
                   textTransform: "uppercase" as const,
                   fontWeight: 700,
-                  color: hovered ? tokens.paper : tokens.ink,
+                  color: hovered ? tokens.background.primary : tokens.text.primary,
                   transform: `rotate(${chit.rotate}deg)`,
                   boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
                   transition: "background 0.1s, color 0.1s",
@@ -210,8 +214,12 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
           style={{
             width: 56,
             height: 56,
-            background: online ? (mono ? tokens.accent : tokens.ink) : tokens.inkMute,
-            color: tokens.paper,
+            background: online
+              ? mono
+                ? tokens.accent.danger
+                : tokens.text.primary
+              : tokens.text.tertiary,
+            color: tokens.background.primary,
             border: "none",
             borderRadius: mono ? "50%" : 0,
             cursor: online ? "pointer" : "default",

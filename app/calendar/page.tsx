@@ -59,7 +59,7 @@ function BottomSheet({
           left: 0,
           right: 0,
           bottom: 0,
-          background: tokens.paper,
+          background: tokens.background.primary,
           borderRadius: "16px 16px 0 0",
           zIndex: 50,
           maxHeight: "92vh",
@@ -89,7 +89,7 @@ function CarTimeline({
   return (
     <div
       style={{
-        background: tokens.paper,
+        background: tokens.background.primary,
         marginBottom: 12,
         padding: "14px 14px 18px",
         boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
@@ -97,7 +97,14 @@ function CarTimeline({
     >
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
         <CarBadge short={car.short} active={!!car.active} />
-        <div style={{ fontFamily: fontSerif, fontSize: 16, fontWeight: 700, color: tokens.ink }}>
+        <div
+          style={{
+            fontFamily: fontSerif,
+            fontSize: 16,
+            fontWeight: 700,
+            color: tokens.text.primary,
+          }}
+        >
           {car.name}
         </div>
       </div>
@@ -248,7 +255,7 @@ function CalendarContent() {
       target="_blank"
       rel="noopener noreferrer"
       title={t("calendar.subscribe")}
-      style={{ display: "flex", alignItems: "center", color: tokens.inkDim, padding: 4 }}
+      style={{ display: "flex", alignItems: "center", color: tokens.text.secondary, padding: 4 }}
     >
       <CalendarPlus size={18} />
     </a>
@@ -256,14 +263,14 @@ function CalendarContent() {
 
   if (isLoading)
     return (
-      <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+      <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
         <PageHeader title={t("page.reservations")} right={subscribeButton} />
         <div
           style={{
             padding: "32px 20px",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -273,7 +280,9 @@ function CalendarContent() {
     );
 
   return (
-    <div style={{ background: tokens.paperDeep, minHeight: "100dvh", paddingBottom: 80 }}>
+    <div
+      style={{ background: tokens.background.secondary, minHeight: "100dvh", paddingBottom: 80 }}
+    >
       <PageHeader title={t("page.reservations")} right={subscribeButton} />
 
       {/* Legend */}
@@ -287,13 +296,13 @@ function CalendarContent() {
           fontSize: 9,
           letterSpacing: 1.5,
           textTransform: "uppercase",
-          color: tokens.inkDim,
-          borderBottom: `1px solid ${tokens.paperDark}`,
+          color: tokens.text.secondary,
+          borderBottom: `1px solid ${tokens.background.tertiary}`,
         }}
       >
         <span>□ {t("calendar.available")}</span>
-        <span style={{ color: tokens.ink }}>■ {t("calendar.confirmed")}</span>
-        <span style={{ color: tokens.amber }}>▦ {t("calendar.pending")}</span>
+        <span style={{ color: tokens.text.primary }}>■ {t("calendar.confirmed")}</span>
+        <span style={{ color: tokens.accent.warning }}>▦ {t("calendar.pending")}</span>
       </div>
 
       {/* Per-car 14-day timeline */}
@@ -314,11 +323,11 @@ function CalendarContent() {
           style={{
             fontFamily: fontMono,
             fontSize: 10,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 2,
             textTransform: "uppercase",
             marginBottom: 10,
-            borderTop: `1.5px dashed ${tokens.ink}`,
+            borderTop: `1.5px dashed ${tokens.text.primary}`,
             paddingTop: 12,
             display: "flex",
             justifyContent: "space-between",
@@ -335,7 +344,7 @@ function CalendarContent() {
               textAlign: "center",
               fontFamily: fontMono,
               fontSize: 11,
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               letterSpacing: 1,
             }}
           >
@@ -415,8 +424,8 @@ function CalendarContent() {
                     width: "100%",
                     padding: "10px",
                     background: "transparent",
-                    border: `1.5px solid ${tokens.accent}`,
-                    color: tokens.accent,
+                    border: `1.5px solid ${tokens.accent.danger}`,
+                    color: tokens.accent.danger,
                     fontFamily: fontMono,
                     fontSize: 10,
                     fontWeight: 700,

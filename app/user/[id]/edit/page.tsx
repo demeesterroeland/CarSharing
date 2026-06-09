@@ -84,7 +84,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
 
   if (meLoading || loading) {
     return (
-      <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+      <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
         <PageHeader title={t("page.profile_edit")} />
       </div>
     );
@@ -92,9 +92,11 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
 
   if (!canEdit || !person) {
     return (
-      <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+      <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
         <PageHeader title={t("page.profile_edit")} />
-        <div style={{ padding: 24, fontFamily: fontMono, fontSize: 12, color: tokens.accent }}>
+        <div
+          style={{ padding: 24, fontFamily: fontMono, fontSize: 12, color: tokens.accent.danger }}
+        >
           {!canEdit ? t("error.no_access") : t("error.not_found")}
         </div>
       </div>
@@ -252,7 +254,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
   const notifySectionStyle: React.CSSProperties = {
     fontFamily: fontMono,
     fontSize: 9,
-    color: tokens.inkMute,
+    color: tokens.text.tertiary,
     letterSpacing: 1,
     marginBottom: 12,
     textTransform: "uppercase",
@@ -260,7 +262,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
   const notifyRowStyle: React.CSSProperties = {
     marginBottom: 10,
     padding: "8px 10px",
-    background: tokens.paperDark,
+    background: tokens.background.tertiary,
   };
   const notifyCheckbox = (
     key: string,
@@ -277,14 +279,14 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
           cursor: "pointer",
           fontFamily: fontMono,
           fontSize: 11,
-          color: tokens.ink,
+          color: tokens.text.primary,
         }}
       >
         <input
           type="checkbox"
           checked={checked}
           onChange={(e) => onToggle(e.target.checked)}
-          style={{ accentColor: tokens.ink }}
+          style={{ accentColor: tokens.text.primary }}
         />
         {label}
       </label>
@@ -292,13 +294,13 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
   );
 
   return (
-    <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+    <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
       <PageHeader title={t("page.profile_edit")} />
 
       <div style={{ padding: 16 }}>
         <div
           style={{
-            background: tokens.paper,
+            background: tokens.background.primary,
             boxShadow: "0 1px 4px rgba(0,0,0,0.07)",
             padding: "14px 16px",
           }}
@@ -313,7 +315,12 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
             }}
           >
             <div
-              style={{ fontFamily: fontSerif, fontSize: 14, fontWeight: 700, color: tokens.ink }}
+              style={{
+                fontFamily: fontSerif,
+                fontSize: 14,
+                fontWeight: 700,
+                color: tokens.text.primary,
+              }}
             >
               {fullNameOf({
                 first_name: firstName,
@@ -329,7 +336,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                 letterSpacing: 1,
                 textTransform: "uppercase",
                 whiteSpace: "nowrap",
-                color: saving ? tokens.inkMute : tokens.green,
+                color: saving ? tokens.text.tertiary : tokens.accent.success,
               }}
             >
               {saving ? t("action.saving") : saved ? t("action.saved") : ""}
@@ -344,7 +351,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   display: "block",
                   fontFamily: fontMono,
                   fontSize: 9,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                   letterSpacing: 1,
                   marginBottom: 4,
                 }}
@@ -361,9 +368,9 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   padding: "8px 10px",
                   fontFamily: fontMono,
                   fontSize: 12,
-                  background: tokens.paperDeep,
-                  color: tokens.inkMute,
-                  border: `1.5px solid ${tokens.paperDeep}`,
+                  background: tokens.background.secondary,
+                  color: tokens.text.tertiary,
+                  border: `1.5px solid ${tokens.background.secondary}`,
                   outline: "none",
                   boxSizing: "border-box",
                   cursor: "default",
@@ -379,7 +386,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                     display: "block",
                     fontFamily: fontMono,
                     fontSize: 9,
-                    color: tokens.inkMute,
+                    color: tokens.text.tertiary,
                     letterSpacing: 1,
                     marginBottom: 4,
                   }}
@@ -398,9 +405,9 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                     padding: "8px 10px",
                     fontFamily: fontMono,
                     fontSize: 12,
-                    background: tokens.paperDark,
-                    color: tokens.ink,
-                    border: `1.5px solid ${firstName !== personFirstName ? tokens.ink : tokens.paperDark}`,
+                    background: tokens.background.tertiary,
+                    color: tokens.text.primary,
+                    border: `1.5px solid ${firstName !== personFirstName ? tokens.text.primary : tokens.background.tertiary}`,
                     outline: "none",
                     boxSizing: "border-box",
                   }}
@@ -413,7 +420,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                     display: "block",
                     fontFamily: fontMono,
                     fontSize: 9,
-                    color: tokens.inkMute,
+                    color: tokens.text.tertiary,
                     letterSpacing: 1,
                     marginBottom: 4,
                   }}
@@ -431,9 +438,9 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                     padding: "8px 10px",
                     fontFamily: fontMono,
                     fontSize: 12,
-                    background: tokens.paperDark,
-                    color: tokens.ink,
-                    border: `1.5px solid ${lastName !== personLastName ? tokens.ink : tokens.paperDark}`,
+                    background: tokens.background.tertiary,
+                    color: tokens.text.primary,
+                    border: `1.5px solid ${lastName !== personLastName ? tokens.text.primary : tokens.background.tertiary}`,
                     outline: "none",
                     boxSizing: "border-box",
                   }}
@@ -448,7 +455,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   display: "block",
                   fontFamily: fontMono,
                   fontSize: 9,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                   letterSpacing: 1,
                   marginBottom: 4,
                 }}
@@ -467,9 +474,9 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   padding: "8px 10px",
                   fontFamily: fontMono,
                   fontSize: 12,
-                  background: tokens.paperDark,
-                  color: tokens.ink,
-                  border: `1.5px solid ${bankAccount !== (person.bank_account ?? "") ? tokens.ink : tokens.paperDark}`,
+                  background: tokens.background.tertiary,
+                  color: tokens.text.primary,
+                  border: `1.5px solid ${bankAccount !== (person.bank_account ?? "") ? tokens.text.primary : tokens.background.tertiary}`,
                   outline: "none",
                   boxSizing: "border-box",
                   letterSpacing: 1,
@@ -484,7 +491,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   display: "block",
                   fontFamily: fontMono,
                   fontSize: 9,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                   letterSpacing: 1,
                   marginBottom: 4,
                 }}
@@ -503,9 +510,9 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   padding: "8px 10px",
                   fontFamily: fontMono,
                   fontSize: 12,
-                  background: tokens.paperDark,
-                  color: tokens.ink,
-                  border: `1.5px solid ${email !== (person.email ?? "") ? tokens.ink : tokens.paperDark}`,
+                  background: tokens.background.tertiary,
+                  color: tokens.text.primary,
+                  border: `1.5px solid ${email !== (person.email ?? "") ? tokens.text.primary : tokens.background.tertiary}`,
                   outline: "none",
                   boxSizing: "border-box",
                   letterSpacing: 1,
@@ -515,7 +522,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                 style={{
                   fontFamily: fontMono,
                   fontSize: 9,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                   marginTop: 4,
                   marginBottom: 0,
                   letterSpacing: 0.5,
@@ -527,13 +534,17 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
           </form>
 
           <div
-            style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${tokens.paperDark}` }}
+            style={{
+              marginTop: 20,
+              paddingTop: 16,
+              borderTop: `1px solid ${tokens.background.tertiary}`,
+            }}
           >
             <div
               style={{
                 fontFamily: fontMono,
                 fontSize: 9,
-                color: tokens.inkMute,
+                color: tokens.text.tertiary,
                 letterSpacing: 1,
                 marginBottom: 8,
                 textTransform: "uppercase",
@@ -555,8 +566,10 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                     fontWeight: 700,
                     letterSpacing: 2,
                     textTransform: "uppercase",
-                    background: themePreference === t2 ? tokens.ink : tokens.paperDark,
-                    color: themePreference === t2 ? tokens.paper : tokens.inkMute,
+                    background:
+                      themePreference === t2 ? tokens.text.primary : tokens.background.tertiary,
+                    color:
+                      themePreference === t2 ? tokens.background.primary : tokens.text.tertiary,
                     border: "none",
                     cursor: "pointer",
                   }}
@@ -569,7 +582,11 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
 
           {/* Notification preferences — driver/member block (all users) */}
           <div
-            style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${tokens.paperDark}` }}
+            style={{
+              marginTop: 20,
+              paddingTop: 16,
+              borderTop: `1px solid ${tokens.background.tertiary}`,
+            }}
           >
             <div style={notifySectionStyle}>{t("notif.pref_section")}</div>
 
@@ -591,7 +608,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   cursor: "pointer",
                   fontFamily: fontMono,
                   fontSize: 11,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                 }}
               >
                 <input
@@ -603,7 +620,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                       e.target.checked ? "mine" : "off"
                     )
                   }
-                  style={{ accentColor: tokens.ink }}
+                  style={{ accentColor: tokens.text.primary }}
                 />
                 {t("notif.pref_reservation_updates")}
               </label>
@@ -618,7 +635,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                         gap: 4,
                         fontFamily: fontMono,
                         fontSize: 10,
-                        color: tokens.ink,
+                        color: tokens.text.primary,
                         cursor: "pointer",
                       }}
                     >
@@ -628,7 +645,7 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                         value={scope}
                         checked={notifyReservationUpdates === scope}
                         onChange={() => handleNotifyChange("notify_reservation_updates", scope)}
-                        style={{ accentColor: tokens.ink }}
+                        style={{ accentColor: tokens.text.primary }}
                       />
                       {scope === "all" ? t("notif.pref_updates_all") : t("notif.pref_updates_mine")}
                     </label>
@@ -645,7 +662,11 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
           {/* Owner block — only shown to people who own a car */}
           {me?.isOwner && (
             <div
-              style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${tokens.paperDark}` }}
+              style={{
+                marginTop: 20,
+                paddingTop: 16,
+                borderTop: `1px solid ${tokens.background.tertiary}`,
+              }}
             >
               <div style={notifySectionStyle}>{t("notif.pref_section_owner")}</div>
               {notifyCheckbox(
@@ -665,7 +686,11 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
 
           {me?.personId === id && (
             <div
-              style={{ marginTop: 20, paddingTop: 16, borderTop: `1px solid ${tokens.paperDark}` }}
+              style={{
+                marginTop: 20,
+                paddingTop: 16,
+                borderTop: `1px solid ${tokens.background.tertiary}`,
+              }}
             >
               <button
                 type="button"
@@ -679,8 +704,8 @@ export default function EditProfilePage({ params }: { params: Promise<{ id: stri
                   letterSpacing: 2,
                   textTransform: "uppercase",
                   background: "transparent",
-                  color: tokens.accent,
-                  border: `1.5px solid ${tokens.accent}`,
+                  color: tokens.accent.danger,
+                  border: `1.5px solid ${tokens.accent.danger}`,
                   cursor: "pointer",
                 }}
               >

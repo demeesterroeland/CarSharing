@@ -42,8 +42,8 @@ export default function AdminSettingsPage() {
     padding: "8px 10px",
     fontFamily: fontMono,
     fontSize: 12,
-    background: tokens.paperDark,
-    color: tokens.ink,
+    background: tokens.background.tertiary,
+    color: tokens.text.primary,
     outline: "none",
     boxSizing: "border-box" as const,
     letterSpacing: 1,
@@ -52,7 +52,7 @@ export default function AdminSettingsPage() {
   const labelStyle = {
     fontFamily: fontMono,
     fontSize: 9,
-    color: tokens.inkDim,
+    color: tokens.text.secondary,
     letterSpacing: 1,
     marginBottom: 4,
   };
@@ -63,7 +63,7 @@ export default function AdminSettingsPage() {
         style={{
           fontFamily: fontMono,
           fontSize: 9,
-          color: tokens.inkDim,
+          color: tokens.text.secondary,
           letterSpacing: 2,
           textTransform: "uppercase",
           marginBottom: 12,
@@ -78,7 +78,7 @@ export default function AdminSettingsPage() {
             fontFamily: fontSerif,
             fontSize: 14,
             fontWeight: 700,
-            color: tokens.ink,
+            color: tokens.text.primary,
             marginBottom: 12,
           }}
         >
@@ -88,7 +88,7 @@ export default function AdminSettingsPage() {
           style={{
             fontFamily: fontMono,
             fontSize: 9,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
             marginBottom: 8,
           }}
@@ -99,7 +99,7 @@ export default function AdminSettingsPage() {
         <Perf margin="0 0 12px" />
 
         {isLoading ? (
-          <div style={{ fontFamily: fontMono, fontSize: 10, color: tokens.inkDim }}>…</div>
+          <div style={{ fontFamily: fontMono, fontSize: 10, color: tokens.text.secondary }}>…</div>
         ) : (
           <>
             <input
@@ -109,7 +109,7 @@ export default function AdminSettingsPage() {
               placeholder="BE12 3456 7890 1234"
               style={{
                 ...inputStyle,
-                border: `1.5px solid ${dirty ? tokens.ink : tokens.paperDark}`,
+                border: `1.5px solid ${dirty ? tokens.text.primary : tokens.background.tertiary}`,
               }}
             />
             <button
@@ -129,8 +129,8 @@ export default function AdminSettingsPage() {
                 fontWeight: 700,
                 letterSpacing: 2,
                 textTransform: "uppercase",
-                background: dirty ? tokens.ink : tokens.paperDark,
-                color: dirty ? tokens.paper : tokens.inkMute,
+                background: dirty ? tokens.text.primary : tokens.background.tertiary,
+                color: dirty ? tokens.background.primary : tokens.text.tertiary,
                 border: "none",
                 cursor: dirty ? "pointer" : "default",
               }}
@@ -152,7 +152,7 @@ export default function AdminSettingsPage() {
               fontFamily: fontSerif,
               fontSize: 14,
               fontWeight: 700,
-              color: tokens.ink,
+              color: tokens.text.primary,
               marginBottom: 12,
             }}
           >
@@ -162,7 +162,7 @@ export default function AdminSettingsPage() {
             style={{
               fontFamily: fontMono,
               fontSize: 9,
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               letterSpacing: 1,
               marginBottom: 8,
             }}
@@ -175,9 +175,9 @@ export default function AdminSettingsPage() {
               style={{
                 fontFamily: fontMono,
                 fontSize: 10,
-                color: tokens.amber,
-                background: tokens.amberBg,
-                border: `1px solid ${tokens.amberBorder}`,
+                color: tokens.accent.warning,
+                background: tokens.surface.warning,
+                border: `1px solid ${tokens.surface.warningBorder}`,
                 padding: "8px 10px",
                 marginBottom: 12,
                 lineHeight: 1.5,
@@ -188,7 +188,9 @@ export default function AdminSettingsPage() {
           )}
 
           {isLoading ? (
-            <div style={{ fontFamily: fontMono, fontSize: 10, color: tokens.inkDim }}>…</div>
+            <div style={{ fontFamily: fontMono, fontSize: 10, color: tokens.text.secondary }}>
+              …
+            </div>
           ) : (
             <>
               <div style={{ marginBottom: 12 }}>
@@ -207,7 +209,7 @@ export default function AdminSettingsPage() {
                   data-form-type="other"
                   style={{
                     ...inputStyle,
-                    border: `1.5px solid ${calendarDirty ? tokens.ink : tokens.paperDark}`,
+                    border: `1.5px solid ${calendarDirty ? tokens.text.primary : tokens.background.tertiary}`,
                   }}
                 />
               </div>
@@ -233,7 +235,7 @@ export default function AdminSettingsPage() {
                     style={{
                       ...inputStyle,
                       paddingRight: 32,
-                      border: `1.5px solid ${calendarDirty ? tokens.ink : tokens.paperDark}`,
+                      border: `1.5px solid ${calendarDirty ? tokens.text.primary : tokens.background.tertiary}`,
                     }}
                   />
                   <button
@@ -249,7 +251,7 @@ export default function AdminSettingsPage() {
                       border: "none",
                       cursor: "pointer",
                       padding: 0,
-                      color: tokens.inkDim,
+                      color: tokens.text.secondary,
                       display: "flex",
                     }}
                   >
@@ -282,8 +284,8 @@ export default function AdminSettingsPage() {
                   fontWeight: 700,
                   letterSpacing: 2,
                   textTransform: "uppercase",
-                  background: calendarDirty ? tokens.ink : tokens.paperDark,
-                  color: calendarDirty ? tokens.paper : tokens.inkMute,
+                  background: calendarDirty ? tokens.text.primary : tokens.background.tertiary,
+                  color: calendarDirty ? tokens.background.primary : tokens.text.tertiary,
                   border: "none",
                   cursor: calendarDirty ? "pointer" : "default",
                 }}
@@ -345,8 +347,8 @@ export default function AdminSettingsPage() {
                   letterSpacing: 2,
                   textTransform: "uppercase",
                   background: "none",
-                  color: testing ? tokens.inkMute : tokens.inkDim,
-                  border: `1px solid ${tokens.paperDark}`,
+                  color: testing ? tokens.text.tertiary : tokens.text.secondary,
+                  border: `1px solid ${tokens.background.tertiary}`,
                   cursor: testing ? "not-allowed" : "pointer",
                 }}
               >
@@ -358,7 +360,7 @@ export default function AdminSettingsPage() {
                     marginTop: 8,
                     fontFamily: fontMono,
                     fontSize: 10,
-                    color: testStatus.ok ? tokens.green : tokens.accent,
+                    color: testStatus.ok ? tokens.accent.success : tokens.accent.danger,
                     letterSpacing: 0.5,
                     lineHeight: 1.5,
                   }}
@@ -405,8 +407,8 @@ export default function AdminSettingsPage() {
                   letterSpacing: 2,
                   textTransform: "uppercase",
                   background: "none",
-                  color: backfilling ? tokens.inkMute : tokens.inkDim,
-                  border: `1px solid ${tokens.paperDark}`,
+                  color: backfilling ? tokens.text.tertiary : tokens.text.secondary,
+                  border: `1px solid ${tokens.background.tertiary}`,
                   cursor: backfilling ? "not-allowed" : "pointer",
                 }}
               >
@@ -418,7 +420,7 @@ export default function AdminSettingsPage() {
                     marginTop: 8,
                     fontFamily: fontMono,
                     fontSize: 10,
-                    color: backfillStatus.ok ? tokens.green : tokens.accent,
+                    color: backfillStatus.ok ? tokens.accent.success : tokens.accent.danger,
                     letterSpacing: 0.5,
                     lineHeight: 1.5,
                   }}
@@ -438,8 +440,8 @@ export default function AdminSettingsPage() {
                   fontWeight: 700,
                   letterSpacing: 2,
                   textTransform: "uppercase",
-                  color: tokens.inkDim,
-                  border: `1px solid ${tokens.paperDark}`,
+                  color: tokens.text.secondary,
+                  border: `1px solid ${tokens.background.tertiary}`,
                   textDecoration: "none",
                 }}
               >

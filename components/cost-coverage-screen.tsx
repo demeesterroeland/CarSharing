@@ -64,10 +64,10 @@ function ZoneBar({
           marginBottom: 20,
         }}
       >
-        <div style={{ width: zone1W, background: tokens.accent }} />
-        <div style={{ width: zone2W, background: tokens.amber }} />
-        <div style={{ width: zone3W, background: tokens.green, opacity: 0.55 }} />
-        <div style={{ width: zone4W, background: tokens.green }} />
+        <div style={{ width: zone1W, background: tokens.accent.danger }} />
+        <div style={{ width: zone2W, background: tokens.accent.warning }} />
+        <div style={{ width: zone3W, background: tokens.accent.success, opacity: 0.55 }} />
+        <div style={{ width: zone4W, background: tokens.accent.success }} />
         <div
           style={{
             position: "absolute",
@@ -79,13 +79,13 @@ function ZoneBar({
             alignItems: "center",
           }}
         >
-          <div style={{ width: 2, height: 20, background: tokens.ink }} />
+          <div style={{ width: 2, height: 20, background: tokens.text.primary }} />
           <div
             style={{
               fontFamily: fontMono,
               fontSize: 7,
               fontWeight: 700,
-              color: tokens.ink,
+              color: tokens.text.primary,
               whiteSpace: "nowrap",
               marginTop: 2,
             }}
@@ -100,7 +100,7 @@ function ZoneBar({
           justifyContent: "space-between",
           fontFamily: fontMono,
           fontSize: 7,
-          color: tokens.inkMute,
+          color: tokens.text.tertiary,
           letterSpacing: 0.5,
         }}
       >
@@ -144,13 +144,13 @@ function SliderRow({
           justifyContent: "space-between",
           fontFamily: fontMono,
           fontSize: 8,
-          color: tokens.inkMute,
+          color: tokens.text.tertiary,
           letterSpacing: 0.8,
           marginBottom: 3,
         }}
       >
         <span style={{ textTransform: "uppercase", letterSpacing: 1 }}>{label}</span>
-        <span style={{ color: tokens.inkDim }}>{hint}</span>
+        <span style={{ color: tokens.text.secondary }}>{hint}</span>
       </div>
       {readOnly ? (
         <div
@@ -159,7 +159,7 @@ function SliderRow({
             fontSize: 11,
             fontWeight: 700,
             textAlign: "center",
-            color: tokens.ink,
+            color: tokens.text.primary,
             padding: "6px 0",
           }}
         >
@@ -174,7 +174,7 @@ function SliderRow({
             step={step}
             value={value}
             onChange={(e) => onChange(parseFloat(e.target.value))}
-            style={{ width: "100%", accentColor: tokens.ink, marginBottom: 2 }}
+            style={{ width: "100%", accentColor: tokens.text.primary, marginBottom: 2 }}
           />
           <div
             style={{
@@ -182,7 +182,7 @@ function SliderRow({
               fontSize: 11,
               fontWeight: 700,
               textAlign: "center",
-              color: tokens.ink,
+              color: tokens.text.primary,
             }}
           >
             {format(value)}
@@ -198,9 +198,9 @@ function SliderRow({
 type Zone = "red" | "orange" | "light_green" | "dark_green";
 
 function zoneColor(zone: Zone): string {
-  if (zone === "red") return tokens.accent;
-  if (zone === "orange") return tokens.amber;
-  return tokens.green;
+  if (zone === "red") return tokens.accent.danger;
+  if (zone === "orange") return tokens.accent.warning;
+  return tokens.accent.success;
 }
 
 type ZoneKey =
@@ -408,7 +408,7 @@ export function CostCoverageScreen({
                 background: "transparent",
                 border: "none",
                 cursor: "pointer",
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 fontFamily: fontMono,
                 fontSize: 13,
                 lineHeight: 1,
@@ -425,7 +425,7 @@ export function CostCoverageScreen({
           style={{
             fontFamily: fontMono,
             fontSize: 9,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
             textTransform: "uppercase",
           }}
@@ -447,7 +447,7 @@ export function CostCoverageScreen({
               justifyContent: "space-between",
               fontFamily: fontMono,
               fontSize: 9,
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               marginBottom: 1,
             };
             const head: React.CSSProperties = {
@@ -456,14 +456,14 @@ export function CostCoverageScreen({
               fontFamily: fontMono,
               fontSize: 11,
               fontWeight: 700,
-              color: tokens.ink,
+              color: tokens.text.primary,
               marginBottom: 2,
             };
             return (
               <div
                 style={{
                   marginTop: 10,
-                  borderTop: `1px dashed ${tokens.paperDark}`,
+                  borderTop: `1px dashed ${tokens.background.tertiary}`,
                   paddingTop: 10,
                 }}
               >
@@ -533,25 +533,31 @@ export function CostCoverageScreen({
           })()}
 
         {/* YTD / year actuals — NET always visible; revenue & costs only when expanded */}
-        <div style={{ marginTop: 10, borderTop: `1px dashed ${tokens.paperDark}`, paddingTop: 10 }}>
+        <div
+          style={{
+            marginTop: 10,
+            borderTop: `1px dashed ${tokens.background.tertiary}`,
+            paddingTop: 10,
+          }}
+        >
           {expanded && (
             <>
               <Row
                 label={t("breakeven.revenue")}
                 value={fmtMoney(othersRevenue)}
-                color={tokens.green}
+                color={tokens.accent.success}
               />
               <Row
                 label={t("breakeven.expenses")}
                 value={fmtMoneyOut(car.variable_total)}
-                color={tokens.accent}
+                color={tokens.accent.danger}
               />
             </>
           )}
           <Row
             label={t("breakeven.net")}
             value={fmtMoney(Math.abs(ytdNet))}
-            color={ytdNet >= 0 ? tokens.green : tokens.accent}
+            color={ytdNet >= 0 ? tokens.accent.success : tokens.accent.danger}
             big
           />
         </div>
@@ -565,7 +571,7 @@ export function CostCoverageScreen({
             fontSize: 9,
             letterSpacing: 2,
             textTransform: "uppercase",
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             fontWeight: 700,
             marginBottom: 12,
           }}
@@ -638,7 +644,12 @@ export function CostCoverageScreen({
 
         {/* Projection / actuals summary */}
         <div
-          style={{ background: tokens.paperDeep, padding: "12px", marginTop: 8, marginBottom: 12 }}
+          style={{
+            background: tokens.background.secondary,
+            padding: "12px",
+            marginTop: 8,
+            marginBottom: 12,
+          }}
         >
           <div
             style={{
@@ -646,7 +657,7 @@ export function CostCoverageScreen({
               fontSize: 8,
               letterSpacing: 1.5,
               textTransform: "uppercase",
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               fontWeight: 700,
               marginBottom: 8,
             }}
@@ -656,23 +667,25 @@ export function CostCoverageScreen({
           <Row
             label={t("coverage.projection.others_contribution")}
             value={fmtMoney(nonOwnerMarkup)}
-            color={nonOwnerMarkup >= 0 ? tokens.green : tokens.accent}
+            color={nonOwnerMarkup >= 0 ? tokens.accent.success : tokens.accent.danger}
           />
           <Row
             label={t("coverage.projection.expenses")}
             value={fmtMoneyOut(expectedExpenses)}
-            color={tokens.accent}
+            color={tokens.accent.danger}
           />
           <Row
             label={t("coverage.projection.owner_fuel")}
             value={fmtMoneyOut(ownerFuelCost)}
-            color={tokens.accent}
+            color={tokens.accent.danger}
           />
-          <div style={{ height: 0, borderTop: `1px dashed ${tokens.inkMute}`, margin: "6px 0" }} />
+          <div
+            style={{ height: 0, borderTop: `1px dashed ${tokens.text.tertiary}`, margin: "6px 0" }}
+          />
           <Row
             label={t("coverage.projection.net")}
             value={fmtMoney(Math.abs(ownerNet))}
-            color={ownerNet >= 0 ? tokens.green : tokens.accent}
+            color={ownerNet >= 0 ? tokens.accent.success : tokens.accent.danger}
             big
           />
         </div>
@@ -685,8 +698,8 @@ export function CostCoverageScreen({
             style={{
               width: "100%",
               padding: "11px",
-              background: tokens.ink,
-              color: tokens.paper,
+              background: tokens.text.primary,
+              color: tokens.background.primary,
               border: "none",
               cursor: !fullCar || updateCar.isPending ? "default" : "pointer",
               opacity: !fullCar || updateCar.isPending ? 0.6 : 1,

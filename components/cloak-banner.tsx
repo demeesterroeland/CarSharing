@@ -21,7 +21,7 @@ export function CloakBanner() {
     <div
       role="alert"
       style={{
-        background: tokens.amber,
+        background: tokens.accent.warning,
         color: "#fff",
         display: "flex",
         alignItems: "center",

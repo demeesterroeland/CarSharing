@@ -8,8 +8,8 @@ export function CarBadge({ short, active = true }: { short: string; active?: boo
     <div
       style={{
         padding: "6px 8px",
-        background: active ? tokens.ink : tokens.inkDim,
-        color: tokens.paper,
+        background: active ? tokens.text.primary : tokens.text.secondary,
+        color: tokens.background.primary,
         fontFamily: fontMono,
         fontSize: 11,
         fontWeight: 700,

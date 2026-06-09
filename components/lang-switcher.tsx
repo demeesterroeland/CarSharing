@@ -12,7 +12,9 @@ export function LangSwitcher() {
     <div
       style={{
         display: "flex",
-        border: mono ? `1px solid ${tokens.paperDark}` : `1.5px solid ${tokens.ink}`,
+        border: mono
+          ? `1px solid ${tokens.background.tertiary}`
+          : `1.5px solid ${tokens.text.primary}`,
         borderRadius: "var(--radius-pill, 999px)",
         padding: 2,
         gap: 1,
@@ -29,8 +31,13 @@ export function LangSwitcher() {
             fontWeight: 600,
             letterSpacing: mono ? 0 : 1.5,
             textTransform: "uppercase" as const,
-            background: locale === lang ? tokens.ink : "transparent",
-            color: locale === lang ? tokens.paper : mono ? tokens.inkDim : tokens.ink,
+            background: locale === lang ? tokens.text.primary : "transparent",
+            color:
+              locale === lang
+                ? tokens.background.primary
+                : mono
+                  ? tokens.text.secondary
+                  : tokens.text.primary,
             border: "none",
             borderRadius: "var(--radius-pill, 999px)",
             cursor: "pointer",

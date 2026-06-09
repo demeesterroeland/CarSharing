@@ -82,14 +82,14 @@ function TripsContent() {
 
   if (isLoading)
     return (
-      <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+      <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
         <PageHeader title={t("page.trips")} />
         <div
           style={{
             padding: "32px 20px",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -99,7 +99,9 @@ function TripsContent() {
     );
 
   return (
-    <div style={{ background: tokens.paperDeep, minHeight: "100dvh", paddingBottom: 80 }}>
+    <div
+      style={{ background: tokens.background.secondary, minHeight: "100dvh", paddingBottom: 80 }}
+    >
       <PageHeader title={t("page.trips")} />
 
       <ListFilterBar
@@ -132,7 +134,7 @@ function TripsContent() {
             textAlign: "center",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >

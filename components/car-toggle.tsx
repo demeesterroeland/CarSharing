@@ -19,7 +19,7 @@ export function CarToggle({ cars, value, onChange }: Props) {
         style={{
           display: "flex",
           margin: "8px 14px 4px",
-          border: `1px solid ${tokens.paperDark}`,
+          border: `1px solid ${tokens.background.tertiary}`,
           borderRadius: "var(--radius-pill, 999px)",
           padding: 2,
           gap: 1,
@@ -35,8 +35,8 @@ export function CarToggle({ cars, value, onChange }: Props) {
               style={{
                 flex: 1,
                 padding: "8px 12px",
-                background: selected ? tokens.ink : "transparent",
-                color: selected ? tokens.paper : tokens.inkDim,
+                background: selected ? tokens.text.primary : "transparent",
+                color: selected ? tokens.background.primary : tokens.text.secondary,
                 border: "none",
                 borderRadius: "var(--radius-pill, 999px)",
                 cursor: "pointer",
@@ -56,7 +56,9 @@ export function CarToggle({ cars, value, onChange }: Props) {
   }
 
   return (
-    <div style={{ display: "flex", width: "100%", borderBottom: `1.5px solid ${tokens.ink}` }}>
+    <div
+      style={{ display: "flex", width: "100%", borderBottom: `1.5px solid ${tokens.text.primary}` }}
+    >
       {visible.map((car, i) => {
         const selected = value === car.id;
         return (
@@ -67,10 +69,10 @@ export function CarToggle({ cars, value, onChange }: Props) {
             style={{
               flex: 1,
               padding: "12px 8px",
-              background: selected ? tokens.ink : "transparent",
-              color: selected ? tokens.paper : tokens.inkDim,
+              background: selected ? tokens.text.primary : "transparent",
+              color: selected ? tokens.background.primary : tokens.text.secondary,
               border: "none",
-              borderRight: i < visible.length - 1 ? `1.5px dashed ${tokens.inkMute}` : "none",
+              borderRight: i < visible.length - 1 ? `1.5px dashed ${tokens.text.tertiary}` : "none",
               cursor: "pointer",
               textAlign: "center",
             }}
@@ -82,7 +84,7 @@ export function CarToggle({ cars, value, onChange }: Props) {
                 fontWeight: 700,
                 letterSpacing: 3,
                 textTransform: "uppercase",
-                color: selected ? tokens.paper : tokens.ink,
+                color: selected ? tokens.background.primary : tokens.text.primary,
               }}
             >
               {car.short}
@@ -92,7 +94,7 @@ export function CarToggle({ cars, value, onChange }: Props) {
                 fontFamily: fontSerif,
                 fontSize: 11,
                 fontWeight: 400,
-                color: selected ? tokens.paperDark : tokens.inkMute,
+                color: selected ? tokens.background.tertiary : tokens.text.tertiary,
                 marginTop: 2,
               }}
             >

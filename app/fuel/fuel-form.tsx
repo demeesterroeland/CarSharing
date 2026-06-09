@@ -73,7 +73,7 @@ const fieldsetReset: React.CSSProperties = {
 };
 
 const dashedBox: React.CSSProperties = {
-  border: `1.5px dashed ${tokens.paperDark}`,
+  border: `1.5px dashed ${tokens.background.tertiary}`,
   padding: "12px 14px",
 };
 
@@ -149,7 +149,9 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
 
   const displayDate = date ? date.slice(5).replace("-", "/") : "";
   const lbl = mono ? monoLabel : paperLabel;
-  const rowBorder = mono ? `1px solid ${tokens.paperDark}` : `1.5px dashed ${tokens.paperDark}`;
+  const rowBorder = mono
+    ? `1px solid ${tokens.background.tertiary}`
+    : `1.5px dashed ${tokens.background.tertiary}`;
 
   function handleSubmitForm(data: FormData) {
     onSubmit({
@@ -181,7 +183,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
         }
         handleSubmit(handleSubmitForm)(e);
       }}
-      style={{ background: tokens.paperDeep }}
+      style={{ background: tokens.background.secondary }}
     >
       {/* Top bar */}
       <div
@@ -192,7 +194,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           padding: "0 16px",
           height: 52,
           borderBottom: rowBorder,
-          background: tokens.paper,
+          background: tokens.background.primary,
           position: "sticky",
           top: 0,
           zIndex: 10,
@@ -210,7 +212,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: tokens.ink,
+            color: tokens.text.primary,
             padding: "0 4px",
             lineHeight: 1,
           }}
@@ -220,13 +222,13 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
         <div
           style={
             mono
-              ? { fontFamily: fontSerif, fontSize: 17, fontWeight: 700, color: tokens.ink }
+              ? { fontFamily: fontSerif, fontSize: 17, fontWeight: 700, color: tokens.text.primary }
               : {
                   fontFamily: fontMono,
                   fontSize: 10,
                   fontWeight: 700,
                   letterSpacing: 3,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   textTransform: "uppercase",
                 }
           }
@@ -245,10 +247,10 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               fontWeight: 700,
               letterSpacing: 2,
               textTransform: "uppercase",
-              color: tokens.inkMute,
+              color: tokens.text.tertiary,
             }}
           >
-            <Lock size={13} color={tokens.inkMute} strokeWidth={1.75} />
+            <Lock size={13} color={tokens.text.tertiary} strokeWidth={1.75} />
             {t("form.read_only")}
           </div>
         ) : (
@@ -262,7 +264,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 fontWeight: 700,
                 letterSpacing: mono ? 0 : 2,
                 textTransform: mono ? "none" : "uppercase",
-                background: mono ? tokens.accent : tokens.green,
+                background: mono ? tokens.accent.danger : tokens.accent.success,
                 color: "#fff",
                 border: "none",
                 borderRadius: mono ? "var(--radius-pill, 999px)" : 0,
@@ -280,8 +282,8 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   position: "absolute",
                   right: 0,
                   top: "calc(100% + 6px)",
-                  background: tokens.ink,
-                  color: tokens.paper,
+                  background: tokens.text.primary,
+                  color: tokens.background.primary,
                   fontFamily: fontMono,
                   fontSize: 9,
                   letterSpacing: 1,
@@ -310,7 +312,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               fontSize: 9,
               fontWeight: 700,
               letterSpacing: 1,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               borderBottom: rowBorder,
             }}
           >
@@ -341,7 +343,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: mono ? 19 : 17,
                     fontWeight: mono ? 700 : 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
                     outline: "none",
@@ -369,7 +371,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 19,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     lineHeight: 1.15,
                   }}
                 >
@@ -377,7 +379,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 </span>
                 <Lock
                   size={14}
-                  color={tokens.inkMute}
+                  color={tokens.text.tertiary}
                   strokeWidth={1.75}
                   style={{ flexShrink: 0 }}
                 />
@@ -389,7 +391,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                   }}
                 >
                   {person ? fullNameOf(person) : (me?.shortName ?? "—")}
@@ -407,7 +409,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     pointerEvents: "none",
                   }}
                 >
@@ -437,7 +439,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
                     outline: "none",
@@ -456,7 +458,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               padding: "6px 14px",
               fontFamily: fontMono,
               fontSize: 9,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               letterSpacing: 1,
             }}
           >
@@ -472,7 +474,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               <div style={{ flex: 1 }}>
                 <span style={{ ...monoLabel, marginBottom: 2 }}>{t("form.amount")}</span>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
-                  <span style={{ fontFamily: fontMono, fontSize: 20, color: tokens.inkMute }}>
+                  <span style={{ fontFamily: fontMono, fontSize: 20, color: tokens.text.tertiary }}>
                     €
                   </span>
                   <input
@@ -483,11 +485,11 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                       fontFamily: fontMono,
                       fontSize: 28,
                       fontWeight: 700,
-                      color: tokens.ink,
+                      color: tokens.text.primary,
                       background: "transparent",
                       border: "none",
                       outline: "none",
-                      borderBottom: `1px solid ${tokens.paperDark}`,
+                      borderBottom: `1px solid ${tokens.background.tertiary}`,
                       width: "100%",
                       padding: "2px 0",
                     }}
@@ -495,7 +497,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 </div>
               </div>
               <div style={{ textAlign: "center", flexShrink: 0, padding: "0 6px 8px" }}>
-                <div style={{ fontFamily: fontMono, fontSize: 11.5, color: tokens.inkMute }}>
+                <div style={{ fontFamily: fontMono, fontSize: 11.5, color: tokens.text.tertiary }}>
                   {parseDecimalInput(liters as string) > 0
                     ? `€ ${pricePerLiter.toFixed(3).replace(".", ",")}/L`
                     : "€/L"}
@@ -523,11 +525,11 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                       fontFamily: fontMono,
                       fontSize: 28,
                       fontWeight: 700,
-                      color: tokens.ink,
+                      color: tokens.text.primary,
                       background: "transparent",
                       border: "none",
                       outline: "none",
-                      borderBottom: `1px solid ${tokens.paperDark}`,
+                      borderBottom: `1px solid ${tokens.background.tertiary}`,
                       width: "100%",
                       padding: "2px 0",
                       textAlign: "right",
@@ -537,7 +539,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     style={{
                       fontFamily: fontMono,
                       fontSize: 14,
-                      color: tokens.inkMute,
+                      color: tokens.text.tertiary,
                       flexShrink: 0,
                     }}
                   >
@@ -551,8 +553,8 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           <div
             style={{
               margin: "12px 14px",
-              background: tokens.paper,
-              border: `1.5px solid ${tokens.paperDark}`,
+              background: tokens.background.primary,
+              border: `1.5px solid ${tokens.background.tertiary}`,
             }}
           >
             <div
@@ -561,7 +563,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 justifyContent: "space-between",
                 alignItems: "center",
                 padding: "10px 14px 6px",
-                borderBottom: `1px dashed ${tokens.paperDark}`,
+                borderBottom: `1px dashed ${tokens.background.tertiary}`,
               }}
             >
               <span
@@ -570,7 +572,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   fontSize: 10,
                   fontWeight: 700,
                   letterSpacing: 2,
-                  color: tokens.amber,
+                  color: tokens.accent.warning,
                   textTransform: "uppercase",
                 }}
               >
@@ -580,7 +582,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 style={{
                   fontFamily: fontMono,
                   fontSize: 10,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                   letterSpacing: 1,
                 }}
               >
@@ -603,11 +605,11 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                       fontFamily: fontMono,
                       fontSize: 32,
                       fontWeight: 700,
-                      color: tokens.ink,
+                      color: tokens.text.primary,
                       background: "transparent",
                       border: "none",
                       outline: "none",
-                      borderBottom: `1px dashed ${tokens.paperDark}`,
+                      borderBottom: `1px dashed ${tokens.background.tertiary}`,
                       width: "100%",
                       padding: "2px 0",
                     }}
@@ -619,7 +621,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   padding: "0 12px 6px",
                   fontFamily: fontMono,
                   fontSize: 14,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                 }}
               >
                 €
@@ -635,11 +637,11 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                       fontFamily: fontMono,
                       fontSize: 32,
                       fontWeight: 700,
-                      color: tokens.ink,
+                      color: tokens.text.primary,
                       background: "transparent",
                       border: "none",
                       outline: "none",
-                      borderBottom: `1px dashed ${tokens.paperDark}`,
+                      borderBottom: `1px dashed ${tokens.background.tertiary}`,
                       width: "100%",
                       padding: "2px 0",
                     }}
@@ -648,7 +650,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     style={{
                       fontFamily: fontMono,
                       fontSize: 14,
-                      color: tokens.inkMute,
+                      color: tokens.text.tertiary,
                       flexShrink: 0,
                     }}
                   >
@@ -665,7 +667,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 justifyContent: "space-between",
                 alignItems: "center",
                 padding: "8px 14px 12px",
-                borderTop: `1px dashed ${tokens.paperDark}`,
+                borderTop: `1px dashed ${tokens.background.tertiary}`,
               }}
             >
               <span
@@ -674,7 +676,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   fontSize: 9,
                   letterSpacing: 2,
                   textTransform: "uppercase",
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                 }}
               >
                 {t("form.price_per_liter")}
@@ -684,7 +686,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   fontFamily: fontMono,
                   fontSize: 12,
                   fontWeight: 700,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   letterSpacing: 1,
                 }}
               >
@@ -703,8 +705,8 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 width: 22,
                 height: 22,
                 borderRadius: "50%",
-                border: `2px solid ${fullTank ? tokens.green : tokens.paperDark}`,
-                background: fullTank ? tokens.green : "transparent",
+                border: `2px solid ${fullTank ? tokens.accent.success : tokens.background.tertiary}`,
+                background: fullTank ? tokens.accent.success : "transparent",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -723,12 +725,22 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               onClick={() => !readOnly && setValue("full_tank", !fullTank)}
             >
               <div
-                style={{ fontFamily: fontSerif, fontSize: 15, fontWeight: 600, color: tokens.ink }}
+                style={{
+                  fontFamily: fontSerif,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: tokens.text.primary,
+                }}
               >
                 {t("form.full_tank")}
               </div>
               <div
-                style={{ fontFamily: fontMono, fontSize: 11, color: tokens.inkMute, marginTop: 2 }}
+                style={{
+                  fontFamily: fontMono,
+                  fontSize: 11,
+                  color: tokens.text.tertiary,
+                  marginTop: 2,
+                }}
               >
                 {t("form.full_tank_hint")}
               </div>
@@ -748,10 +760,10 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 18,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
-                    borderBottom: `1px solid ${tokens.paperDark}`,
+                    borderBottom: `1px solid ${tokens.background.tertiary}`,
                     outline: "none",
                     width: "100%",
                     padding: "2px 0",
@@ -768,7 +780,12 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               id="full_tank"
               checked={!!fullTank}
               onChange={(e) => setValue("full_tank", e.target.checked)}
-              style={{ width: 16, height: 16, cursor: "pointer", accentColor: tokens.green }}
+              style={{
+                width: 16,
+                height: 16,
+                cursor: "pointer",
+                accentColor: tokens.accent.success,
+              }}
             />
             <label
               htmlFor="full_tank"
@@ -778,14 +795,19 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 fontWeight: 700,
                 letterSpacing: 2,
                 textTransform: "uppercase",
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 cursor: "pointer",
               }}
             >
               {t("form.full_tank")}
             </label>
             <span
-              style={{ fontFamily: fontMono, fontSize: 9, color: tokens.inkMute, letterSpacing: 1 }}
+              style={{
+                fontFamily: fontMono,
+                fontSize: 9,
+                color: tokens.text.tertiary,
+                letterSpacing: 1,
+              }}
             >
               — {t("form.full_tank_hint")}
             </span>
@@ -809,8 +831,8 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 width: 22,
                 height: 22,
                 borderRadius: "50%",
-                border: `2px solid ${settledOutside ? tokens.inkMute : tokens.paperDark}`,
-                background: settledOutside ? tokens.inkMute : "transparent",
+                border: `2px solid ${settledOutside ? tokens.text.tertiary : tokens.background.tertiary}`,
+                background: settledOutside ? tokens.text.tertiary : "transparent",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -825,12 +847,22 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             </div>
             <div>
               <div
-                style={{ fontFamily: fontSerif, fontSize: 15, fontWeight: 600, color: tokens.ink }}
+                style={{
+                  fontFamily: fontSerif,
+                  fontSize: 15,
+                  fontWeight: 600,
+                  color: tokens.text.primary,
+                }}
               >
                 {t("form.settled_outside")}
               </div>
               <div
-                style={{ fontFamily: fontMono, fontSize: 11, color: tokens.inkMute, marginTop: 2 }}
+                style={{
+                  fontFamily: fontMono,
+                  fontSize: 11,
+                  color: tokens.text.tertiary,
+                  marginTop: 2,
+                }}
               >
                 {t("form.settled_outside_hint")}
               </div>
@@ -843,7 +875,12 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               id="fuel_settled_outside"
               checked={!!settledOutside}
               onChange={(e) => setValue("settled_outside", e.target.checked)}
-              style={{ width: 16, height: 16, cursor: "pointer", accentColor: tokens.inkMute }}
+              style={{
+                width: 16,
+                height: 16,
+                cursor: "pointer",
+                accentColor: tokens.text.tertiary,
+              }}
             />
             <label
               htmlFor="fuel_settled_outside"
@@ -853,14 +890,19 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 fontWeight: 700,
                 letterSpacing: 2,
                 textTransform: "uppercase",
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 cursor: "pointer",
               }}
             >
               {t("form.settled_outside")}
             </label>
             <span
-              style={{ fontFamily: fontMono, fontSize: 9, color: tokens.inkMute, letterSpacing: 1 }}
+              style={{
+                fontFamily: fontMono,
+                fontSize: 9,
+                color: tokens.text.tertiary,
+                letterSpacing: 1,
+              }}
             >
               — {t("form.settled_outside_hint")}
             </span>
@@ -875,7 +917,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               style={
                 mono
                   ? {
-                      border: `1px solid ${tokens.paperDark}`,
+                      border: `1px solid ${tokens.background.tertiary}`,
                       borderRadius: "var(--radius-sm, 6px)",
                       padding: "8px 14px",
                     }
@@ -890,7 +932,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   fontFamily: fontSerif,
                   fontSize: 20,
                   fontWeight: 600,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                   background: "transparent",
                   border: "none",
                   outline: "none",
@@ -947,9 +989,11 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 width: "100%",
                 padding: "10px",
                 background: "transparent",
-                border: mono ? `1px solid ${tokens.accent}` : `1.5px solid ${tokens.accent}`,
+                border: mono
+                  ? `1px solid ${tokens.accent.danger}`
+                  : `1.5px solid ${tokens.accent.danger}`,
                 borderRadius: mono ? "var(--radius-pill, 999px)" : 0,
-                color: tokens.accent,
+                color: tokens.accent.danger,
                 fontFamily: mono ? fontSerif : fontMono,
                 fontSize: mono ? 13 : 10,
                 fontWeight: 700,

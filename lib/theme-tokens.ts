@@ -3,29 +3,41 @@
 // (paper vs mono) at render time; these are NOT paper-theme-specific literals.
 
 export const tokens = {
-  paper: "var(--paper)",
-  paperDeep: "var(--paper-deep)",
-  paperDark: "var(--paper-dark)",
-  ink: "var(--ink)",
-  inkDim: "var(--ink-dim)",
-  inkMute: "var(--ink-mute)",
-  accent: "var(--accent)",
-  accentTint: "var(--accent-tint)",
-  green: "var(--green)",
-  blue: "var(--blue)",
-  amber: "var(--amber)",
-  amberBg: "var(--amber-bg)",
-  amberBorder: "var(--amber-border)",
-  amberTint: "var(--amber-tint)",
+  // Surfaces / fills (light → dark)
+  background: {
+    primary: "var(--paper)",
+    secondary: "var(--paper-deep)",
+    tertiary: "var(--paper-dark)",
+  },
+  // Foreground text (strong → muted)
+  text: {
+    primary: "var(--ink)",
+    secondary: "var(--ink-dim)",
+    tertiary: "var(--ink-mute)",
+  },
+  // Semantic accent colours
+  accent: {
+    danger: "var(--accent)",
+    success: "var(--green)",
+    info: "var(--blue)",
+    warning: "var(--amber)",
+    tint: "var(--accent-tint)", // low-alpha accent wash
+  },
+  // Tinted notice surfaces (warning banners)
+  surface: {
+    warning: "var(--amber-bg)",
+    warningBorder: "var(--amber-border)",
+    warningTint: "var(--amber-tint)",
+  },
 } as const;
 
 export const fontMono = "var(--font-mono)";
 export const fontSerif = "var(--font-serif)";
 export const fontSans = "var(--font-sans)";
 
-/** Signed color: positive → green, negative → accent, zero → inkMute */
+/** Signed color: positive → success, negative → danger, zero → muted text */
 export const amtColor = (n: number) =>
-  n > 0 ? tokens.green : n < 0 ? tokens.accent : tokens.inkMute;
+  n > 0 ? tokens.accent.success : n < 0 ? tokens.accent.danger : tokens.text.tertiary;
 
 /** Sign prefix string: +, −, or empty */
 export const signPrefix = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "");

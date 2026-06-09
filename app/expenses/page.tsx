@@ -74,14 +74,14 @@ function ExpensesContent() {
 
   if (isLoading)
     return (
-      <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+      <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
         <PageHeader title={t("page.expenses")} />
         <div
           style={{
             padding: "32px 20px",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -91,7 +91,9 @@ function ExpensesContent() {
     );
 
   return (
-    <div style={{ background: tokens.paperDeep, minHeight: "100dvh", paddingBottom: 80 }}>
+    <div
+      style={{ background: tokens.background.secondary, minHeight: "100dvh", paddingBottom: 80 }}
+    >
       <PageHeader title={t("page.expenses")} />
 
       <ListFilterBar
@@ -122,7 +124,7 @@ function ExpensesContent() {
             textAlign: "center",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >

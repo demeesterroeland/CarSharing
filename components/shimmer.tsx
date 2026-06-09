@@ -22,7 +22,7 @@ export function ShimmerBar({
         width,
         height,
         borderRadius: 2,
-        background: tokens.paperDark,
+        background: tokens.background.tertiary,
         animation: "shimmer 1.4s ease-in-out infinite",
         marginBottom,
       }}

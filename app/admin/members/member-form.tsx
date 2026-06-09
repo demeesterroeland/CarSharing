@@ -23,7 +23,7 @@ type FormInput = z.input<typeof schema>;
 const labelStyle: React.CSSProperties = {
   fontFamily: fontMono,
   fontSize: 9,
-  color: tokens.inkDim,
+  color: tokens.text.secondary,
   letterSpacing: 1.5,
   textTransform: "uppercase",
   marginBottom: 4,
@@ -33,11 +33,11 @@ const labelStyle: React.CSSProperties = {
 const inputStyle: React.CSSProperties = {
   width: "100%",
   padding: "6px 8px",
-  border: `1px solid ${tokens.paperDark}`,
-  background: tokens.paperDeep,
+  border: `1px solid ${tokens.background.tertiary}`,
+  background: tokens.background.secondary,
   fontFamily: fontMono,
   fontSize: 12,
-  color: tokens.ink,
+  color: tokens.text.primary,
   outline: "none",
 };
 
@@ -69,7 +69,14 @@ export function MemberForm({ onSubmit, onCancel, isPending }: Props) {
         </label>
         <input id="mf-first-name" {...register("first_name")} style={inputStyle} />
         {errors.first_name && (
-          <p style={{ color: tokens.accent, fontFamily: fontMono, fontSize: 10, marginTop: 4 }}>
+          <p
+            style={{
+              color: tokens.accent.danger,
+              fontFamily: fontMono,
+              fontSize: 10,
+              marginTop: 4,
+            }}
+          >
             {errors.first_name.message}
           </p>
         )}
@@ -121,7 +128,7 @@ export function MemberForm({ onSubmit, onCancel, isPending }: Props) {
           type="checkbox"
           checked={activeValue === 1}
           onChange={(e) => setValue("active", e.target.checked ? 1 : 0)}
-          style={{ accentColor: tokens.blue, width: 14, height: 14 }}
+          style={{ accentColor: tokens.accent.info, width: 14, height: 14 }}
         />
         <span style={{ ...labelStyle, marginBottom: 0 }}>{t("form.active_member")}</span>
       </label>
@@ -134,8 +141,8 @@ export function MemberForm({ onSubmit, onCancel, isPending }: Props) {
             flex: 1,
             padding: "9px",
             background: "transparent",
-            color: tokens.inkDim,
-            border: `1px solid ${tokens.paperDark}`,
+            color: tokens.text.secondary,
+            border: `1px solid ${tokens.background.tertiary}`,
             cursor: "pointer",
             fontFamily: fontMono,
             fontSize: 9,
@@ -152,8 +159,8 @@ export function MemberForm({ onSubmit, onCancel, isPending }: Props) {
           style={{
             flex: 2,
             padding: "9px",
-            background: isPending ? tokens.paperDark : tokens.ink,
-            color: isPending ? tokens.inkMute : tokens.paper,
+            background: isPending ? tokens.background.tertiary : tokens.text.primary,
+            color: isPending ? tokens.text.tertiary : tokens.background.primary,
             border: "none",
             cursor: isPending ? "default" : "pointer",
             fontFamily: fontMono,

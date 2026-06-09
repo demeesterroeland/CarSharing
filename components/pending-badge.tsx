@@ -14,8 +14,8 @@ export function PendingBadge() {
         fontSize: 8,
         letterSpacing: 1.5,
         textTransform: "uppercase",
-        color: tokens.amber,
-        border: `1px dashed ${tokens.amber}`,
+        color: tokens.accent.warning,
+        border: `1px dashed ${tokens.accent.warning}`,
         marginLeft: 6,
         verticalAlign: "middle",
       }}

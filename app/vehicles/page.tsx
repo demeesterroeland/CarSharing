@@ -17,7 +17,7 @@ const sheetStyle: React.CSSProperties = {
   left: 0,
   right: 0,
   bottom: 0,
-  background: tokens.paper,
+  background: tokens.background.primary,
   borderRadius: "16px 16px 0 0",
   zIndex: 50,
   maxHeight: "95vh",
@@ -37,14 +37,14 @@ export default function CarsPage() {
 
   if (isLoading)
     return (
-      <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+      <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
         <PageHeader title={t("page.cars")} />
         <div
           style={{
             padding: "32px 20px",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -54,7 +54,9 @@ export default function CarsPage() {
     );
 
   return (
-    <div style={{ background: tokens.paperDeep, minHeight: "100dvh", paddingBottom: 80 }}>
+    <div
+      style={{ background: tokens.background.secondary, minHeight: "100dvh", paddingBottom: 80 }}
+    >
       <PageHeader title={t("page.cars")} />
 
       <div style={{ padding: "8px 16px" }}>
@@ -69,19 +71,19 @@ export default function CarsPage() {
               gap: 12,
               padding: "12px 14px",
               marginBottom: 8,
-              background: tokens.paper,
+              background: tokens.background.primary,
               border: "none",
               cursor: "pointer",
               textAlign: "left",
-              borderLeft: `3px solid ${tokens.blue}`,
+              borderLeft: `3px solid ${tokens.accent.info}`,
               boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
             }}
           >
             <div
               style={{
                 padding: "6px 8px",
-                background: tokens.ink,
-                color: tokens.paper,
+                background: tokens.text.primary,
+                color: tokens.background.primary,
                 fontFamily: fontMono,
                 fontSize: 11,
                 fontWeight: 700,
@@ -99,7 +101,7 @@ export default function CarsPage() {
                   fontFamily: fontSerif,
                   fontSize: 15,
                   fontWeight: 600,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                   lineHeight: 1.2,
                 }}
               >
@@ -109,7 +111,7 @@ export default function CarsPage() {
                 style={{
                   fontFamily: fontMono,
                   fontSize: 10,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   letterSpacing: 1,
                   marginTop: 2,
                 }}
@@ -125,10 +127,10 @@ export default function CarsPage() {
                   <div
                     style={{
                       padding: "2px 6px",
-                      background: tokens.paperDark,
+                      background: tokens.background.tertiary,
                       fontFamily: fontMono,
                       fontSize: 9,
-                      color: tokens.inkDim,
+                      color: tokens.text.secondary,
                       letterSpacing: 1,
                     }}
                   >

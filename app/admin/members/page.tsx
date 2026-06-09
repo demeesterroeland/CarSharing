@@ -126,7 +126,7 @@ function PersonRow({
     return (
       <div
         style={{
-          background: tokens.paper,
+          background: tokens.background.primary,
           marginBottom: 6,
           opacity: 0.55,
           boxShadow: "0 1px 2px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.06)",
@@ -137,7 +137,14 @@ function PersonRow({
           padding: "12px 14px",
         }}
       >
-        <div style={{ fontFamily: fontSerif, fontSize: 15, fontWeight: 700, color: tokens.inkDim }}>
+        <div
+          style={{
+            fontFamily: fontSerif,
+            fontSize: 15,
+            fontWeight: 700,
+            color: tokens.text.secondary,
+          }}
+        >
           {fullNameOf(person)}
         </div>
         <button
@@ -145,8 +152,8 @@ function PersonRow({
           onClick={() => onSave({ ...person, active: 1 })}
           style={{
             padding: "5px 12px",
-            background: tokens.green,
-            color: tokens.paper,
+            background: tokens.accent.success,
+            color: tokens.background.primary,
             border: "none",
             cursor: isSaving ? "default" : "pointer",
             opacity: isSaving ? 0.6 : 1,
@@ -166,10 +173,10 @@ function PersonRow({
   return (
     <div
       style={{
-        background: tokens.paper,
+        background: tokens.background.primary,
         marginBottom: 6,
         boxShadow: "0 1px 2px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.06)",
-        borderLeft: expanded ? `3px solid ${tokens.blue}` : `3px solid transparent`,
+        borderLeft: expanded ? `3px solid ${tokens.accent.info}` : `3px solid transparent`,
       }}
     >
       {/* Collapsed header */}
@@ -203,7 +210,7 @@ function PersonRow({
               fontFamily: fontSerif,
               fontSize: 15,
               fontWeight: 700,
-              color: tokens.ink,
+              color: tokens.text.primary,
               whiteSpace: "nowrap",
             }}
           >
@@ -214,7 +221,7 @@ function PersonRow({
               style={{
                 fontFamily: fontMono,
                 fontSize: 10,
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -228,10 +235,10 @@ function PersonRow({
               style={{
                 fontFamily: fontMono,
                 fontSize: 9,
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 fontWeight: 700,
                 letterSpacing: 1,
-                border: `1px solid ${tokens.amber}`,
+                border: `1px solid ${tokens.accent.warning}`,
                 padding: "2px 5px",
                 textTransform: "uppercase",
                 flexShrink: 0,
@@ -247,7 +254,7 @@ function PersonRow({
           style={{
             display: "inline-flex",
             alignItems: "center",
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             opacity: hovered ? 1 : 0,
             transition: "opacity 0.15s",
             padding: "0 6px",
@@ -268,7 +275,7 @@ function PersonRow({
               fontWeight: 700,
               letterSpacing: 1.5,
               textTransform: "uppercase",
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               whiteSpace: "nowrap",
             }}
           >
@@ -279,7 +286,9 @@ function PersonRow({
 
       {/* Expanded edit form */}
       {expanded && (
-        <div style={{ padding: "0 14px 14px", borderTop: `1px dashed ${tokens.paperDark}` }}>
+        <div
+          style={{ padding: "0 14px 14px", borderTop: `1px dashed ${tokens.background.tertiary}` }}
+        >
           {/* Username + admin */}
           <div
             style={{
@@ -295,7 +304,7 @@ function PersonRow({
                 style={{
                   fontFamily: fontMono,
                   fontSize: 9,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   letterSpacing: 1.5,
                   textTransform: "uppercase",
                   marginBottom: 4,
@@ -311,11 +320,11 @@ function PersonRow({
                 style={{
                   width: "100%",
                   padding: "6px 8px",
-                  border: `1px solid ${tokens.paperDark}`,
-                  background: tokens.paperDeep,
+                  border: `1px solid ${tokens.background.tertiary}`,
+                  background: tokens.background.secondary,
                   fontFamily: fontMono,
                   fontSize: 12,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                   outline: "none",
                 }}
               />
@@ -333,7 +342,7 @@ function PersonRow({
                 type="checkbox"
                 checked={isAdmin}
                 onChange={(e) => setIsAdmin(e.target.checked)}
-                style={{ accentColor: tokens.blue, width: 14, height: 14 }}
+                style={{ accentColor: tokens.accent.info, width: 14, height: 14 }}
               />
               <span
                 style={{
@@ -341,7 +350,7 @@ function PersonRow({
                   fontSize: 9,
                   letterSpacing: 1.5,
                   textTransform: "uppercase",
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                 }}
               >
                 {t("admin.is_admin_label")}
@@ -358,21 +367,26 @@ function PersonRow({
               style={{
                 padding: "7px 12px",
                 background: "transparent",
-                border: `1px dashed ${tokens.inkDim}`,
+                border: `1px dashed ${tokens.text.secondary}`,
                 cursor: hasUsername ? "pointer" : "not-allowed",
                 opacity: hasUsername ? 1 : 0.45,
                 fontFamily: fontMono,
                 fontSize: 9,
                 letterSpacing: 1.5,
                 textTransform: "uppercase",
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
               }}
             >
               {canSendInvite ? t("admin.invite_send") : t("admin.invite_copy")}
             </button>
             {inviteBanner && (
               <span
-                style={{ marginLeft: 10, fontFamily: fontMono, fontSize: 10, color: tokens.green }}
+                style={{
+                  marginLeft: 10,
+                  fontFamily: fontMono,
+                  fontSize: 10,
+                  color: tokens.accent.success,
+                }}
               >
                 {inviteBanner}
               </span>
@@ -385,7 +399,7 @@ function PersonRow({
               style={{
                 fontFamily: fontMono,
                 fontSize: 9,
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 letterSpacing: 1.5,
                 textTransform: "uppercase",
                 marginBottom: 4,
@@ -400,7 +414,10 @@ function PersonRow({
               step={0.05}
               value={disc}
               onChange={(e) => setDisc(parseFloat(e.target.value))}
-              style={{ width: "100%", accentColor: disc > 0 ? tokens.amber : tokens.inkDim }}
+              style={{
+                width: "100%",
+                accentColor: disc > 0 ? tokens.accent.warning : tokens.text.secondary,
+              }}
             />
           </div>
           <div style={{ marginBottom: 14 }}>
@@ -408,7 +425,7 @@ function PersonRow({
               style={{
                 fontFamily: fontMono,
                 fontSize: 9,
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 letterSpacing: 1.5,
                 textTransform: "uppercase",
                 marginBottom: 4,
@@ -423,7 +440,10 @@ function PersonRow({
               step={0.05}
               value={discLong}
               onChange={(e) => setDiscLong(parseFloat(e.target.value))}
-              style={{ width: "100%", accentColor: discLong > 0 ? tokens.amber : tokens.inkDim }}
+              style={{
+                width: "100%",
+                accentColor: discLong > 0 ? tokens.accent.warning : tokens.text.secondary,
+              }}
             />
           </div>
 
@@ -437,8 +457,8 @@ function PersonRow({
               style={{
                 width: "100%",
                 padding: "8px",
-                background: tokens.accent,
-                color: tokens.paper,
+                background: tokens.accent.danger,
+                color: tokens.background.primary,
                 border: "none",
                 cursor: isSaving ? "default" : "pointer",
                 opacity: isSaving ? 0.6 : 1,
@@ -464,8 +484,8 @@ function PersonRow({
                   width: "100%",
                   padding: "8px",
                   background: "transparent",
-                  color: tokens.accent,
-                  border: `1.5px solid ${tokens.accent}`,
+                  color: tokens.accent.danger,
+                  border: `1.5px solid ${tokens.accent.danger}`,
                   cursor: isSaving ? "default" : "pointer",
                   opacity: isSaving ? 0.6 : 1,
                   fontFamily: fontMono,
@@ -491,8 +511,8 @@ function PersonRow({
                 flex: 1,
                 padding: "9px",
                 background: "transparent",
-                color: tokens.inkDim,
-                border: `1px solid ${tokens.paperDark}`,
+                color: tokens.text.secondary,
+                border: `1px solid ${tokens.background.tertiary}`,
                 cursor: "pointer",
                 fontFamily: fontMono,
                 fontSize: 9,
@@ -517,8 +537,8 @@ function PersonRow({
               style={{
                 flex: 2,
                 padding: "9px",
-                background: dirty && !isSaving ? tokens.ink : tokens.paperDark,
-                color: dirty && !isSaving ? tokens.paper : tokens.inkMute,
+                background: dirty && !isSaving ? tokens.text.primary : tokens.background.tertiary,
+                color: dirty && !isSaving ? tokens.background.primary : tokens.text.tertiary,
                 border: "none",
                 cursor: dirty && !isSaving ? "pointer" : "default",
                 fontFamily: fontMono,
@@ -638,11 +658,11 @@ export default function AdminLedenPage() {
             style={{
               fontFamily: fontMono,
               fontSize: 9,
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               letterSpacing: 2,
               textTransform: "uppercase",
               padding: "16px 0 8px",
-              borderTop: `1.5px dashed ${tokens.inkMute}`,
+              borderTop: `1.5px dashed ${tokens.text.tertiary}`,
               marginTop: 8,
             }}
           >
@@ -667,7 +687,7 @@ export default function AdminLedenPage() {
             fontFamily: fontSerif,
             fontSize: 20,
             fontWeight: 700,
-            color: tokens.ink,
+            color: tokens.text.primary,
           }}
         >
           {t("page.person_add")}

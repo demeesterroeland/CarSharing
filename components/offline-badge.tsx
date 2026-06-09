@@ -12,7 +12,7 @@ export function OfflineBadge() {
 
   // Online but syncing (items still in outbox)
   if (online && pendingCount > 0) {
-    const color = tokens.amber;
+    const color = tokens.accent.warning;
     return (
       <span
         role="status"
@@ -39,7 +39,7 @@ export function OfflineBadge() {
 
   // Offline
   const isStale = staleness !== "fresh";
-  const color = isStale ? tokens.amber : tokens.inkDim;
+  const color = isStale ? tokens.accent.warning : tokens.text.secondary;
   const tooltip = isStale ? t("offline.tooltip_stale") : t("offline.tooltip_fresh");
   const suffix =
     pendingCount > 0

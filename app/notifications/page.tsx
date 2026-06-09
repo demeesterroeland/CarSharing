@@ -63,7 +63,7 @@ export default function NotificationsPage() {
   }
 
   return (
-    <div style={{ background: tokens.paperDeep, minHeight: "100dvh" }}>
+    <div style={{ background: tokens.background.secondary, minHeight: "100dvh" }}>
       <PageHeader
         title={t("notif.page_title")}
         right={
@@ -81,7 +81,7 @@ export default function NotificationsPage() {
                 textTransform: "uppercase",
                 background: "transparent",
                 border: "none",
-                color: unreadCount > 0 ? tokens.inkDim : tokens.inkMute,
+                color: unreadCount > 0 ? tokens.text.secondary : tokens.text.tertiary,
                 textDecoration: unreadCount > 0 ? "underline" : "none",
                 textUnderlineOffset: 2,
                 cursor: unreadCount > 0 ? "pointer" : "default",
@@ -100,7 +100,7 @@ export default function NotificationsPage() {
             padding: "32px 20px",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -115,7 +115,7 @@ export default function NotificationsPage() {
             textAlign: "center",
             fontFamily: fontMono,
             fontSize: 11,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -132,8 +132,8 @@ export default function NotificationsPage() {
               <div
                 style={{
                   padding: "10px 16px",
-                  borderBottom: `1px solid ${tokens.paperDark}`,
-                  background: isUnread ? tokens.paper : tokens.paperDeep,
+                  borderBottom: `1px solid ${tokens.background.tertiary}`,
+                  background: isUnread ? tokens.background.primary : tokens.background.secondary,
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "flex-start",
@@ -149,7 +149,7 @@ export default function NotificationsPage() {
                         width: 6,
                         height: 6,
                         borderRadius: "50%",
-                        background: tokens.accent,
+                        background: tokens.accent.danger,
                         marginRight: 6,
                         verticalAlign: "middle",
                         flexShrink: 0,
@@ -160,7 +160,7 @@ export default function NotificationsPage() {
                     style={{
                       fontFamily: fontSerif,
                       fontSize: 13,
-                      color: tokens.ink,
+                      color: tokens.text.primary,
                     }}
                   >
                     {n.message}
@@ -170,7 +170,7 @@ export default function NotificationsPage() {
                   style={{
                     fontFamily: fontMono,
                     fontSize: 9,
-                    color: tokens.inkMute,
+                    color: tokens.text.tertiary,
                     letterSpacing: 1,
                     flexShrink: 0,
                     paddingTop: 2,

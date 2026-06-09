@@ -20,7 +20,7 @@ const labelStyle: React.CSSProperties = {
   fontWeight: 700,
   letterSpacing: 1,
   textTransform: "uppercase",
-  color: tokens.inkMute,
+  color: tokens.text.tertiary,
 };
 
 export default function CalendarLogPage() {
@@ -41,7 +41,7 @@ export default function CalendarLogPage() {
             marginBottom: 6,
           }}
         >
-          <div style={{ fontFamily: fontSerif, fontSize: 16, color: tokens.ink }}>
+          <div style={{ fontFamily: fontSerif, fontSize: 16, color: tokens.text.primary }}>
             Calendar sync log
           </div>
           <button
@@ -55,8 +55,8 @@ export default function CalendarLogPage() {
               letterSpacing: 2,
               textTransform: "uppercase",
               background: "none",
-              color: isFetching ? tokens.inkMute : tokens.inkDim,
-              border: `1px solid ${tokens.paperDark}`,
+              color: isFetching ? tokens.text.tertiary : tokens.text.secondary,
+              border: `1px solid ${tokens.background.tertiary}`,
               padding: "5px 10px",
               cursor: isFetching ? "default" : "pointer",
             }}
@@ -68,7 +68,7 @@ export default function CalendarLogPage() {
           style={{
             fontFamily: fontMono,
             fontSize: 10,
-            color: tokens.inkMute,
+            color: tokens.text.tertiary,
             lineHeight: 1.5,
             marginBottom: 12,
           }}
@@ -93,7 +93,7 @@ export default function CalendarLogPage() {
               }}
             >
               <thead>
-                <tr style={{ textAlign: "left", color: tokens.inkMute }}>
+                <tr style={{ textAlign: "left", color: tokens.text.tertiary }}>
                   <th style={thStyle}>Time (UTC)</th>
                   <th style={thStyle}>Dir</th>
                   <th style={thStyle}>Action</th>
@@ -106,17 +106,20 @@ export default function CalendarLogPage() {
                 {data.map((row) => (
                   <tr
                     key={row.id}
-                    style={{ borderTop: `1px solid ${tokens.paperDark}`, verticalAlign: "top" }}
+                    style={{
+                      borderTop: `1px solid ${tokens.background.tertiary}`,
+                      verticalAlign: "top",
+                    }}
                   >
-                    <td style={{ ...tdStyle, whiteSpace: "nowrap", color: tokens.inkDim }}>
+                    <td style={{ ...tdStyle, whiteSpace: "nowrap", color: tokens.text.secondary }}>
                       {row.created_at}
                     </td>
-                    <td style={{ ...tdStyle, color: tokens.inkMute }}>{row.direction}</td>
+                    <td style={{ ...tdStyle, color: tokens.text.tertiary }}>{row.direction}</td>
                     <td
                       style={{
                         ...tdStyle,
                         fontWeight: 700,
-                        color: row.ok ? tokens.ink : tokens.accent,
+                        color: row.ok ? tokens.text.primary : tokens.accent.danger,
                         whiteSpace: "nowrap",
                       }}
                     >
@@ -124,10 +127,12 @@ export default function CalendarLogPage() {
                       {row.action}
                     </td>
                     <td style={tdStyle}>{row.reservation_id ?? "—"}</td>
-                    <td style={{ ...tdStyle, color: tokens.inkMute }}>
+                    <td style={{ ...tdStyle, color: tokens.text.tertiary }}>
                       {row.google_event_id ? "…" + row.google_event_id.slice(-6) : "—"}
                     </td>
-                    <td style={{ ...tdStyle, color: tokens.inkDim, wordBreak: "break-word" }}>
+                    <td
+                      style={{ ...tdStyle, color: tokens.text.secondary, wordBreak: "break-word" }}
+                    >
                       {formatDetail(row.detail)}
                     </td>
                   </tr>

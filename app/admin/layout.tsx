@@ -41,8 +41,8 @@ function SubNav() {
           display: "flex",
           overflowX: "auto",
           gap: 0,
-          borderBottom: `1.5px dashed ${tokens.ink}`,
-          background: tokens.paper,
+          borderBottom: `1.5px dashed ${tokens.text.primary}`,
+          background: tokens.background.primary,
           position: "sticky",
           top: TITLE_BAR_HEIGHT,
           zIndex: 19,
@@ -62,8 +62,8 @@ function SubNav() {
                 fontWeight: 700,
                 letterSpacing: 1.5,
                 textTransform: "uppercase",
-                background: active ? tokens.ink : "transparent",
-                color: active ? tokens.paper : tokens.ink,
+                background: active ? tokens.text.primary : "transparent",
+                color: active ? tokens.background.primary : tokens.text.primary,
                 border: "none",
                 cursor: "pointer",
                 whiteSpace: "nowrap",
@@ -98,7 +98,9 @@ function AdminAccessGuard() {
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ background: tokens.paperDeep, minHeight: "100dvh", paddingBottom: 80 }}>
+    <div
+      style={{ background: tokens.background.secondary, minHeight: "100dvh", paddingBottom: 80 }}
+    >
       <AdminAccessGuard />
       <Suspense>
         <SubNav />

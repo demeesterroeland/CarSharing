@@ -69,7 +69,7 @@ export function GroupedList<T>({
                 alignItems: "baseline",
                 justifyContent: "space-between",
                 padding: "14px 20px 6px",
-                background: tokens.paperDeep,
+                background: tokens.background.secondary,
               }}
             >
               <span
@@ -78,7 +78,7 @@ export function GroupedList<T>({
                   fontSize: 19,
                   fontWeight: 650,
                   letterSpacing: "-0.022em",
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                 }}
               >
                 {getGroupLabel(key)}
@@ -87,7 +87,7 @@ export function GroupedList<T>({
                 style={{
                   fontFamily: "var(--font-sans, var(--font-inter, 'Inter', system-ui, sans-serif))",
                   fontSize: 13,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   fontWeight: 500,
                 }}
               >

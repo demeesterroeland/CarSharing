@@ -17,7 +17,7 @@ const sheetStyle: React.CSSProperties = {
   width: "min(100%, 480px)",
   maxHeight: "92dvh",
   borderRadius: "14px 14px 0 0",
-  background: tokens.paperDeep,
+  background: tokens.background.secondary,
   zIndex: 50,
   overflowY: "auto",
 };

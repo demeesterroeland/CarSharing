@@ -33,8 +33,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
           style={{
             padding: "40px 24px",
             fontFamily: fontMono,
-            color: tokens.ink,
-            background: tokens.paper,
+            color: tokens.text.primary,
+            background: tokens.background.primary,
             minHeight: "60vh",
             display: "flex",
             flexDirection: "column",
@@ -48,7 +48,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
           <div style={{ fontFamily: fontSerif, fontSize: 22, fontWeight: 700 }}>
             Something went wrong
           </div>
-          <div style={{ fontSize: 12, color: tokens.inkDim, maxWidth: 320 }}>
+          <div style={{ fontSize: 12, color: tokens.text.secondary, maxWidth: 320 }}>
             {this.state.error.message}
           </div>
           <button
@@ -61,8 +61,8 @@ export class ErrorBoundary extends React.Component<Props, State> {
               fontWeight: 700,
               letterSpacing: 1.5,
               textTransform: "uppercase" as const,
-              background: tokens.ink,
-              color: tokens.paper,
+              background: tokens.text.primary,
+              color: tokens.background.primary,
               border: "none",
               cursor: "pointer",
             }}

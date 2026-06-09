@@ -102,9 +102,9 @@ export function PickCalendar({
         fontSize: 14,
         fontWeight: 700,
         background: "transparent",
-        border: `1px solid ${tokens.paperDark}`,
+        border: `1px solid ${tokens.background.tertiary}`,
         borderRadius: "var(--radius-pill, 999px)",
-        color: tokens.inkDim,
+        color: tokens.text.secondary,
         cursor: "pointer",
         padding: "0 10px",
         lineHeight: "28px",
@@ -115,8 +115,8 @@ export function PickCalendar({
         fontSize: 14,
         fontWeight: 700,
         background: "transparent",
-        border: `1px solid ${tokens.paperDark}`,
-        color: tokens.inkDim,
+        border: `1px solid ${tokens.background.tertiary}`,
+        color: tokens.text.secondary,
         cursor: "pointer",
         padding: "0 8px",
         lineHeight: "28px",
@@ -133,12 +133,12 @@ export function PickCalendar({
               ? {
                   flex: 1,
                   padding: "4px 10px",
-                  border: `1px solid ${pickFrom ? tokens.accent : tokens.paperDark}`,
+                  border: `1px solid ${pickFrom ? tokens.accent.danger : tokens.background.tertiary}`,
                   borderRadius: "var(--radius-sm, 6px)",
                   background: "transparent",
                   fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                   fontSize: 13,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
@@ -147,12 +147,12 @@ export function PickCalendar({
               : {
                   flex: 1,
                   padding: "4px 10px",
-                  border: `1.5px dashed ${pickFrom ? tokens.accent : tokens.inkMute}`,
-                  background: tokens.paperDeep,
+                  border: `1.5px dashed ${pickFrom ? tokens.accent.danger : tokens.text.tertiary}`,
+                  background: tokens.background.secondary,
                   fontFamily: fontMono,
                   fontSize: 10,
                   letterSpacing: 1,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                   display: "flex",
                   justifyContent: "space-between",
                   alignItems: "center",
@@ -176,7 +176,7 @@ export function PickCalendar({
                   fontFamily: fontMono,
                   fontSize: 12,
                   cursor: "pointer",
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   lineHeight: 1,
                   padding: 0,
                 }}
@@ -185,7 +185,7 @@ export function PickCalendar({
               </button>
             </>
           ) : (
-            <span style={{ color: mono ? tokens.ink : tokens.inkDim }}>
+            <span style={{ color: mono ? tokens.text.primary : tokens.text.secondary }}>
               {monthRange(days[0], days[13], locale)}
             </span>
           )}
@@ -225,37 +225,39 @@ export function PickCalendar({
             const isPickStart = pickFrom === day;
             const inRange = !pickFrom && from && to && day >= from && day <= to;
 
-            let bg: string = tokens.paper;
-            let fg: string = tokens.ink;
-            let border: string = `1px solid ${tokens.paperDark}`;
+            let bg: string = tokens.background.primary;
+            let fg: string = tokens.text.primary;
+            let border: string = `1px solid ${tokens.background.tertiary}`;
 
             if (isPickStart) {
-              bg = tokens.accent;
-              fg = tokens.paper;
-              border = mono ? `2px solid ${tokens.accent}` : `2px solid ${tokens.ink}`;
+              bg = tokens.accent.danger;
+              fg = tokens.background.primary;
+              border = mono
+                ? `2px solid ${tokens.accent.danger}`
+                : `2px solid ${tokens.text.primary}`;
             } else if (res) {
               if (isPending) {
-                bg = `repeating-linear-gradient(45deg, ${tokens.paper} 0 4px, ${tokens.paperDark} 4px 6px)`;
-                fg = tokens.inkDim;
+                bg = `repeating-linear-gradient(45deg, ${tokens.background.primary} 0 4px, ${tokens.background.tertiary} 4px 6px)`;
+                fg = tokens.text.secondary;
               } else {
-                bg = tokens.ink;
-                fg = tokens.paper;
+                bg = tokens.text.primary;
+                fg = tokens.background.primary;
               }
               // Show selection on top of any reservation
               border = inRange
-                ? `2px solid ${tokens.accent}`
+                ? `2px solid ${tokens.accent.danger}`
                 : isPending
-                  ? `1.5px dashed ${tokens.amber}`
-                  : `1px solid ${tokens.paperDark}`;
+                  ? `1.5px dashed ${tokens.accent.warning}`
+                  : `1px solid ${tokens.background.tertiary}`;
             } else if (inRange) {
               if (mono) {
-                bg = tokens.accentTint;
-                border = `2px solid ${tokens.accent}`;
-                fg = tokens.ink;
+                bg = tokens.accent.tint;
+                border = `2px solid ${tokens.accent.danger}`;
+                fg = tokens.text.primary;
               } else {
-                bg = `repeating-linear-gradient(45deg, ${tokens.paperDeep} 0 4px, ${tokens.paperDark} 4px 6px)`;
-                border = `2px dashed ${tokens.accent}`;
-                fg = tokens.ink;
+                bg = `repeating-linear-gradient(45deg, ${tokens.background.secondary} 0 4px, ${tokens.background.tertiary} 4px 6px)`;
+                border = `2px dashed ${tokens.accent.danger}`;
+                fg = tokens.text.primary;
               }
             }
 
@@ -292,7 +294,7 @@ export function PickCalendar({
                       top: 2,
                       right: 2,
                       fontSize: 9,
-                      color: tokens.amber,
+                      color: tokens.accent.warning,
                       fontWeight: 700,
                     }}
                   >

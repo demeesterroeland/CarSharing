@@ -3,7 +3,7 @@ import { fontMono, tokens } from "@/lib/theme-tokens";
 
 // ── Primitives ────────────────────────────────────────────────
 export function Perf({ margin = "12px 0" }: { margin?: string }) {
-  return <div style={{ height: 0, borderTop: `1.5px dashed ${tokens.ink}`, margin }} />;
+  return <div style={{ height: 0, borderTop: `1.5px dashed ${tokens.text.primary}`, margin }} />;
 }
 
 export function Row({
@@ -30,7 +30,7 @@ export function Row({
       <span
         style={{
           fontSize: big ? 11 : 10,
-          color: tokens.inkDim,
+          color: tokens.text.secondary,
           textTransform: "uppercase",
           letterSpacing: 1,
           whiteSpace: "nowrap",
@@ -43,7 +43,7 @@ export function Row({
         style={{
           fontSize: big ? 16 : 13,
           fontWeight: big ? 700 : 600,
-          color: color ?? tokens.ink,
+          color: color ?? tokens.text.primary,
           whiteSpace: "nowrap",
         }}
       >
@@ -65,7 +65,7 @@ export function Card({
   return (
     <div
       style={{
-        background: tokens.paper,
+        background: tokens.background.primary,
         padding: "18px 16px",
         marginBottom: 12,
         boxShadow: "0 1px 2px rgba(0,0,0,0.05), 0 4px 16px rgba(0,0,0,0.06)",

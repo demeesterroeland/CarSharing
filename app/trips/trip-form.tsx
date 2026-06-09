@@ -67,14 +67,14 @@ const fieldsetReset: React.CSSProperties = {
 };
 
 const dashedBox: React.CSSProperties = {
-  border: `1.5px dashed ${tokens.paperDark}`,
+  border: `1.5px dashed ${tokens.background.tertiary}`,
   padding: "12px 14px",
 };
 const bigInput: React.CSSProperties = {
   fontFamily: fontSerif,
   fontSize: 28,
   fontWeight: 700,
-  color: tokens.ink,
+  color: tokens.text.primary,
   background: "transparent",
   border: "none",
   outline: "none",
@@ -160,7 +160,9 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
   const pctLong = Math.round(discLong * 100);
   const lbl = mono ? monoLabel : paperLabel;
 
-  const rowBorder = mono ? `1px solid ${tokens.paperDark}` : `1.5px dashed ${tokens.paperDark}`;
+  const rowBorder = mono
+    ? `1px solid ${tokens.background.tertiary}`
+    : `1.5px dashed ${tokens.background.tertiary}`;
 
   return (
     <form
@@ -176,7 +178,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
         }
         handleSubmit(onSubmit)(e);
       }}
-      style={{ background: tokens.paperDeep }}
+      style={{ background: tokens.background.secondary }}
     >
       {/* Top bar */}
       <div
@@ -187,7 +189,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           padding: "0 16px",
           height: 52,
           borderBottom: rowBorder,
-          background: tokens.paper,
+          background: tokens.background.primary,
           position: "sticky",
           top: 0,
           zIndex: 10,
@@ -205,7 +207,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             background: "transparent",
             border: "none",
             cursor: "pointer",
-            color: tokens.ink,
+            color: tokens.text.primary,
             padding: "0 4px",
             lineHeight: 1,
           }}
@@ -219,14 +221,14 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   fontFamily: fontSerif,
                   fontSize: 17,
                   fontWeight: 700,
-                  color: tokens.ink,
+                  color: tokens.text.primary,
                 }
               : {
                   fontFamily: fontMono,
                   fontSize: 10,
                   fontWeight: 700,
                   letterSpacing: 3,
-                  color: tokens.inkDim,
+                  color: tokens.text.secondary,
                   textTransform: "uppercase",
                 }
           }
@@ -245,10 +247,10 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               fontWeight: 700,
               letterSpacing: 2,
               textTransform: "uppercase",
-              color: tokens.inkMute,
+              color: tokens.text.tertiary,
             }}
           >
-            <Lock size={13} color={tokens.inkMute} strokeWidth={1.75} />
+            <Lock size={13} color={tokens.text.tertiary} strokeWidth={1.75} />
             {t("form.read_only")}
           </div>
         ) : (
@@ -262,7 +264,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 fontWeight: 700,
                 letterSpacing: mono ? 0 : 2,
                 textTransform: mono ? "none" : "uppercase",
-                background: tokens.accent,
+                background: tokens.accent.danger,
                 color: "#fff",
                 border: "none",
                 borderRadius: mono ? "var(--radius-pill, 999px)" : 0,
@@ -280,8 +282,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   position: "absolute",
                   right: 0,
                   top: "calc(100% + 6px)",
-                  background: tokens.ink,
-                  color: tokens.paper,
+                  background: tokens.text.primary,
+                  color: tokens.background.primary,
                   fontFamily: fontMono,
                   fontSize: 9,
                   letterSpacing: 1,
@@ -310,7 +312,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               fontSize: 9,
               fontWeight: 700,
               letterSpacing: 1,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               borderBottom: rowBorder,
             }}
           >
@@ -341,7 +343,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: mono ? 19 : 17,
                     fontWeight: mono ? 700 : 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
                     outline: "none",
@@ -369,7 +371,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 19,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     lineHeight: 1.15,
                   }}
                 >
@@ -377,7 +379,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 </span>
                 <Lock
                   size={14}
-                  color={tokens.inkMute}
+                  color={tokens.text.tertiary}
                   strokeWidth={1.75}
                   style={{ flexShrink: 0 }}
                 />
@@ -389,13 +391,13 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                   }}
                 >
                   {person ? fullNameOf(person) : (me?.shortName ?? "—")}
                 </span>
                 {(person?.discount ?? 0) > 0 && (
-                  <span style={{ color: tokens.accent, fontSize: 13 }}>★</span>
+                  <span style={{ color: tokens.accent.danger, fontSize: 13 }}>★</span>
                 )}
                 <span style={{ fontSize: 13 }}>🔒</span>
               </div>
@@ -410,7 +412,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     pointerEvents: "none",
                   }}
                 >
@@ -440,7 +442,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 17,
                     fontWeight: 600,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     background: "transparent",
                     border: "none",
                     outline: "none",
@@ -459,7 +461,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               padding: "6px 14px",
               fontFamily: fontMono,
               fontSize: 9,
-              color: tokens.amber,
+              color: tokens.accent.warning,
               letterSpacing: 1,
             }}
           >
@@ -475,7 +477,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 fontFamily: fontSerif,
                 fontSize: 13,
                 fontWeight: 600,
-                color: tokens.inkMute,
+                color: tokens.text.tertiary,
                 display: "block",
                 marginBottom: 8,
               }}
@@ -498,7 +500,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 />
               </div>
               <div style={{ textAlign: "center", flexShrink: 0, padding: "0 6px 8px" }}>
-                <div style={{ fontFamily: fontMono, fontSize: 11.5, color: tokens.inkMute }}>
+                <div style={{ fontFamily: fontMono, fontSize: 11.5, color: tokens.text.tertiary }}>
                   {km > 0 ? `+${km} km` : "—"}
                 </div>
               </div>
@@ -517,14 +519,24 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             </div>
             {errors.end_odometer && (
               <div
-                style={{ fontFamily: fontMono, fontSize: 11, color: tokens.accent, marginTop: 4 }}
+                style={{
+                  fontFamily: fontMono,
+                  fontSize: 11,
+                  color: tokens.accent.danger,
+                  marginTop: 4,
+                }}
               >
                 {errors.end_odometer.message}
               </div>
             )}
             {!online && isAddMode && (
               <div
-                style={{ fontFamily: fontMono, fontSize: 10, color: tokens.amber, marginTop: 4 }}
+                style={{
+                  fontFamily: fontMono,
+                  fontSize: 10,
+                  color: tokens.accent.warning,
+                  marginTop: 4,
+                }}
               >
                 {t("form.offline_start_km_hint")}
               </div>
@@ -534,8 +546,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           <div
             style={{
               margin: "12px 14px",
-              background: tokens.paper,
-              border: `1.5px solid ${tokens.paperDark}`,
+              background: tokens.background.primary,
+              border: `1.5px solid ${tokens.background.tertiary}`,
             }}
           >
             <div
@@ -546,9 +558,9 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 fontSize: 9,
                 fontWeight: 700,
                 letterSpacing: 3,
-                color: tokens.inkMute,
+                color: tokens.text.tertiary,
                 textTransform: "uppercase",
-                borderBottom: `1px dashed ${tokens.paperDark}`,
+                borderBottom: `1px dashed ${tokens.background.tertiary}`,
               }}
             >
               @ {t("form.odometer_section")}
@@ -572,7 +584,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     style={{
                       fontFamily: fontMono,
                       fontSize: 8,
-                      color: tokens.amber,
+                      color: tokens.accent.warning,
                       letterSpacing: 1,
                       marginTop: 2,
                       textTransform: "uppercase",
@@ -587,7 +599,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   style={{
                     fontFamily: fontMono,
                     fontSize: 10,
-                    color: tokens.inkMute,
+                    color: tokens.text.tertiary,
                     letterSpacing: 1,
                     marginBottom: 2,
                   }}
@@ -597,7 +609,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 <div
                   style={{
                     fontSize: 16,
-                    color: errors.end_odometer ? tokens.accent : tokens.inkMute,
+                    color: errors.end_odometer ? tokens.accent.danger : tokens.text.tertiary,
                   }}
                 >
                   →
@@ -617,7 +629,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     style={{
                       fontFamily: fontMono,
                       fontSize: 8,
-                      color: tokens.accent,
+                      color: tokens.accent.danger,
                       letterSpacing: 1,
                     }}
                   >
@@ -662,7 +674,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             style={
               mono
                 ? {
-                    border: `1px solid ${tokens.paperDark}`,
+                    border: `1px solid ${tokens.background.tertiary}`,
                     borderRadius: "var(--radius-sm, 6px)",
                     padding: "10px 14px",
                   }
@@ -677,7 +689,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 fontFamily: fontSerif,
                 fontSize: 16,
                 fontWeight: 500,
-                color: tokens.ink,
+                color: tokens.text.primary,
                 background: "transparent",
                 border: "none",
                 outline: "none",
@@ -694,7 +706,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             mono
               ? {
                   margin: "12px 14px",
-                  border: `1px solid ${tokens.paperDark}`,
+                  border: `1px solid ${tokens.background.tertiary}`,
                   borderRadius: "var(--radius-md, 10px)",
                   padding: "12px 14px",
                 }
@@ -708,7 +720,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontFamily: fontSerif,
                     fontSize: 13,
                     fontWeight: 600,
-                    color: tokens.inkMute,
+                    color: tokens.text.tertiary,
                     marginBottom: 10,
                   }
                 : {
@@ -717,7 +729,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     fontSize: 9,
                     fontWeight: 700,
                     letterSpacing: 3,
-                    color: tokens.inkDim,
+                    color: tokens.text.secondary,
                     textTransform: "uppercase",
                     marginBottom: 10,
                   }
@@ -746,14 +758,16 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           )}
           <div
             style={{
-              borderTop: mono ? `1px solid ${tokens.paperDark}` : `1px dashed ${tokens.paperDark}`,
+              borderTop: mono
+                ? `1px solid ${tokens.background.tertiary}`
+                : `1px dashed ${tokens.background.tertiary}`,
               margin: "8px 0",
             }}
           />
           <BreakdownRow
             label={`${mono ? "Totaal" : "TOTAL"} (${km} km)`}
             value={fmtMoney(amount)}
-            valueStyle={{ color: tokens.accent, fontSize: mono ? 16 : 15, fontWeight: 700 }}
+            valueStyle={{ color: tokens.accent.danger, fontSize: mono ? 16 : 15, fontWeight: 700 }}
             mono={mono}
           />
           {car && shortAmount + longAmount < car.price_per_km * km && km > 0 && (
@@ -762,7 +776,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 textAlign: "right",
                 fontFamily: fontMono,
                 fontSize: mono ? 11 : 9,
-                color: tokens.inkMute,
+                color: tokens.text.tertiary,
                 letterSpacing: mono ? 0 : 1,
                 marginTop: 2,
               }}
@@ -781,9 +795,11 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 width: "100%",
                 padding: "10px",
                 background: "transparent",
-                border: mono ? `1px solid ${tokens.accent}` : `1.5px solid ${tokens.accent}`,
+                border: mono
+                  ? `1px solid ${tokens.accent.danger}`
+                  : `1.5px solid ${tokens.accent.danger}`,
                 borderRadius: mono ? "var(--radius-pill, 999px)" : 0,
-                color: tokens.accent,
+                color: tokens.accent.danger,
                 fontFamily: mono ? fontSerif : fontMono,
                 fontSize: mono ? 13 : 10,
                 fontWeight: 700,
@@ -827,11 +843,11 @@ function BreakdownRow({
       <span
         style={
           mono
-            ? { fontFamily: fontMono, fontSize: 11, color: tokens.inkMute }
+            ? { fontFamily: fontMono, fontSize: 11, color: tokens.text.tertiary }
             : {
                 fontFamily: fontMono,
                 fontSize: 9,
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 letterSpacing: 1.5,
                 textTransform: "uppercase",
               }
@@ -844,7 +860,7 @@ function BreakdownRow({
           fontFamily: fontMono,
           fontSize: mono ? 13 : 12,
           fontWeight: 700,
-          color: muted ? tokens.inkMute : tokens.ink,
+          color: muted ? tokens.text.tertiary : tokens.text.primary,
           ...valueStyle,
         }}
       >

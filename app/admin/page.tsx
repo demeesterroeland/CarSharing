@@ -63,11 +63,11 @@ function YearGroup({
           fontFamily: fontMono,
           fontSize: 9,
           fontWeight: 700,
-          color: tokens.ink,
+          color: tokens.text.primary,
           letterSpacing: 2,
           textTransform: "uppercase",
           padding: "6px 0 4px",
-          borderTop: `1px dashed ${tokens.paperDark}`,
+          borderTop: `1px dashed ${tokens.background.tertiary}`,
           marginBottom: 6,
         }}
       >
@@ -105,7 +105,7 @@ function SectionHeader({
         fontWeight: 700,
         letterSpacing: 2,
         textTransform: "uppercase",
-        color: tokens.inkDim,
+        color: tokens.text.secondary,
         marginBottom: 8,
         marginTop: 4,
       }}
@@ -115,7 +115,7 @@ function SectionHeader({
         <ShimmerBar width={40} height={12} />
       ) : (
         count > 0 && (
-          <span style={{ color: tokens.accent }}>
+          <span style={{ color: tokens.accent.danger }}>
             {count} {countSuffix}
             {totalKm != null ? ` · ${totalKm.toLocaleString("nl-BE")} km` : ""}
           </span>
@@ -147,7 +147,7 @@ function InboxCardSkeleton() {
 
 function GapCardSkeleton() {
   return (
-    <Card style={{ borderLeft: `3px solid ${tokens.paperDark}`, marginBottom: 8 }}>
+    <Card style={{ borderLeft: `3px solid ${tokens.background.tertiary}`, marginBottom: 8 }}>
       <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
         <ShimmerBar width={42} height={24} />
         <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 7 }}>
@@ -257,7 +257,7 @@ export default function AdminInboxPage() {
             textAlign: "center",
             fontFamily: fontMono,
             fontSize: 10,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -274,7 +274,7 @@ export default function AdminInboxPage() {
                     fontFamily: fontSerif,
                     fontSize: 16,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                   }}
                 >
                   {r.person_name}
@@ -283,7 +283,7 @@ export default function AdminInboxPage() {
                   style={{
                     fontFamily: fontMono,
                     fontSize: 10,
-                    color: tokens.inkDim,
+                    color: tokens.text.secondary,
                     letterSpacing: 1,
                     marginTop: 2,
                   }}
@@ -296,7 +296,7 @@ export default function AdminInboxPage() {
                     style={{
                       fontFamily: fontMono,
                       fontSize: 10,
-                      color: tokens.inkDim,
+                      color: tokens.text.secondary,
                       marginTop: 4,
                     }}
                   >
@@ -310,8 +310,8 @@ export default function AdminInboxPage() {
                   fontSize: 8,
                   fontWeight: 700,
                   letterSpacing: 1,
-                  color: tokens.amber,
-                  border: `1px solid ${tokens.amber}`,
+                  color: tokens.accent.warning,
+                  border: `1px solid ${tokens.accent.warning}`,
                   padding: "2px 6px",
                   textTransform: "uppercase",
                 }}
@@ -332,8 +332,8 @@ export default function AdminInboxPage() {
                 style={{
                   flex: 1,
                   padding: "10px",
-                  background: tokens.green,
-                  color: tokens.paper,
+                  background: tokens.accent.success,
+                  color: tokens.background.primary,
                   border: "none",
                   cursor: "pointer",
                   fontFamily: fontMono,
@@ -356,8 +356,8 @@ export default function AdminInboxPage() {
                   flex: 1,
                   padding: "10px",
                   background: "transparent",
-                  color: tokens.accent,
-                  border: `1.5px solid ${tokens.accent}`,
+                  color: tokens.accent.danger,
+                  border: `1.5px solid ${tokens.accent.danger}`,
                   cursor: "pointer",
                   fontFamily: fontMono,
                   fontSize: 10,
@@ -391,7 +391,7 @@ export default function AdminInboxPage() {
             textAlign: "center",
             fontFamily: fontMono,
             fontSize: 10,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -401,7 +401,7 @@ export default function AdminInboxPage() {
         duplicatePairs.map((pair) => (
           <Card
             key={`${pair.trip1_id}-${pair.trip2_id}`}
-            style={{ borderLeft: `3px solid ${tokens.accent}`, marginBottom: 8 }}
+            style={{ borderLeft: `3px solid ${tokens.accent.danger}`, marginBottom: 8 }}
           >
             <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
               <CarBadge short={pair.car_short} />
@@ -411,7 +411,7 @@ export default function AdminInboxPage() {
                     fontFamily: fontSerif,
                     fontSize: 16,
                     fontWeight: 700,
-                    color: tokens.ink,
+                    color: tokens.text.primary,
                     lineHeight: 1.1,
                   }}
                 >
@@ -421,7 +421,7 @@ export default function AdminInboxPage() {
                   style={{
                     fontFamily: fontMono,
                     fontSize: 9,
-                    color: tokens.inkDim,
+                    color: tokens.text.secondary,
                     letterSpacing: 1,
                     marginTop: 3,
                   }}
@@ -443,16 +443,16 @@ export default function AdminInboxPage() {
                         flex: 1,
                         display: "block",
                         padding: "6px 8px",
-                        border: `1px dashed ${tokens.paperDark}`,
+                        border: `1px dashed ${tokens.background.tertiary}`,
                         fontFamily: fontMono,
                         fontSize: 9,
-                        color: tokens.ink,
+                        color: tokens.text.primary,
                         textDecoration: "none",
                         letterSpacing: 1,
                       }}
                     >
                       <div>{leg.date}</div>
-                      <div style={{ color: tokens.inkDim }}>€{leg.amount.toFixed(2)}</div>
+                      <div style={{ color: tokens.text.secondary }}>€{leg.amount.toFixed(2)}</div>
                     </a>
                   ))}
                 </div>
@@ -487,7 +487,7 @@ export default function AdminInboxPage() {
             textAlign: "center",
             fontFamily: fontMono,
             fontSize: 10,
-            color: tokens.inkDim,
+            color: tokens.text.secondary,
             letterSpacing: 1,
           }}
         >
@@ -508,7 +508,7 @@ export default function AdminInboxPage() {
                 <Card
                   key={key}
                   style={{
-                    borderLeft: `3px solid ${tokens.accent}`,
+                    borderLeft: `3px solid ${tokens.accent.danger}`,
                     marginBottom: 8,
                     cursor: "pointer",
                     paddingBottom: expanded ? 14 : 18,
@@ -523,7 +523,7 @@ export default function AdminInboxPage() {
                           fontFamily: fontSerif,
                           fontSize: 16,
                           fontWeight: 700,
-                          color: tokens.ink,
+                          color: tokens.text.primary,
                           lineHeight: 1.1,
                         }}
                       >
@@ -533,7 +533,7 @@ export default function AdminInboxPage() {
                         style={{
                           fontFamily: fontMono,
                           fontSize: 9,
-                          color: tokens.inkDim,
+                          color: tokens.text.secondary,
                           letterSpacing: 1,
                           marginTop: 3,
                         }}
@@ -541,20 +541,32 @@ export default function AdminInboxPage() {
                         {gap.after_date} – {gap.before_date}
                       </div>
                       <div style={{ marginTop: 8 }}>
-                        <div style={{ fontFamily: fontMono, fontSize: 10, color: tokens.inkDim }}>
+                        <div
+                          style={{
+                            fontFamily: fontMono,
+                            fontSize: 10,
+                            color: tokens.text.secondary,
+                          }}
+                        >
                           ↑ {gap.after_end.toLocaleString("nl-BE")} km ({gap.after_person})
                         </div>
                         <div
                           style={{
                             fontFamily: fontMono,
                             fontSize: 10,
-                            color: tokens.accent,
+                            color: tokens.accent.danger,
                             fontWeight: 700,
                           }}
                         >
                           ? ...{gap.missing_km.toLocaleString("nl-BE")} km gap...
                         </div>
-                        <div style={{ fontFamily: fontMono, fontSize: 10, color: tokens.inkDim }}>
+                        <div
+                          style={{
+                            fontFamily: fontMono,
+                            fontSize: 10,
+                            color: tokens.text.secondary,
+                          }}
+                        >
                           ↓ {gap.before_start.toLocaleString("nl-BE")} km ({gap.before_person})
                         </div>
                       </div>
@@ -565,7 +577,7 @@ export default function AdminInboxPage() {
                     <div
                       style={{
                         marginTop: 14,
-                        borderTop: `1px dashed ${tokens.paperDark}`,
+                        borderTop: `1px dashed ${tokens.background.tertiary}`,
                         paddingTop: 12,
                       }}
                       onClick={(e) => e.stopPropagation()}
@@ -574,7 +586,7 @@ export default function AdminInboxPage() {
                         style={{
                           fontFamily: fontMono,
                           fontSize: 9,
-                          color: tokens.inkDim,
+                          color: tokens.text.secondary,
                           letterSpacing: 2,
                           textTransform: "uppercase",
                           marginBottom: 8,
@@ -596,8 +608,8 @@ export default function AdminInboxPage() {
                               textTransform: "uppercase",
                               padding: "5px 10px",
                               background: "transparent",
-                              color: tokens.ink,
-                              border: `1.5px dashed ${tokens.ink}`,
+                              color: tokens.text.primary,
+                              border: `1.5px dashed ${tokens.text.primary}`,
                               cursor: "pointer",
                               opacity: createTrip.isPending ? 0.5 : 1,
                             }}

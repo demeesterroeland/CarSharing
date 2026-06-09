@@ -19,11 +19,11 @@ export default function InvitePage() {
   const inputStyle: React.CSSProperties = {
     width: "100%",
     padding: "10px 12px",
-    border: `1.5px solid ${tokens.inkDim}`,
-    background: tokens.paper,
+    border: `1.5px solid ${tokens.text.secondary}`,
+    background: tokens.background.primary,
     fontFamily: fontMono,
     fontSize: 14,
-    color: tokens.ink,
+    color: tokens.text.primary,
     outline: "none",
   };
 
@@ -62,7 +62,7 @@ export default function InvitePage() {
     <div
       style={{
         minHeight: "100dvh",
-        background: tokens.paperDeep,
+        background: tokens.background.secondary,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -76,7 +76,7 @@ export default function InvitePage() {
               fontFamily: fontSerif,
               fontSize: 28,
               fontWeight: 600,
-              color: tokens.ink,
+              color: tokens.text.primary,
               letterSpacing: -0.5,
               marginBottom: 6,
             }}
@@ -87,7 +87,7 @@ export default function InvitePage() {
             style={{
               fontFamily: fontMono,
               fontSize: 11,
-              color: tokens.inkDim,
+              color: tokens.text.secondary,
               letterSpacing: 1,
               textTransform: "uppercase",
             }}
@@ -99,7 +99,7 @@ export default function InvitePage() {
         <form
           onSubmit={handleSubmit}
           style={{
-            background: tokens.paper,
+            background: tokens.background.primary,
             padding: "24px 20px",
             boxShadow: "0 4px 24px rgba(0,0,0,0.1)",
           }}
@@ -112,7 +112,7 @@ export default function InvitePage() {
                 fontSize: 9,
                 letterSpacing: 1.5,
                 textTransform: "uppercase",
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 marginBottom: 6,
               }}
             >
@@ -141,7 +141,7 @@ export default function InvitePage() {
                   border: "none",
                   cursor: "pointer",
                   padding: 0,
-                  color: tokens.inkMute,
+                  color: tokens.text.tertiary,
                   display: "flex",
                 }}
               >
@@ -158,7 +158,7 @@ export default function InvitePage() {
                 fontSize: 9,
                 letterSpacing: 1.5,
                 textTransform: "uppercase",
-                color: tokens.inkDim,
+                color: tokens.text.secondary,
                 marginBottom: 6,
               }}
             >
@@ -179,7 +179,7 @@ export default function InvitePage() {
               style={{
                 fontFamily: fontMono,
                 fontSize: 11,
-                color: tokens.accent,
+                color: tokens.accent.danger,
                 marginBottom: 16,
                 letterSpacing: 0.5,
               }}
@@ -194,8 +194,8 @@ export default function InvitePage() {
             style={{
               width: "100%",
               padding: "12px",
-              background: loading ? tokens.inkDim : tokens.ink,
-              color: tokens.paper,
+              background: loading ? tokens.text.secondary : tokens.text.primary,
+              color: tokens.background.primary,
               border: "none",
               fontFamily: fontMono,
               fontSize: 11,

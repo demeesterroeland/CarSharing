@@ -16,7 +16,7 @@ const ruleTester = new RuleTester();
 ruleTester.run("local/no-hardcoded-colors", rule, {
   valid: [
     // token references
-    "const s = { color: tokens.ink, background: tokens.accentTint };",
+    "const s = { color: tokens.text.primary, background: tokens.accent.tint };",
     // white on dark surfaces is allowed
     'const s = { color: "#fff" };',
     'const s = { color: "#ffffff" };',
