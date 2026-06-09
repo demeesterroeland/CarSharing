@@ -249,7 +249,7 @@ export function PickCalendar({
                   : `1px solid ${tokens.paperDark}`;
             } else if (inRange) {
               if (mono) {
-                bg = "rgba(185, 28, 28, 0.08)";
+                bg = tokens.accentTint;
                 border = `2px solid ${tokens.accent}`;
                 fg = tokens.ink;
               } else {

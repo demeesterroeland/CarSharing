@@ -120,7 +120,7 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
             style={{
               position: "fixed",
               inset: 0,
-              background: "rgba(26,26,26,0.2)",
+              background: "rgba(0,0,0,0.2)",
               backdropFilter: "blur(2px)",
               zIndex: -1,
             }}

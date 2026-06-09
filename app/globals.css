@@ -13,6 +13,8 @@
   --green: #4d6e35;
   --blue: #3d5a7a;
   --amber: #8a5a00;
+  /* Low-alpha accent wash (selected-range highlight) */
+  --accent-tint: rgba(168, 57, 41, 0.08);
   /* Warning/notice surface (banners); text uses --amber */
   --amber-bg: #fcf3e3;
   --amber-border: #e8d9b5;
@@ -347,6 +349,7 @@ body {
   --green: #15803d;
   --blue: #1d4ed8;
   --amber: #b45309;
+  --accent-tint: rgba(185, 28, 28, 0.08);
   --amber-bg: #fffbeb;
   --amber-border: #fde68a;
   --amber-tint: rgba(180, 83, 9, 0.06);

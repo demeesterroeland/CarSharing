@@ -57,6 +57,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  // Browser chrome color (PWA metadata) — static at document load; CSS vars
+  // don't apply here, so this stays a literal.
+  // eslint-disable-next-line local/no-hardcoded-colors
   themeColor: "#1a1a1a",
   width: "device-width",
   initialScale: 1,

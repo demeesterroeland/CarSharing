@@ -10,6 +10,7 @@ export const tokens = {
   inkDim: "var(--ink-dim)",
   inkMute: "var(--ink-mute)",
   accent: "var(--accent)",
+  accentTint: "var(--accent-tint)",
   green: "var(--green)",
   blue: "var(--blue)",
   amber: "var(--amber)",
