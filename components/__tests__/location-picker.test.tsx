@@ -204,7 +204,8 @@ describe("LocationPicker address (#396)", () => {
     await finish("51.4");
 
     expect(textBox().value).toBe("Street 51.5");
-    expect(addressChanged).toHaveBeenCalledTimes(1);
+    const addresses = addressChanged.mock.calls.map(([v]) => v).filter(Boolean);
+    expect(addresses).toEqual(["Street 51.5"]);
     expect(addressChanged).toHaveBeenLastCalledWith("Street 51.5");
     expect(coordsChanged).toHaveBeenLastCalledWith("51.500000, 4.800000");
   });
@@ -221,7 +222,7 @@ describe("LocationPicker address (#396)", () => {
 
     expect(textBox().value).toBe("");
     expect(textBox().readOnly).toBe(false);
-    expect(addressChanged).not.toHaveBeenCalled();
+    expect(addressChanged).not.toHaveBeenCalledWith(expect.any(String));
   });
 
   it("does not overwrite an address typed before the automatic GPS fix arrives", async () => {
@@ -242,5 +243,33 @@ describe("LocationPicker address (#396)", () => {
 
     expect(await screen.findByDisplayValue("Street 51.2")).toBeInTheDocument();
     expect(coordsChanged).toHaveBeenLastCalledWith("51.200000, 4.500000");
+  });
+
+  // The form can be saved at any moment, also before a lookup has finished.
+  it("drops the old address as soon as the pin moves, before the new one is known", async () => {
+    const finish = holdLookups();
+    render(<Form />);
+    await waitFor(() => expect(h.maps).toHaveLength(1));
+    await userEvent.type(textBox(), "Old street 1");
+    await act(async () => {
+      h.maps[0].handlers.click({ latlng: { lat: 51.4, lng: 4.7 } });
+    });
+    expect(coordsChanged).toHaveBeenLastCalledWith("51.400000, 4.700000");
+    expect(addressChanged).toHaveBeenLastCalledWith(null);
+
+    await finish("51.4");
+    expect(textBox().value).toBe("Street 51.4");
+    expect(addressChanged).toHaveBeenLastCalledWith("Street 51.4");
+  });
+
+  it("replaces the old address and pin as soon as coordinates are typed", async () => {
+    render(<Form initial="51.1, 4.4" />);
+    await userEvent.type(textBox(), "51.3, 4.6");
+    expect(textBox().value).toBe("51.3, 4.6");
+    expect(addressChanged).toHaveBeenLastCalledWith("51.3, 4.6");
+    expect(coordsChanged).toHaveBeenLastCalledWith(null);
+
+    expect(await screen.findByDisplayValue("Street 51.3")).toBeInTheDocument();
+    expect(coordsChanged).toHaveBeenLastCalledWith("51.300000, 4.600000");
   });
 });

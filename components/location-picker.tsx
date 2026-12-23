@@ -128,6 +128,10 @@ export function LocationPicker({
   async function applyCoords(lat: number, lng: number, zoom?: number) {
     const id = ++epoch.current;
     onCoordsChange(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+    // The old address belongs to the old place. Drop it now, because the form can
+    // be saved before the lookup finishes.
+    setDisplayText("");
+    emitAddress(null);
     showOnMap(lat, lng, zoom);
     setGeocoding(true);
     const addr = await reverseGeocode(lat, lng);
@@ -282,10 +286,9 @@ export function LocationPicker({
               const parsed = parseCoords(val.trim());
               if (parsed) {
                 debounceRef.current = setTimeout(() => applyCoords(parsed[0], parsed[1], 15), 600);
-              } else {
-                emitAddress(val || null);
-                if (hasGps) onCoordsChange(null);
               }
+              emitAddress(val || null);
+              if (hasGps) onCoordsChange(null);
             }}
             placeholder={t("form.location_placeholder")}
             readOnly={geocoding}
