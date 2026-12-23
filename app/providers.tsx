@@ -3,7 +3,9 @@ import { useT } from "@/components/locale-provider";
 import PullToRefresh from "@/components/pull-to-refresh";
 import { useMe } from "@/hooks/use-me";
 import { OnlineStateProvider, useOnlineState } from "@/lib/offline/online-state";
+import type { QueuedMutation } from "@/lib/offline/outbox";
 import { useBootPrewarm } from "@/lib/offline/prewarm";
+import { describeRejected } from "@/lib/offline/rejected";
 import { useSyncEngine } from "@/lib/offline/sync-engine";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
 import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -108,6 +110,23 @@ function ConflictListener() {
   return null;
 }
 
+// A queued item the server refused is dropped from the queue; the toast stays until the
+// user closes it, because the data is gone and has to be entered again.
+function RejectedListener() {
+  const t = useT();
+  useEffect(() => {
+    const handler = (e: Event) => {
+      const { item, message } = (e as CustomEvent<{ item: QueuedMutation; message: string }>)
+        .detail;
+      const { title, reason } = describeRejected(item, message, t);
+      toast.error(title, { description: reason, duration: Infinity, closeButton: true });
+    };
+    window.addEventListener("offline-rejected", handler);
+    return () => window.removeEventListener("offline-rejected", handler);
+  }, [t]);
+  return null;
+}
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(() => new QueryClient());
   return (
@@ -118,6 +137,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <SessionGuard />
           <ThemeSync />
           <ConflictListener />
+          <RejectedListener />
           {/* No-op in a normal browser tab; active only when installed as a PWA. */}
           <PullToRefresh />
           {children}

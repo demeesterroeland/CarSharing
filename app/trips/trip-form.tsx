@@ -7,7 +7,17 @@ import { usePeople } from "@/hooks/use-people";
 import { useLastCarState } from "@/hooks/use-vehicle-state";
 import { useCars } from "@/hooks/use-vehicles";
 import { monoLabel, paperLabel } from "@/lib/form-styles";
+import { selectOnFirstTap } from "@/lib/form-utils";
 import { buildMissingLabel, t } from "@/lib/i18n";
+import {
+  MAX_TRIP_KM,
+  applyReading,
+  completeEndDigits,
+  isReadingChange,
+  odometerGap,
+  parseReading,
+  readingsOrdered,
+} from "@/lib/odometer";
 import { useOnlineState } from "@/lib/offline/online-state";
 import { fullNameOf } from "@/lib/person-utils";
 import { useTheme } from "@/lib/theme-context";
@@ -15,40 +25,59 @@ import { fmtDate, fmtMoney, fontMono, fontSerif, tokens } from "@/lib/theme-toke
 import type { Trip } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { KmConfirmDialog } from "./km-confirm-dialog";
 
-const schema = z
-  .object({
-    person_id: z.number({ error: t("validation.person_required") }),
-    car_id: z.number({ error: t("validation.car_required") }),
-    date: z.string().min(1),
-    start_odometer: z.coerce.number().int().min(0),
-    end_odometer: z.coerce.number().int().min(0),
-    location: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((v) => v ?? null),
-    gps_coords: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((v) => v ?? null),
-    parking: z
-      .string()
-      .nullable()
-      .optional()
-      .transform((v) => v ?? null),
-  })
-  .refine((d) => d.end_odometer >= d.start_odometer, {
-    path: ["end_odometer"],
-    message: t("validation.end_gte_start"),
-  });
-type FormInput = z.input<typeof schema>;
-type FormData = z.output<typeof schema>;
+// A reading is typed in a text field (a number field cannot select its text), so it is a
+// string of digits until the form is saved.
+const odometer = z.union([z.string(), z.number()]).transform((v, ctx) => {
+  const reading = parseReading(v);
+  if (reading !== null) return reading;
+  ctx.addIssue({ code: "custom", message: t("validation.odometer_required") });
+  return z.NEVER;
+});
+
+type Readings = { start: number; end: number };
+
+/**
+ * End must be above start when a reading changes: always for a new trip, and for an edit
+ * only if it moves one, so an old 0 km trip can still be edited in other fields.
+ */
+const makeSchema = (original: Readings | null) =>
+  z
+    .object({
+      person_id: z.number({ error: t("validation.person_required") }),
+      car_id: z.number({ error: t("validation.car_required") }),
+      date: z.string().min(1),
+      start_odometer: odometer,
+      end_odometer: odometer,
+      location: z
+        .string()
+        .nullable()
+        .optional()
+        .transform((v) => v ?? null),
+      gps_coords: z
+        .string()
+        .nullable()
+        .optional()
+        .transform((v) => v ?? null),
+      parking: z
+        .string()
+        .nullable()
+        .optional()
+        .transform((v) => v ?? null),
+    })
+    .refine(
+      (d) =>
+        !isReadingChange(original, d.start_odometer, d.end_odometer) ||
+        readingsOrdered(d.start_odometer, d.end_odometer),
+      { path: ["end_odometer"], message: t("validation.end_gt_start") }
+    );
+type FormInput = z.input<ReturnType<typeof makeSchema>>;
+type FormData = z.output<ReturnType<typeof makeSchema>>;
 
 interface Props {
   defaultValues?: Partial<Trip>;
@@ -92,6 +121,14 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
   const mono = theme === "mono";
   const { locale } = useLocale();
 
+  // The readings the form opened with: an edit only needs end above start if it moves one.
+  const [original] = useState<Readings | null>(() =>
+    defaultValues?.id
+      ? { start: defaultValues.start_odometer ?? 0, end: defaultValues.end_odometer ?? 0 }
+      : null
+  );
+  const schema = useMemo(() => makeSchema(original), [original]);
+
   const {
     register,
     handleSubmit,
@@ -103,8 +140,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
     resolver: zodResolver(schema),
     defaultValues: {
       date: new Date().toISOString().slice(0, 10),
-      start_odometer: 0,
-      end_odometer: 0,
+      start_odometer: "",
+      end_odometer: "",
       location: null,
       gps_coords: null,
       parking: null,
@@ -116,14 +153,36 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
     control,
     name: ["start_odometer", "end_odometer", "person_id", "car_id", "date"],
   });
-  const endOk = Number(end) > 0 && Number(end) >= Number(start);
-  const canSubmit = !!(personId && carId && date && endOk);
-  const km = Math.max(0, (Number(end) || 0) - (Number(start) || 0));
+
+  // Whether each field holds a value the user typed, or a suggestion that follows the car.
+  const typed = useRef({ start: false, end: false });
+  const [endTyped, setEndTyped] = useState(false);
+  const [endFocused, setEndFocused] = useState(false);
+  // Last digits typed in end that are not completed yet (on leaving the field).
+  const [endPending, setEndPending] = useState(false);
+
+  const startNum = parseReading(start);
+  const endText = String(end ?? "").trim();
+  // While digits are pending, check and show the number they will become.
+  const endShown = (endPending && completeEndDigits(endText, startNum)) || endText;
+  const endNum = parseReading(endShown);
+  const readingsKnown = startNum !== null && endNum !== null;
+  const ordered = readingsKnown && readingsOrdered(startNum, endNum);
+  const orderNeeded = readingsKnown && isReadingChange(original, startNum, endNum);
+  const readingsOk = readingsKnown && (ordered || !orderNeeded);
+  const canSubmit = !!(personId && carId && date && readingsOk);
+  const km = readingsKnown ? Math.max(0, endNum - startNum) : 0;
+  // Typed, or an old value that was changed: not the suggestion that equals start.
+  const orderError =
+    readingsKnown && !ordered && orderNeeded && !endFocused && (endTyped || !isAddMode)
+      ? t("validation.end_gt_start")
+      : undefined;
+  const endMessage = orderError ?? errors.end_odometer?.message;
   const missingLabel = buildMissingLabel([
     !carId && t("field.car"),
     isAdmin && !personId && t("field.driver"),
     !date && t("field.date"),
-    !endOk && t("field.km"),
+    !readingsOk && t("field.km"),
   ]);
   const person = people.find((p) => p.id === personId);
   const car = cars.find((c) => c.id === carId);
@@ -136,19 +195,46 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
   const longAmount = car ? car.price_per_km * longKm * (1 - discLong) : 0;
   const amount = shortAmount + longAmount;
 
-  const { data: lastState } = useLastCarState(carId);
+  // A trip in the past starts at the car's reading on that date; today's uses the latest.
+  const readingDate = date && date < new Date().toISOString().slice(0, 10) ? date : undefined;
+  // An existing trip never takes its readings from the car.
+  const { data: lastState } = useLastCarState(isAddMode ? carId : undefined, readingDate);
   const { online } = useOnlineState();
+  const lastReading = lastState?.odometer ?? null;
 
   // Only the odometer is taken from the car's last state. Its last location is where the
   // previous trip started, while the form asks where the car is parked now (#396).
+  // undefined: not loaded (yet), so the fields stay as they are; null: no history.
   useEffect(() => {
-    if (!isAddMode || !carId || !lastState) return;
-    if (lastState.odometer != null) {
-      setValue("start_odometer", lastState.odometer);
-      const current = getValues("end_odometer");
-      if (!current || Number(current) === 0) setValue("end_odometer", lastState.odometer);
-    }
-  }, [lastState, carId, isAddMode, setValue, getValues]);
+    if (!isAddMode || !carId || lastState === undefined) return;
+    const next = applyReading(
+      {
+        start: String(getValues("start_odometer") ?? ""),
+        end: String(getValues("end_odometer") ?? ""),
+      },
+      typed.current,
+      lastReading
+    );
+    setValue("start_odometer", next.start);
+    setValue("end_odometer", next.end);
+  }, [lastState, lastReading, carId, isAddMode, setValue, getValues]);
+
+  // Switching car drops everything of the previous car, typed or not, so no value that
+  // belongs to it is left while the new reading loads, or when it never arrives.
+  const resetOdometers = () => {
+    typed.current = { start: false, end: false };
+    setEndTyped(false);
+    setEndPending(false);
+    setValue("start_odometer", "");
+    setValue("end_odometer", "");
+  };
+
+  const completeEnd = () => {
+    if (!endPending) return;
+    setEndPending(false);
+    const done = completeEndDigits(String(getValues("end_odometer") ?? "").trim(), startNum);
+    if (done) setValue("end_odometer", done);
+  };
 
   useEffect(() => {
     if (isAddMode && me?.personId && !getValues("person_id")) {
@@ -156,7 +242,65 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
     }
   }, [me, isAddMode, setValue, getValues]);
 
+  const digitsOnly = (value: string) => value.replace(/\D/g, "");
   const startReg = register("start_odometer");
+  const endReg = register("end_odometer");
+  const startProps = {
+    ...startReg,
+    ...selectOnFirstTap,
+    type: "text",
+    inputMode: "numeric" as const,
+    autoComplete: "off",
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      e.target.value = digitsOnly(e.target.value);
+      typed.current.start = e.target.value !== "";
+      // End follows start until the user types an end. Not when editing a trip.
+      if (isAddMode && !typed.current.end) setValue("end_odometer", e.target.value);
+      return startReg.onChange(e);
+    },
+  };
+  const endProps = {
+    ...endReg,
+    ...selectOnFirstTap,
+    type: "text",
+    inputMode: "numeric" as const,
+    autoComplete: "off",
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+      e.target.value = digitsOnly(e.target.value);
+      typed.current.end = e.target.value !== "";
+      setEndTyped(typed.current.end);
+      setEndPending(true);
+      return endReg.onChange(e);
+    },
+    onFocus: (e: React.FocusEvent<HTMLInputElement>) => {
+      selectOnFirstTap.onFocus(e);
+      setEndFocused(true);
+    },
+    onBlur: (e: React.FocusEvent<HTMLInputElement>) => {
+      setEndFocused(false);
+      completeEnd();
+      return endReg.onBlur(e);
+    },
+    onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => {
+      if (e.key === "Enter") completeEnd();
+    },
+  };
+  const endIsSuggestion = isAddMode && !endTyped && endText !== "";
+  const endColor = endIsSuggestion ? tokens.inkMute : tokens.ink;
+  const gap = isAddMode ? odometerGap(start ?? "", lastReading) : null;
+  const gapNote =
+    gap === null || gap === 0
+      ? null
+      : gap > 0
+        ? t("form.start_gap", { km: gap })
+        : t("form.start_below_reading", { km: -gap });
+  const [confirmKm, setConfirmKm] = useState<{ data: FormData; km: number } | null>(null);
+  const submit = (data: FormData) => {
+    const tripKm = data.end_odometer - data.start_odometer;
+    const moved = isReadingChange(original, data.start_odometer, data.end_odometer);
+    if (tripKm > MAX_TRIP_KM && moved) setConfirmKm({ data, km: tripKm });
+    else onSubmit(data);
+  };
   const pctShort = Math.round(disc * 100);
   const pctLong = Math.round(discLong * 100);
   const lbl = mono ? monoLabel : paperLabel;
@@ -175,7 +319,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           toast.error(t("offline.mutation_blocked"));
           return;
         }
-        handleSubmit(onSubmit)(e);
+        completeEnd();
+        handleSubmit(submit)(e);
       }}
       style={{ background: tokens.paperDeep }}
     >
@@ -324,7 +469,16 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           name="car_id"
           control={control}
           render={({ field }) => (
-            <CarToggle cars={cars} value={field.value} onChange={field.onChange} />
+            <CarToggle
+              cars={cars}
+              value={field.value}
+              onChange={(id) => {
+                if (id === field.value) return;
+                const hadCar = Boolean(field.value);
+                field.onChange(id);
+                if (isAddMode && hadCar) resetOdometers();
+              }}
+            />
           )}
         />
 
@@ -486,17 +640,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
               <div style={{ flex: 1 }}>
                 <span style={{ ...monoLabel, marginBottom: 2 }}>{t("form.start_km")}</span>
-                <input
-                  {...startReg}
-                  type="number"
-                  style={{ ...bigInput, fontSize: 26 }}
-                  onBlur={(e) => {
-                    startReg.onBlur(e);
-                    const startVal = Number(e.target.value);
-                    const current = getValues("end_odometer");
-                    if (!current || Number(current) === 0) setValue("end_odometer", startVal);
-                  }}
-                />
+                <input {...startProps} style={{ ...bigInput, fontSize: 26 }} />
               </div>
               <div style={{ textAlign: "center", flexShrink: 0, padding: "0 6px 8px" }}>
                 <div style={{ fontFamily: fontMono, fontSize: 11.5, color: tokens.inkMute }}>
@@ -510,17 +654,25 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   {t("form.end_km")}
                 </span>
                 <input
-                  {...register("end_odometer")}
-                  type="number"
-                  style={{ ...bigInput, fontSize: 26, textAlign: "right" }}
+                  {...endProps}
+                  data-suggestion={endIsSuggestion || undefined}
+                  style={{ ...bigInput, fontSize: 26, textAlign: "right", color: endColor }}
                 />
               </div>
             </div>
-            {errors.end_odometer && (
+            {endMessage && (
               <div
+                role="alert"
                 style={{ fontFamily: fontMono, fontSize: 11, color: tokens.accent, marginTop: 4 }}
               >
-                {errors.end_odometer.message}
+                {endMessage}
+              </div>
+            )}
+            {gapNote && (
+              <div
+                style={{ fontFamily: fontMono, fontSize: 11, color: tokens.amber, marginTop: 4 }}
+              >
+                {gapNote}
               </div>
             )}
             {!online && isAddMode && (
@@ -557,17 +709,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             <div style={{ display: "flex", alignItems: "center", padding: "12px 14px", gap: 8 }}>
               <div style={{ flex: 1 }}>
                 <span style={{ ...paperLabel, fontSize: 8 }}>{t("form.start_km")}</span>
-                <input
-                  {...startReg}
-                  type="number"
-                  style={{ ...bigInput, fontSize: 20 }}
-                  onBlur={(e) => {
-                    startReg.onBlur(e);
-                    const startVal = Number(e.target.value);
-                    const current = getValues("end_odometer");
-                    if (!current || Number(current) === 0) setValue("end_odometer", startVal);
-                  }}
-                />
+                <input {...startProps} style={{ ...bigInput, fontSize: 20 }} />
                 {!online && isAddMode && (
                   <div
                     style={{
@@ -598,7 +740,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 <div
                   style={{
                     fontSize: 16,
-                    color: errors.end_odometer ? tokens.accent : tokens.inkMute,
+                    color: endMessage ? tokens.accent : tokens.inkMute,
                   }}
                 >
                   →
@@ -609,12 +751,13 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   {t("form.end_km")}
                 </span>
                 <input
-                  {...register("end_odometer")}
-                  type="number"
-                  style={{ ...bigInput, fontSize: 20, textAlign: "right" }}
+                  {...endProps}
+                  data-suggestion={endIsSuggestion || undefined}
+                  style={{ ...bigInput, fontSize: 20, textAlign: "right", color: endColor }}
                 />
-                {errors.end_odometer && (
+                {endMessage && (
                   <div
+                    role="alert"
                     style={{
                       fontFamily: fontMono,
                       fontSize: 8,
@@ -622,11 +765,25 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                       letterSpacing: 1,
                     }}
                   >
-                    {errors.end_odometer.message}
+                    {endMessage}
                   </div>
                 )}
               </div>
             </div>
+            {gapNote && (
+              <div
+                style={{
+                  padding: "0 14px 10px",
+                  fontFamily: fontMono,
+                  fontSize: 8,
+                  color: tokens.amber,
+                  letterSpacing: 1,
+                  textTransform: "uppercase",
+                }}
+              >
+                {gapNote}
+              </div>
+            )}
           </div>
         )}
 
@@ -799,6 +956,15 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
         )}
       </fieldset>
       <div style={{ height: 32 }} />
+      <KmConfirmDialog
+        km={confirmKm?.km ?? null}
+        mono={mono}
+        onCancel={() => setConfirmKm(null)}
+        onConfirm={() => {
+          if (confirmKm) onSubmit(confirmKm.data);
+          setConfirmKm(null);
+        }}
+      />
     </form>
   );
 }

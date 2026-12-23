@@ -163,6 +163,12 @@ export const en: Messages = {
   "action.save_cost": "Save cost",
   "form.odometer_section": "Odometer",
   "form.start_km": "Start km",
+  "form.start_gap": "{km} km not logged since this car's last reading",
+  "form.start_below_reading": "Start is {km} km below this car's last reading",
+  "form.km_over_limit_title": "More than 1,000 km?",
+  "form.km_over_limit_text": "This trip is {km} km long. Is that right?",
+  "form.km_over_limit_confirm": "Yes, save",
+  "form.km_over_limit_back": "Edit",
   "form.end_km": "End km",
   "form.where_parked": "WHERE IS THE CAR PARKED?",
   "form.parking_short": "Location",
@@ -200,7 +206,8 @@ export const en: Messages = {
   "validation.name_required": "Name is required",
   "validation.person_required": "Choose a member",
   "validation.car_required": "Choose a car",
-  "validation.end_gte_start": "End must be ≥ start",
+  "validation.end_gt_start": "End must be higher than start",
+  "validation.odometer_required": "Enter a whole number",
   "validation.end_date_gte_start": "End date must be on or after start date",
 
   // Toasts
@@ -659,6 +666,9 @@ export const en: Messages = {
   "offline.queued_suffix": "{count} pending",
   "offline.tooltip_syncing": "Syncing…",
   "offline.conflict_toast": "Edit conflict — refresh and retry.",
+  "offline.rejected_trip":
+    "The queued trip of {date} ({start}–{end} km) was rejected by the server and not saved. Enter it again.",
+  "offline.rejected_generic": "A queued change was rejected by the server and not saved.",
   "pwa.refreshing": "Refreshing…",
   "pwa.refresh_blocked_offline": "Can't refresh — you're offline with unsynced changes.",
 

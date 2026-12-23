@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
 import { notifyUsersOfEvent } from "@/lib/notify-users";
 import { getTripById, getTrips, insertTrip } from "@/lib/queries/trips";
-import { tripSchema } from "@/lib/schemas/trip";
+import { newTripSchema } from "@/lib/schemas/trip";
 import { NextResponse } from "next/server";
 
 export const GET = listHandler(getTrips);
@@ -13,7 +13,7 @@ export const GET = listHandler(getTrips);
 export const POST = json(async (req: Request) => {
   const session = await requireSession(req);
   const raw = await req.json();
-  const data = tripSchema.parse(raw);
+  const data = newTripSchema.parse(raw);
   const client_id = typeof raw.client_id === "string" ? raw.client_id : null;
   const db = getDb();
   const id = insertTrip(db, { ...data, client_id });

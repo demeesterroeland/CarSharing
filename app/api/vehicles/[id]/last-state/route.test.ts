@@ -16,8 +16,8 @@ import { GET } from "./route";
 
 const ctx = { params: Promise.resolve({ id: "5" }) };
 
-function getReq() {
-  return new Request("http://localhost/api/vehicles/5/last-state");
+function getReq(query = "") {
+  return new Request(`http://localhost/api/vehicles/5/last-state${query}`);
 }
 
 beforeEach(() => {
@@ -40,4 +40,24 @@ describe("GET /api/vehicles/[id]/last-state", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toBeNull();
   });
+
+  it("asks for the latest state without a date", async () => {
+    await GET(getReq(), ctx);
+    expect(mockGetLastCarState).toHaveBeenCalledWith({}, 5, undefined);
+  });
+
+  it("passes a valid date on", async () => {
+    const res = await GET(getReq("?date=2026-02-10"), ctx);
+    expect(res.status).toBe(200);
+    expect(mockGetLastCarState).toHaveBeenCalledWith({}, 5, "2026-02-10");
+  });
+
+  it.each(["2026-2-1", "yesterday", "2026-02-30", "2026-13-01", ""])(
+    "rejects the date %j",
+    async (date) => {
+      const res = await GET(getReq(`?date=${date}`), ctx);
+      expect(res.status).toBe(400);
+      expect(mockGetLastCarState).not.toHaveBeenCalled();
+    }
+  );
 });
