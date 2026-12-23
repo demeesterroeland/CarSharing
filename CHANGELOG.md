@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.23.0](https://github.com/demeesterroeland/CarSharing/compare/v1.22.1...v1.23.0) (2026-12-23)
+
+
+### ✨ New features
+
+* **trips:** suggest the odometer readings per car ([#412](https://github.com/demeesterroeland/CarSharing/issues/412)) ([150b7fa](https://github.com/demeesterroeland/CarSharing/commit/150b7fa88fd952b73d027ffe9a5366e5acb0da35))
+
+
+### 🐛 Bug fixes
+
+* **tenant:** choose the tenant by host only ([#414](https://github.com/demeesterroeland/CarSharing/issues/414)) ([1c46220](https://github.com/demeesterroeland/CarSharing/commit/1c4622087e64309e6b33750811f0a7fe481c6e1d))
+
 ## [1.22.1](https://github.com/demeesterroeland/CarSharing/compare/v1.22.0...v1.22.1) (2026-12-23)
 
 
