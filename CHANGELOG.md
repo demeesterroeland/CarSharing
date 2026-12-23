@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.1](https://github.com/demeesterroeland/CarSharing/compare/v1.23.0...v1.23.1) (2026-12-23)
+
+
+### 🐛 Bug fixes
+
+* **tenant:** let emailed links open the tenant's own site ([#415](https://github.com/demeesterroeland/CarSharing/issues/415)) ([52bb22c](https://github.com/demeesterroeland/CarSharing/commit/52bb22c41d1a18e30ebe4a4634704234305cbdf2))
+
 ## [1.23.0](https://github.com/demeesterroeland/CarSharing/compare/v1.22.1...v1.23.0) (2026-12-23)
 
 
