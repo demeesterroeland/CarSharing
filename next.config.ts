@@ -66,7 +66,7 @@ const withPWA = withPWAInit({
       // no-cors, so the response is opaque (status 0). cacheableResponse must
       // allow status 0 or the SW fetch fails (ERR_FAILED) and the map is blank.
       {
-        urlPattern: /^https:\/\/[a-d]\.basemaps\.cartocdn\.com\/.*/i,
+        urlPattern: /^https:\/\/tile\.openstreetmap\.org\/.*/i,
         handler: "CacheFirst",
         options: {
           cacheName: "map-tiles",
@@ -202,7 +202,7 @@ const isProd = process.env.NODE_ENV === "production";
 
 // Content-Security-Policy. `unsafe-inline` is required for Next.js' bootstrap
 // scripts and the app's inline styles; `unsafe-eval` is only needed by the dev
-// server (HMR). Map tiles load as <img> from CARTO; the reverse-geocode call
+// server (HMR). Map tiles load as <img> from OpenStreetMap; the reverse-geocode call
 // goes to Nominatim. Everything else is same-origin.
 const csp = [
   "default-src 'self'",
@@ -214,9 +214,9 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self'",
-  // cartocdn: the service worker re-fetches map tiles via fetch(), which is
+  // tile.openstreetmap.org: the service worker re-fetches map tiles via fetch(), which is
   // governed by connect-src (img-src alone isn't enough once the SW intercepts).
-  "connect-src 'self' https://nominatim.openstreetmap.org https://*.basemaps.cartocdn.com",
+  "connect-src 'self' https://nominatim.openstreetmap.org https://tile.openstreetmap.org",
   "manifest-src 'self'",
   "worker-src 'self' blob:",
   "frame-src 'self'",

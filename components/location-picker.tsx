@@ -93,10 +93,11 @@ export function LocationPicker({
         parsedCoords ? 15 : 11
       );
       L.control.zoom({ position: "bottomright" }).addTo(map);
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      // Usage policy: https://operations.osmfoundation.org/policies/tiles/
+      // (visible attribution, Referer header, no prefetching or offline download).
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: "abcd",
+          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
         maxZoom: 19,
       }).addTo(map);
 
@@ -288,7 +289,7 @@ export function LocationPicker({
         <div style={{ flex: 1, minWidth: 0 }}>
           <input
             type="text"
-            value={geocoding ? "Adres ophalen…" : displayText}
+            value={geocoding ? t("location.fetching_address") : displayText}
             onPaste={(e) => {
               const pasted = e.clipboardData.getData("text").trim();
               const parsed = parseCoords(pasted);
@@ -396,7 +397,7 @@ export function LocationPicker({
             marginBottom: 6,
           }}
         >
-          GPS niet beschikbaar
+          {t("error.gps_unavailable")}
         </div>
       )}
 
@@ -420,7 +421,7 @@ export function LocationPicker({
           marginTop: 4,
         }}
       >
-        Klik op kaart of sleep de pin om locatie aan te passen
+        {t("location.map_hint")}
       </div>
     </div>
   );
