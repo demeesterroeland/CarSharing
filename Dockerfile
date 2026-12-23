@@ -15,6 +15,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
 COPY . .
+# The type check during the build needs almost 2 GB, which is the default heap limit on
+# smaller build machines. Builder stage only; the runner keeps the default.
+ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN npm run build
 
 # Prune dev dependencies
