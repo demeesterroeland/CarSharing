@@ -290,6 +290,8 @@ export const nl = {
   "calendar.prev_weeks": "Vorige weken",
   "calendar.next_weeks": "Volgende weken",
   "location.use_gps": "Huidige locatie gebruiken",
+  "location.fetching_address": "Adres ophalen…",
+  "location.map_hint": "Klik op de kaart of sleep de pin om de locatie aan te passen",
 
   // Person
   "person.inactive": "Inactief",

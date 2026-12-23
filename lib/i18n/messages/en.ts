@@ -291,6 +291,8 @@ export const en: Messages = {
   "calendar.prev_weeks": "Previous weeks",
   "calendar.next_weeks": "Next weeks",
   "location.use_gps": "Use current location",
+  "location.fetching_address": "Fetching address…",
+  "location.map_hint": "Click on the map or drag the pin to adjust the location",
 
   // Person
   "person.inactive": "Inactive",

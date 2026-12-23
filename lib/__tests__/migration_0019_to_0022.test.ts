@@ -210,11 +210,7 @@ describe("migration 0019 — default theme mono", () => {
     expect(people[1].theme_preference).toBe("mono");
   });
 
-  it("theme_preference 'paper' default in 0018 is overwritten to 'mono' by 0019 for fresh inserts via column default", () => {
-    // After full migration run, the column default for theme_preference is still 'paper'
-    // (0019 only updates existing rows, it does not change the column DEFAULT).
-    // New inserts will still get 'paper' unless 0018 default is changed.
-    // This test documents the current behaviour: new rows get 'paper' from the column DEFAULT.
+  it("fresh inserts get theme_preference 'mono' from the column default in 0018", () => {
     const db = makeDb();
     db.exec("INSERT INTO people (first_name, active) VALUES ('Charlie', 1)");
     const row = db
@@ -222,8 +218,7 @@ describe("migration 0019 — default theme mono", () => {
       .get() as {
       theme_preference: string;
     };
-    // The column DEFAULT remains 'paper'; 0019 only UPDATEs existing rows.
-    expect(row.theme_preference).toBe("paper");
+    expect(row.theme_preference).toBe("mono");
   });
 });
 

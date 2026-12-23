@@ -70,7 +70,7 @@ No security headers were set. Added in `next.config.ts` `headers()`:
 
 - **Content-Security-Policy** — `default-src 'self'`; `object-src 'none'`;
   `frame-ancestors 'none'`; `base-uri`/`form-action 'self'`; images allow `data:`/`blob:`/`https:`
-  (CARTO map tiles); `connect-src` allows Nominatim reverse-geocoding; `'unsafe-inline'`
+  (OpenStreetMap map tiles); `connect-src` allows Nominatim reverse-geocoding; `'unsafe-inline'`
   is required for Next.js bootstrap scripts and the app's inline styles, and
   `'unsafe-eval'` is added **only** in development (HMR). The strict CSP is applied to
   every route **except** `/docs` (the dev-only Scalar API reference, which needs
