@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useOnlineState } from "./online-state";
 import type { QueuedMutation } from "./outbox";
-import { count, peek, remove, update } from "./outbox";
+import { count, peek, remove, setOutboxPerson, update } from "./outbox";
 
 export interface DrainResult {
   drained: number;
@@ -93,6 +93,9 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
           const last_error = `server-${res.status}`;
           await update(head.id, { attempts: head.attempts + 1, last_error });
           failed++;
+          if (message === "Session revoked" && typeof window !== "undefined") {
+            window.dispatchEvent(new Event("session-revoked"));
+          }
           break; // the change itself was not refused → stop, retry later
         }
         // Refused for good. Drop it so the rest of the queue goes on, but report it with the
@@ -114,7 +117,20 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
   return { drained, conflicts, rejected, failed };
 }
 
-export function useSyncEngine(opts?: { setPendingCount?: (n: number) => void }) {
+/** One tab at a time: two tabs would both send the first item of the queue. */
+function drainInOneTab(opts: DrainOptions): void {
+  if (!navigator.locks) return void drainOutbox(opts);
+  void navigator.locks.request("autodelen-outbox", { ifAvailable: true }, async (lock) => {
+    if (lock) await drainOutbox(opts);
+  });
+}
+
+export function useSyncEngine(opts?: {
+  /** The signed-in person; nothing is sent without one. */
+  personId?: number | null;
+  setPendingCount?: (n: number) => void;
+}) {
+  const personId = opts?.personId ?? undefined;
   const qc = useQueryClient();
   const { online } = useOnlineState();
   const pathname = usePathname();
@@ -122,7 +138,8 @@ export function useSyncEngine(opts?: { setPendingCount?: (n: number) => void }) 
   // Drain on mount, when the connection is back and on every page change (so right after
   // signing in), then keep trying for what stayed queued.
   useEffect(() => {
-    if (!online) return;
+    setOutboxPerson(personId);
+    if (!online || personId === undefined) return;
     const options: DrainOptions = {
       onSuccess: (item) => {
         qc.invalidateQueries({ queryKey: [item.resource] });
@@ -141,11 +158,11 @@ export function useSyncEngine(opts?: { setPendingCount?: (n: number) => void }) 
         }
       },
     };
-    const drain = () => void drainOutbox(options);
+    const drain = () => drainInOneTab(options);
     drain();
     const id = setInterval(drain, RETRY_INTERVAL_MS);
     return () => clearInterval(id);
-  }, [online, pathname, qc]);
+  }, [online, pathname, personId, qc]);
 
   // Poll pending count so the badge stays up to date.
   useEffect(() => {

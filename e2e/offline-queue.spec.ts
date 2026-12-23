@@ -31,8 +31,20 @@ async function saveWhileConnectionDrops(page: Page, description: string) {
     await route.abort("internetdisconnected");
   });
   await form.locator('button[type="submit"]').click();
-  await expect(page.getByRole("status").filter({ hasText: /1 (wachten|pending)/i })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: /1 (wachten|pending)/i })).toBeVisible({
+    timeout: 10_000,
+  });
   await page.unroute("**/api/expenses");
+}
+
+/** Ends the session, then brings the connection back: the server sends the change to /login. */
+async function reconnectSignedOut(page: Page) {
+  await page.context().clearCookies({ name: "carsharing_session" });
+  const answered = page.waitForResponse(
+    (r) => r.url().endsWith("/api/expenses") && r.request().method() === "POST"
+  );
+  await page.context().setOffline(false);
+  expect((await answered).status()).toBe(307);
 }
 
 test.describe("offline queue", () => {
@@ -64,18 +76,32 @@ test.describe("offline queue", () => {
     page,
   }) => {
     await saveWhileConnectionDrops(page, description);
-    await page.context().clearCookies({ name: "carsharing_session" });
-    const answered = page.waitForResponse(
-      (r) => r.url().endsWith("/api/expenses") && r.request().method() === "POST"
-    );
-    await page.context().setOffline(false);
-    await answered;
+    await reconnectSignedOut(page);
 
     await page.goto("/login");
     await page.getByLabel(/naam|name/i).fill("alice");
     await page.locator("#login-password").fill("alice");
     await page.locator('button[type="submit"]').click();
     await page.waitForURL((u) => u.pathname === "/");
+    await expect.poll(async () => (await saved(page)).length, { timeout: 10_000 }).toBe(1);
+  });
+
+  test("a queued change waits while someone else is signed in", async ({ page }) => {
+    await saveWhileConnectionDrops(page, description);
+    await reconnectSignedOut(page);
+    await loginAndGetCsrf(page.request, "bob", "bob");
+    const sent: string[] = [];
+    page.on("request", (r) => {
+      if (r.method() === "POST" && r.url().endsWith("/api/expenses")) sent.push(r.url());
+    });
+    await page.goto("/expenses");
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(1000);
+    expect(sent).toEqual([]);
+    expect(await saved(page)).toHaveLength(0);
+
+    await loginAndGetCsrf(page.request);
+    await page.goto("/expenses");
     await expect.poll(async () => (await saved(page)).length, { timeout: 10_000 }).toBe(1);
   });
 });

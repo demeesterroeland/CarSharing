@@ -81,7 +81,7 @@ function BootPrewarm() {
   });
   useBootPrewarm(isFetched && data?.personId != null);
   const { setPendingCount } = useOnlineState();
-  useSyncEngine({ setPendingCount });
+  useSyncEngine({ personId: data?.personId, setPendingCount });
   return null;
 }
 
