@@ -79,6 +79,7 @@ describe("POST /api/auth/login", () => {
     expect(await res.json()).toEqual({ ok: true });
     expect(mockSession.authenticated).toBe(true);
     expect(mockSession.personId).toBe(1);
+    expect(mockSession).toMatchObject({ tenantSlug: "primary" });
     expect(mockSession.save).toHaveBeenCalledOnce();
   });
 

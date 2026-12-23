@@ -9,7 +9,7 @@ import {
   resetPlatformDbInstanceForTesting,
   setTenantStatus,
 } from "@/lib/platform-db";
-import { extractTenantSlug } from "@/lib/tenant-context";
+import { extractTenantSlug, getCurrentTenantSlug, withTenant } from "@/lib/tenant-context";
 import { resetTenantsConfigCache } from "@/lib/tenants-config";
 import fs from "fs";
 import { NextRequest } from "next/server";
@@ -119,6 +119,14 @@ describe("Multi-Tenant Architecture", () => {
       expect(defaultPath).toContain("primary.db");
     });
 
+    it.each(["../platform", "a/b", "a\\b", "..", ".", "a.b", " ", "a\0b"])(
+      "refuses %j as a database name",
+      (slug) => {
+        expect(() => getTenantDbPath(slug)).toThrow("Invalid tenant slug");
+        expect(() => getDb(slug)).toThrow("Invalid tenant slug");
+      }
+    );
+
     it("creates isolated DB connections and applies migrations for distinct tenants", () => {
       const dbA = getDb("tenant-a");
       const dbB = getDb("tenant-b");
@@ -157,11 +165,33 @@ describe("Multi-Tenant Architecture", () => {
   });
 
   describe("Tenant Context Extraction", () => {
-    it("extracts tenant slug from x-tenant-slug header", () => {
-      const req = new NextRequest("http://localhost:3000/", {
-        headers: { "x-tenant-slug": "groenebuurt" },
+    it("ignores an x-tenant-slug header sent by the client", () => {
+      const slugFor = (host: string) =>
+        extractTenantSlug(
+          new NextRequest(`http://${host}/`, {
+            headers: { host, "x-tenant-slug": "groenebuurt" },
+          })
+        );
+      expect(slugFor("localhost:3000")).toBe("primary");
+      expect(slugFor("coop-a.localhost:3000")).toBe("coop-a");
+    });
+
+    it("falls back to the default tenant for a host that gives no valid slug", () => {
+      for (const host of ["-x.carsharing.app", "a%2fb.carsharing.app", ".carsharing.app"]) {
+        const req = new Request("http://localhost/", { headers: { host } });
+        expect(extractTenantSlug(req)).toBe("primary");
+      }
+    });
+
+    it("runs a wrapped route handler for the tenant of the host", async () => {
+      const handler = withTenant(async (_req: Request, extra: string) => [
+        getCurrentTenantSlug(),
+        extra,
+      ]);
+      const req = new Request("http://localhost/", {
+        headers: { host: "coop-a.localhost", "x-tenant-slug": "antwerp" },
       });
-      expect(extractTenantSlug(req)).toBe("groenebuurt");
+      expect(await handler(req, "ctx")).toEqual(["coop-a", "ctx"]);
     });
 
     it("extracts tenant slug from subdomain.domain.tld", () => {

@@ -30,8 +30,7 @@ TENANTS_DIR=data/tenants
 
 The application extracts the tenant slug and metadata for each HTTP request in the following priority order:
 
-1. **`x-tenant-slug` HTTP Header**: Injected by a reverse proxy (e.g. Nginx, Caddy, Cloudflare, Traefik).
-2. **`tenants.json` Site Mapping (Drupal Multisite Style)**:
+1. **`tenants.json` Site Mapping (Drupal Multisite Style)**:
    Define exact host mappings or wildcard subdomains in `tenants.json` (or path in `TENANTS_CONFIG_PATH`):
    ```json
    {
@@ -52,10 +51,12 @@ The application extracts the tenant slug and metadata for each HTTP request in t
      }
    }
    ```
-3. **Dynamic Host Subdomain**:
+2. **Dynamic Host Subdomain**:
    - Production: `coop-gent.example.com` extracts tenant slug `coop-gent`.
    - Local Development: `coop-gent.localhost:3000` extracts tenant slug `coop-gent`.
-4. **Fallback**: Default tenant slug defined in `tenants.json` or `DEFAULT_TENANT_SLUG` (`primary`).
+3. **Fallback**: Default tenant slug defined in `tenants.json` or `DEFAULT_TENANT_SLUG` (`primary`).
+
+Only the `Host` header decides. Tenant headers sent by a client are ignored, so the reverse proxy must pass the original `Host` on and route only the hosts you serve.
 
 ---
 

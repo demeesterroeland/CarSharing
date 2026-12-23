@@ -8,6 +8,7 @@ import {
   shortNameOf,
 } from "@/lib/queries/people";
 import { sessionOptions, type SessionData } from "@/lib/session";
+import { getCurrentTenantSlug, withTenant } from "@/lib/tenant-context";
 import { getIronSession } from "iron-session";
 import { NextResponse } from "next/server";
 
@@ -16,7 +17,7 @@ import { NextResponse } from "next/server";
  * session, then redirects to the app. Single-use; expired/invalid tokens are
  * discarded and the user is sent to /login.
  */
-export async function GET(req: Request, ctx: { params: Promise<{ token: string }> }) {
+export const GET = withTenant(async (req: Request, ctx: { params: Promise<{ token: string }> }) => {
   const { token } = await ctx.params;
   const db = getDb();
   const baseUrl = resolveBaseUrl(req);
@@ -37,6 +38,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string }
   const res = NextResponse.redirect(new URL("/", baseUrl));
   const session = await getIronSession<SessionData>(req, res, sessionOptions);
   session.authenticated = true;
+  session.tenantSlug = getCurrentTenantSlug();
   session.personId = person.id;
   session.shortName = shortNameOf(person);
   session.isAdmin = person.is_admin === 1;
@@ -44,4 +46,4 @@ export async function GET(req: Request, ctx: { params: Promise<{ token: string }
   await session.save();
   deleteAuthToken(db, token);
   return res;
-}
+});

@@ -4,7 +4,7 @@ import { validateCsrfToken } from "./csrf";
 import { canEdit } from "./permissions";
 import { checkRateLimit } from "./rate-limit";
 import type { SessionData } from "./session";
-import { extractTenantSlug, runWithTenant } from "./tenant-context";
+import { extractTenantSlug, getCurrentTenantSlug, runWithTenant } from "./tenant-context";
 
 // Re-export the pure permission helper so existing call sites that import it
 // from "./api" keep working. The single source of truth lives in
@@ -41,6 +41,15 @@ export function conflict(msg = "Conflict"): never {
 }
 
 /**
+ * Throws 403 unless the session was issued for the tenant of this request. A session without a
+ * tenant, or a call outside a tenant context, is refused too.
+ */
+function assertSessionTenant(session: SessionData): void {
+  const current = getCurrentTenantSlug();
+  if (!current || session.tenantSlug !== current) forbidden();
+}
+
+/**
  * Throws 403 if the session has been revoked (its epoch no longer matches the
  * user's current `session_epoch`). Legacy cookies and unit-test sessions carry
  * no epoch and are treated as valid.
@@ -59,6 +68,7 @@ export async function requireAdmin(req: Request) {
   const { getIronSession } = await import("iron-session");
   const { sessionOptions } = await import("./session");
   const session = await getIronSession<SessionData>(req, NextResponse.next(), sessionOptions);
+  assertSessionTenant(session);
   if (!session.isAdmin) forbidden();
   await assertSessionEpoch(session);
   if (session.personId) {
@@ -74,6 +84,7 @@ export async function requireAdminOrOwner(req: Request) {
   const { getIronSession } = await import("iron-session");
   const { sessionOptions } = await import("./session");
   const session = await getIronSession<SessionData>(req, NextResponse.next(), sessionOptions);
+  assertSessionTenant(session);
   await assertSessionEpoch(session);
   if (session.isAdmin) return session;
   const personId = session.personId;
@@ -110,6 +121,7 @@ export async function requireSession(req: Request) {
   const { getIronSession } = await import("iron-session");
   const { sessionOptions } = await import("./session");
   const session = await getIronSession<SessionData>(req, NextResponse.next(), sessionOptions);
+  assertSessionTenant(session);
   if (!session.personId) forbidden("Not authenticated");
   await assertSessionEpoch(session);
   const { getDb } = await import("./db");

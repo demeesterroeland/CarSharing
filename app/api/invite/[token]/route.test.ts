@@ -84,6 +84,7 @@ describe("POST /api/invite/[token]", () => {
     expect(mockDeleteInviteToken).toHaveBeenCalled();
     // Session should be saved (logged in automatically)
     expect(mockSession.save).toHaveBeenCalledOnce();
+    expect(mockSession).toMatchObject({ tenantSlug: "primary" });
   });
 
   it("returns 400 when password is too short (< 8 chars)", async () => {
