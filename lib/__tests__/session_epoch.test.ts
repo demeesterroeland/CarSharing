@@ -7,6 +7,7 @@ vi.mock("@/lib/env", () => ({
 }));
 
 const mockSession = {
+  tenantSlug: "primary",
   authenticated: true,
   personId: 1,
   isAdmin: true,
@@ -23,6 +24,7 @@ vi.mock("@/lib/queries/people", () => ({
 }));
 
 import { requireAdmin } from "../api";
+import { runWithTenant } from "../tenant-context";
 
 const req = new Request("http://localhost/api/anything");
 
@@ -37,18 +39,22 @@ beforeEach(() => {
 describe("session epoch revocation", () => {
   it("allows the session when the epoch matches the stored value", async () => {
     mockGetSessionEpoch.mockReturnValue(0);
-    await expect(requireAdmin(req)).resolves.toBe(mockSession);
+    await expect(runWithTenant("primary", () => requireAdmin(req))).resolves.toBe(mockSession);
   });
 
   it("rejects the session (403) when the epoch is stale", async () => {
     mockGetSessionEpoch.mockReturnValue(1); // user did "log out everywhere"
-    await expect(requireAdmin(req)).rejects.toBeInstanceOf(HttpError);
-    await expect(requireAdmin(req)).rejects.toMatchObject({ status: 403 });
+    await expect(runWithTenant("primary", () => requireAdmin(req))).rejects.toBeInstanceOf(
+      HttpError
+    );
+    await expect(runWithTenant("primary", () => requireAdmin(req))).rejects.toMatchObject({
+      status: 403,
+    });
   });
 
   it("skips the epoch check for legacy cookies without an epoch", async () => {
     mockSession.epoch = undefined;
-    await expect(requireAdmin(req)).resolves.toBe(mockSession);
+    await expect(runWithTenant("primary", () => requireAdmin(req))).resolves.toBe(mockSession);
     expect(mockGetSessionEpoch).not.toHaveBeenCalled();
   });
 });

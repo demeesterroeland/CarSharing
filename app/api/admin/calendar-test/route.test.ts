@@ -10,7 +10,11 @@ vi.mock("@/lib/env", () => ({
   },
 }));
 
-const mockSession: Record<string, unknown> = { isAdmin: true, save: vi.fn() };
+const mockSession: Record<string, unknown> = {
+  tenantSlug: "primary",
+  isAdmin: true,
+  save: vi.fn(),
+};
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 vi.mock("@/lib/queries/people", () => ({

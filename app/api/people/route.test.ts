@@ -6,6 +6,7 @@ vi.mock("@/lib/env", () => ({
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 
 const mockSession: Record<string, unknown> = {
+  tenantSlug: "primary",
   authenticated: true,
   personId: 1,
   isAdmin: true,

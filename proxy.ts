@@ -59,7 +59,8 @@ export async function proxy(req: NextRequest) {
       const res = NextResponse.next({ request: { headers: requestHeaders } });
       res.headers.set("x-tenant-slug", tenantSlug);
       const session = await getIronSession<SessionData>(req, res, sessionOptions);
-      if (session.authenticated) {
+      // A session of no or another tenant does not count as signed in here.
+      if (session.authenticated && session.tenantSlug === tenantSlug) {
         return NextResponse.redirect(new URL("/", req.url));
       }
     }

@@ -6,6 +6,7 @@ vi.mock("@/lib/env", () => ({
 }));
 
 const mockSession = {
+  tenantSlug: "primary",
   authenticated: true,
   personId: 1,
   isAdmin: false,

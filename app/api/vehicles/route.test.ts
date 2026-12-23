@@ -5,10 +5,7 @@ vi.mock("@/lib/env", () => ({
   env: { SESSION_PASSWORD: "test-password-32-chars-minimum!!", NODE_ENV: "test" },
 }));
 
-const mockSession: Record<string, unknown> = {
-  personId: 1,
-  isAdmin: false,
-};
+const mockSession: Record<string, unknown> = { tenantSlug: "primary", personId: 1, isAdmin: false };
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
 
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));

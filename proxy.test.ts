@@ -82,4 +82,25 @@ describe("proxy tenant isolation", () => {
     expect(res.headers.get("x-middleware-request-x-tenant-slug")).toBe("primary");
     expect(res.headers.get("x-middleware-request-x-tenant-name")).toBeNull();
   });
+
+  it("keeps a reset link usable for a browser with a session of no or another tenant", async () => {
+    for (const tenantSlug of [undefined, "primary"]) {
+      session({ tenantSlug });
+      const res = await proxy(
+        new NextRequest("http://coop-a.localhost/reset/abc", {
+          headers: { host: "coop-a.localhost" },
+        })
+      );
+      expect(res.status).toBe(200);
+      expect(res.headers.get("location")).toBeNull();
+    }
+  });
+
+  it("still sends a signed-in user away from the login page", async () => {
+    session({ tenantSlug: "coop-a" });
+    const res = await proxy(
+      new NextRequest("http://coop-a.localhost/login", { headers: { host: "coop-a.localhost" } })
+    );
+    expect(res.status).toBe(307);
+  });
 });

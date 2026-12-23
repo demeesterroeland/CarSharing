@@ -4,7 +4,13 @@ vi.mock("@/lib/env", () => ({
   env: { SESSION_PASSWORD: "test-password-32-chars-minimum!!", NODE_ENV: "test" },
 }));
 
-const mockSession = { authenticated: true, personId: 1, isAdmin: true, save: vi.fn() };
+const mockSession = {
+  tenantSlug: "primary",
+  authenticated: true,
+  personId: 1,
+  isAdmin: true,
+  save: vi.fn(),
+};
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 vi.mock("@/lib/queries/people", () => ({

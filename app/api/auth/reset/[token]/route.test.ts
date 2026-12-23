@@ -90,5 +90,6 @@ describe("POST /api/auth/reset/[token]", () => {
     expect(mockSession.save).toHaveBeenCalledOnce();
     expect(mockSession.authenticated).toBe(true);
     expect(mockSession.personId).toBe(9);
+    expect(mockSession).toMatchObject({ tenantSlug: "primary" });
   });
 });
