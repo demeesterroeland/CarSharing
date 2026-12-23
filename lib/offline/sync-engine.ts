@@ -1,6 +1,8 @@
 "use client";
+import { getCsrfToken } from "@/lib/api/client";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 import { useOnlineState } from "./online-state";
 import type { QueuedMutation } from "./outbox";
 import { count, peek, remove, update } from "./outbox";
@@ -8,7 +10,7 @@ import { count, peek, remove, update } from "./outbox";
 export interface DrainResult {
   drained: number;
   conflicts: number;
-  /** Rejected by the server (4xx other than 409): dropped, but reported to the user. */
+  /** Change refused by the server: dropped, but reported to the user. */
   rejected: number;
   failed: number;
 }
@@ -18,6 +20,18 @@ export interface DrainOptions {
   onSuccess?: (item: QueuedMutation, response: unknown) => void;
   onConflict?: (item: QueuedMutation) => void;
   onRejected?: (item: QueuedMutation, message: string) => void;
+}
+
+/** How often queued changes that could not be sent are tried again. */
+const RETRY_INTERVAL_MS = 30 * 1000;
+
+/** 403 answers about the session or its security token, not about the change itself. */
+const SESSION_ERRORS = ["invalid_csrf", "Session revoked", "Not authenticated"];
+
+/** True when the same change can still succeed later, e.g. after signing in again. */
+function canRetry(res: Response, error: unknown): boolean {
+  if (res.status >= 500 || [401, 408, 429].includes(res.status)) return true;
+  return res.status === 403 && SESSION_ERRORS.includes(String(error));
 }
 
 let draining = false; // single-flight guard
@@ -39,6 +53,9 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
         "Content-Type": "application/json",
         ...(head.headers ?? {}),
       };
+      // The token of this moment: the one from when the change was queued may be gone.
+      const token = getCsrfToken();
+      if (token) headers["x-csrf-token"] = token;
       if (head.expectedUpdatedAt) headers["X-Expected-Updated-At"] = head.expectedUpdatedAt;
 
       let res: Response;
@@ -47,6 +64,9 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
           method: head.method,
           headers,
           body: head.method === "DELETE" ? undefined : JSON.stringify(head.body),
+          // Without a session the server redirects to the login page. Following that would
+          // make the answer look like a success.
+          redirect: "manual",
         });
       } catch {
         await update(head.id, { attempts: head.attempts + 1, last_error: "network" });
@@ -61,16 +81,22 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
         continue;
       }
 
-      if (res.status >= 500) {
-        await update(head.id, { attempts: head.attempts + 1, last_error: `server-${res.status}` });
+      if (res.type === "opaqueredirect") {
+        await update(head.id, { attempts: head.attempts + 1, last_error: "signed-out" });
         failed++;
-        break; // server error → stop, retry later
+        break; // not signed in → stop, retry later
       }
 
       if (!res.ok) {
-        // 4xx (other than 409): treated as refused for good. Drop it so the rest of the queue
-        // goes on, but report it with the server's reason, not as an edit conflict.
         const message = (await res.json().catch(() => null))?.error ?? `HTTP ${res.status}`;
+        if (canRetry(res, message)) {
+          const last_error = `server-${res.status}`;
+          await update(head.id, { attempts: head.attempts + 1, last_error });
+          failed++;
+          break; // the change itself was not refused → stop, retry later
+        }
+        // Refused for good. Drop it so the rest of the queue goes on, but report it with the
+        // server's reason, not as an edit conflict.
         await remove(head.id);
         rejected++;
         opts.onRejected?.(head, String(message));
@@ -91,15 +117,13 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
 export function useSyncEngine(opts?: { setPendingCount?: (n: number) => void }) {
   const qc = useQueryClient();
   const { online } = useOnlineState();
-  const lastTriggerRef = useRef(0);
+  const pathname = usePathname();
 
-  // Drain on transition online and on mount if there's a queue.
+  // Drain on mount, when the connection is back and on every page change (so right after
+  // signing in), then keep trying for what stayed queued.
   useEffect(() => {
     if (!online) return;
-    const now = Date.now();
-    if (now - lastTriggerRef.current < 1000) return;
-    lastTriggerRef.current = now;
-    drainOutbox({
+    const options: DrainOptions = {
       onSuccess: (item) => {
         qc.invalidateQueries({ queryKey: [item.resource] });
       },
@@ -116,12 +140,12 @@ export function useSyncEngine(opts?: { setPendingCount?: (n: number) => void }) 
           window.dispatchEvent(new CustomEvent("offline-rejected", { detail: { item, message } }));
         }
       },
-    }).then((result) => {
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("offline-drain-complete", { detail: result }));
-      }
-    });
-  }, [online, qc]);
+    };
+    const drain = () => void drainOutbox(options);
+    drain();
+    const id = setInterval(drain, RETRY_INTERVAL_MS);
+    return () => clearInterval(id);
+  }, [online, pathname, qc]);
 
   // Poll pending count so the badge stays up to date.
   useEffect(() => {

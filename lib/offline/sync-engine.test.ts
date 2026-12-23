@@ -146,4 +146,64 @@ describe("drainOutbox", () => {
     expect(result.drained).toBe(0);
     expect((await list()).length).toBe(1);
   });
+
+  const trip = { url: "/api/trips", method: "POST", body: {}, resource: "trips" } as const;
+
+  it("sends the current security token, not one from when the item was queued", async () => {
+    await enqueue({ ...trip, headers: { "x-csrf-token": "old" } });
+    vi.stubGlobal("document", { cookie: "a=b; csrf-token=abc123" });
+    const fetcher = makeFetcher([{ status: 201 }]);
+    await drainOutbox({ fetch: fetcher });
+    vi.unstubAllGlobals();
+    expect(fetcher).toHaveBeenCalledWith(
+      "/api/trips",
+      expect.objectContaining({ headers: expect.objectContaining({ "x-csrf-token": "abc123" }) })
+    );
+  });
+
+  it.each([
+    [401, "unauthenticated"],
+    [403, "invalid_csrf"],
+    [403, "Session revoked"],
+    [403, "Not authenticated"],
+    [408, "Request timeout"],
+    [429, "Too many requests"],
+  ])("keeps everything on %i %s: the change itself was not refused", async (status, error) => {
+    await enqueue({ ...trip, client_id: "u-1" });
+    await enqueue({ ...trip, client_id: "u-2" });
+    const fetcher = makeFetcher([{ status, body: { error } }]);
+    const onRejected = vi.fn();
+    const result = await drainOutbox({ fetch: fetcher, onRejected });
+    expect(result).toMatchObject({ drained: 0, rejected: 0, failed: 1 });
+    expect(onRejected).not.toHaveBeenCalled();
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect((await list()).map((m) => m.client_id)).toEqual(["u-1", "u-2"]);
+  });
+
+  it("keeps an item when the server redirects to the login page", async () => {
+    await enqueue(trip);
+    // What a browser returns for a redirect with `redirect: "manual"`.
+    const fetcher = vi.fn(
+      async () => ({ type: "opaqueredirect", status: 0, ok: false }) as Response
+    );
+    const onSuccess = vi.fn();
+    const result = await drainOutbox({ fetch: fetcher, onSuccess });
+    expect(fetcher).toHaveBeenCalledWith(
+      "/api/trips",
+      expect.objectContaining({ redirect: "manual" })
+    );
+    expect(result).toMatchObject({ drained: 0, failed: 1 });
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(await list()).toHaveLength(1);
+  });
+
+  it("still drops a change the user may not make", async () => {
+    await enqueue(trip);
+    const fetcher = makeFetcher([
+      { status: 403, body: { error: "Not allowed to edit this record" } },
+    ]);
+    const result = await drainOutbox({ fetch: fetcher });
+    expect(result.rejected).toBe(1);
+    expect(await list()).toHaveLength(0);
+  });
 });
