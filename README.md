@@ -72,7 +72,7 @@ Note : The `data/` directory is gitignored.
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 26 (see `.nvmrc`)
 - npm
 
 ### Setup
