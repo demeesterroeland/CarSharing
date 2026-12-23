@@ -98,6 +98,18 @@ describe("POST /api/trips", () => {
     expect(insertedData.client_id).toBe("abc-123");
   });
 
+  it.each([
+    [200, 200],
+    [200, 150],
+  ])("returns 400 when end (%i) is not above start (%i)", async (start, end) => {
+    const res = await POST(
+      postReq({ ...validTrip, start_odometer: start, end_odometer: end }),
+      ctx
+    );
+    expect(res.status).toBe(400);
+    expect(mockInsertTrip).not.toHaveBeenCalled();
+  });
+
   it("returns 400 for an invalid body (missing required fields)", async () => {
     const res = await POST(postReq({ person_id: 1 }), ctx);
     expect(res.status).toBe(400);

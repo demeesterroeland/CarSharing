@@ -1,7 +1,8 @@
-import { json, notFound, readBody, readId, requireCanEdit } from "@/lib/api";
+import { badRequest, json, notFound, readBody, readId, requireCanEdit } from "@/lib/api";
 import { getOneHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
+import { isReadingChange, readingsOrdered } from "@/lib/odometer";
 import { ConflictError, deleteTrip, getTripById, updateTrip } from "@/lib/queries/trips";
 import { tripSchema } from "@/lib/schemas/trip";
 import { NextResponse } from "next/server";
@@ -15,6 +16,14 @@ export const PUT = json(async (req: Request, ctx) => {
   if (!existing) notFound();
   const session = await requireCanEdit(req, existing, db);
   const data = await readBody(req, tripSchema);
+  // An old 0 km trip stays editable; the order is only checked when a reading changes.
+  const original = { start: existing.start_odometer, end: existing.end_odometer };
+  if (
+    isReadingChange(original, data.start_odometer, data.end_odometer) &&
+    !readingsOrdered(data.start_odometer, data.end_odometer)
+  ) {
+    badRequest("End odometer must be higher than start odometer");
+  }
   const expectedUpdatedAt = req.headers.get("X-Expected-Updated-At") ?? undefined;
   try {
     updateTrip(db, id, data, { expectedUpdatedAt });

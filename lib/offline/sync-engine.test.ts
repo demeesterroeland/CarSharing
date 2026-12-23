@@ -92,6 +92,45 @@ describe("drainOutbox", () => {
     expect(await list()).toHaveLength(0);
   });
 
+  it("reports an item the server rejects with its message, drops it and continues", async () => {
+    await enqueue({
+      url: "/api/trips",
+      method: "POST",
+      body: { date: "2026-03-01", start_odometer: 100, end_odometer: 100 },
+      resource: "trips",
+      client_id: "u-1",
+    });
+    await enqueue({
+      url: "/api/trips",
+      method: "POST",
+      body: { date: "2026-03-02", start_odometer: 100, end_odometer: 150 },
+      resource: "trips",
+      client_id: "u-2",
+    });
+    const fetcher = makeFetcher([
+      { status: 400, body: { error: "Validation failed" } },
+      { status: 201 },
+    ]);
+    const onRejected = vi.fn();
+    const onConflict = vi.fn();
+    const result = await drainOutbox({ fetch: fetcher, onRejected, onConflict });
+    expect(result).toMatchObject({ drained: 1, rejected: 1, conflicts: 0 });
+    expect(onRejected).toHaveBeenCalledOnce();
+    expect(onRejected.mock.calls[0][0].client_id).toBe("u-1");
+    expect(onRejected.mock.calls[0][1]).toBe("Validation failed");
+    expect(onConflict).not.toHaveBeenCalled();
+    expect(await list()).toHaveLength(0);
+  });
+
+  it("still reports a rejection whose body is not JSON", async () => {
+    await enqueue({ url: "/api/trips", method: "POST", body: {}, resource: "trips" });
+    const fetcher = vi.fn(async () => new Response("<html>nope</html>", { status: 403 }));
+    const onRejected = vi.fn();
+    const result = await drainOutbox({ fetch: fetcher, onRejected });
+    expect(result.rejected).toBe(1);
+    expect(onRejected).toHaveBeenCalledWith(expect.anything(), "HTTP 403");
+  });
+
   it("aborts cleanly when network fails (offline mid-drain)", async () => {
     await enqueue({
       url: "/api/trips",

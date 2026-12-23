@@ -8,6 +8,8 @@ import { count, peek, remove, update } from "./outbox";
 export interface DrainResult {
   drained: number;
   conflicts: number;
+  /** Rejected by the server (4xx other than 409): dropped, but reported to the user. */
+  rejected: number;
   failed: number;
 }
 
@@ -15,16 +17,18 @@ export interface DrainOptions {
   fetch?: (url: string, init: RequestInit) => Promise<Response>;
   onSuccess?: (item: QueuedMutation, response: unknown) => void;
   onConflict?: (item: QueuedMutation) => void;
+  onRejected?: (item: QueuedMutation, message: string) => void;
 }
 
 let draining = false; // single-flight guard
 
 export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult> {
-  if (draining) return { drained: 0, conflicts: 0, failed: 0 };
+  if (draining) return { drained: 0, conflicts: 0, rejected: 0, failed: 0 };
   draining = true;
   const fetcher = opts.fetch ?? fetch;
   let drained = 0,
     conflicts = 0,
+    rejected = 0,
     failed = 0;
   try {
     while (true) {
@@ -64,10 +68,12 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
       }
 
       if (!res.ok) {
-        // 4xx (other than 409) — likely permanent client error. Drop with conflict semantics.
+        // 4xx (other than 409): treated as refused for good. Drop it so the rest of the queue
+        // goes on, but report it with the server's reason, not as an edit conflict.
+        const message = (await res.json().catch(() => null))?.error ?? `HTTP ${res.status}`;
         await remove(head.id);
-        conflicts++;
-        opts.onConflict?.(head);
+        rejected++;
+        opts.onRejected?.(head, String(message));
         continue;
       }
 
@@ -79,7 +85,7 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
   } finally {
     draining = false;
   }
-  return { drained, conflicts, failed };
+  return { drained, conflicts, rejected, failed };
 }
 
 export function useSyncEngine(opts?: { setPendingCount?: (n: number) => void }) {
@@ -102,6 +108,12 @@ export function useSyncEngine(opts?: { setPendingCount?: (n: number) => void }) 
         // Toast is fired from a conflict listener in providers.tsx which has i18n context.
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("offline-conflict", { detail: item }));
+        }
+      },
+      onRejected: (item, message) => {
+        qc.invalidateQueries({ queryKey: [item.resource] });
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("offline-rejected", { detail: { item, message } }));
         }
       },
     }).then((result) => {

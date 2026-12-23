@@ -162,6 +162,12 @@ export const nl = {
   "action.save_cost": "Kost opslaan",
   "form.odometer_section": "Kilometerstand",
   "form.start_km": "Start km",
+  "form.start_gap": "{km} km niet gelogd sinds de laatste stand van deze wagen",
+  "form.start_below_reading": "Start ligt {km} km onder de laatste stand van deze wagen",
+  "form.km_over_limit_title": "Meer dan 1.000 km?",
+  "form.km_over_limit_text": "Deze rit is {km} km lang. Klopt dat?",
+  "form.km_over_limit_confirm": "Ja, opslaan",
+  "form.km_over_limit_back": "Aanpassen",
   "form.end_km": "Eind km",
   "form.where_parked": "WAAR IS DE WAGEN GEPARKEERD?",
   "form.parking_short": "Geparkeerd",
@@ -199,7 +205,8 @@ export const nl = {
   "validation.name_required": "Naam is verplicht",
   "validation.person_required": "Kies een persoon",
   "validation.car_required": "Kies een wagen",
-  "validation.end_gte_start": "Eind moet ≥ start zijn",
+  "validation.end_gt_start": "Eind moet hoger zijn dan start",
+  "validation.odometer_required": "Vul een geheel getal in",
   "validation.end_date_gte_start": "Einde moet op of na start liggen",
 
   // Toasts
@@ -659,6 +666,10 @@ export const nl = {
   "offline.queued_suffix": "{count} wachten",
   "offline.tooltip_syncing": "Synchroniseren…",
   "offline.conflict_toast": "Bewerkingsconflict — ververs en probeer opnieuw.",
+  "offline.rejected_trip":
+    "De wachtende rit van {date} ({start}–{end} km) is door de server geweigerd en niet opgeslagen. Voer hem opnieuw in.",
+  "offline.rejected_generic":
+    "Een wachtende bewerking is door de server geweigerd en niet opgeslagen.",
   "pwa.refreshing": "Verversen…",
   "pwa.refresh_blocked_offline":
     "Verversen kan niet — je bent offline met niet-gesynchroniseerde wijzigingen.",

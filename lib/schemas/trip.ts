@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { readingsOrdered } from "../odometer";
 
 export const tripSchema = z.object({
   person_id: z.number().int().positive(),
@@ -22,3 +23,12 @@ export const tripSchema = z.object({
     .optional()
     .transform((v) => v ?? null),
 });
+
+/**
+ * A new trip must have end above start. Editing keeps `tripSchema`: an old 0 km trip
+ * stays editable, so the PUT route checks the order only when the edit moves a reading.
+ */
+export const newTripSchema = tripSchema.refine(
+  (d) => readingsOrdered(d.start_odometer, d.end_odometer),
+  { path: ["end_odometer"], message: "End odometer must be higher than start odometer" }
+);

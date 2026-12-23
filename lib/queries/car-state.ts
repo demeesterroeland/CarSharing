@@ -10,7 +10,13 @@ interface Row {
   id: number;
 }
 
-export function getLastCarState(db: Database.Database, carId: number): CarState | null {
+/** The car's latest reading; with `onOrBefore` (YYYY-MM-DD), the latest on or before that date. */
+export function getLastCarState(
+  db: Database.Database,
+  carId: number,
+  onOrBefore?: string
+): CarState | null {
+  const upTo = onOrBefore ?? null;
   const row = db
     .prepare(
       `
@@ -18,18 +24,18 @@ export function getLastCarState(db: Database.Database, carId: number): CarState 
         SELECT end_odometer AS odometer, location, 'trip' AS source,
                date, 1 AS source_priority, id
         FROM trips
-        WHERE car_id = ?
+        WHERE car_id = ? AND (? IS NULL OR date <= ?)
         UNION ALL
         SELECT odometer, location, 'fuel' AS source,
                date, 0 AS source_priority, id
         FROM fuel_fillups
-        WHERE car_id = ? AND odometer IS NOT NULL
+        WHERE car_id = ? AND (? IS NULL OR date <= ?) AND odometer IS NOT NULL
       )
       ORDER BY date DESC, source_priority DESC, id DESC
       LIMIT 1
       `
     )
-    .get(carId, carId) as Row | undefined;
+    .get(carId, upTo, upTo, carId, upTo, upTo) as Row | undefined;
 
   if (!row) return null;
   return { odometer: row.odometer, location: row.location, source: row.source };

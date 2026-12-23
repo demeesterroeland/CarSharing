@@ -714,6 +714,9 @@ paths:
     post:
       tags: [Trips]
       summary: Record a new trip.
+      description: >-
+        `end_odometer` must be higher than `start_odometer`; otherwise the request is rejected
+        with 400.
       requestBody:
         required: true
         content:
@@ -750,6 +753,9 @@ paths:
     put:
       tags: [Trips]
       summary: Update a trip.
+      description: >-
+        `end_odometer` must be higher than `start_odometer` only when the update changes one of the
+        two readings, so an old trip of 0 km can still be edited in its other fields.
       parameters:
         - name: X-Expected-Updated-At
           in: header
@@ -1336,7 +1342,20 @@ paths:
     get:
       tags: [Cars]
       summary: Return the most recent odometer reading and date for a car.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date
+          description: >-
+            Return the last reading on or before this date (YYYY-MM-DD), for a trip in the past.
+            Without it the latest reading is returned. The response is null when the car has no
+            reading on or before the date.
       responses:
+        "400":
+          $ref: "#/components/responses/ValidationError"
         "200":
           description: Last known state.
           content:

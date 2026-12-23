@@ -23,7 +23,13 @@ vi.mock("@/lib/queries/cars", () => ({
 }));
 
 // Existing record: created by person 2, car_id 10.
-const existingTrip = { id: 5, person_id: 2, car_id: 10 };
+const existingTrip = {
+  id: 5,
+  person_id: 2,
+  car_id: 10,
+  start_odometer: 100,
+  end_odometer: 200,
+};
 
 const mockGetTripById = vi.fn();
 const mockUpdateTrip = vi.fn();
@@ -113,6 +119,33 @@ describe("PUT /api/trips/[id]", () => {
       expect.objectContaining({ person_id: 2 }),
       expect.any(Object)
     );
+  });
+
+  it("rejects an edit that moves a reading so that end is not above start", async () => {
+    const res = await PUT(mutReq("PUT", { ...validTrip, end_odometer: 100 }), ctx);
+    expect(res.status).toBe(400);
+    expect(mockUpdateTrip).not.toHaveBeenCalled();
+    const res2 = await PUT(mutReq("PUT", { ...validTrip, start_odometer: 250 }), ctx);
+    expect(res2.status).toBe(400);
+  });
+
+  it("lets an old 0 km trip be edited in other fields while its readings stay", async () => {
+    mockGetTripById.mockReturnValue({ ...existingTrip, start_odometer: 300, end_odometer: 300 });
+    const res = await PUT(
+      mutReq("PUT", { ...validTrip, start_odometer: 300, end_odometer: 300, parking: "Level 2" }),
+      ctx
+    );
+    expect(res.status).toBe(200);
+    expect(mockUpdateTrip).toHaveBeenCalledOnce();
+  });
+
+  it("does not let an old 0 km trip be changed to another 0 km trip", async () => {
+    mockGetTripById.mockReturnValue({ ...existingTrip, start_odometer: 300, end_odometer: 300 });
+    const res = await PUT(
+      mutReq("PUT", { ...validTrip, start_odometer: 310, end_odometer: 310 }),
+      ctx
+    );
+    expect(res.status).toBe(400);
   });
 
   it("allows the record creator (person_id 2) to update", async () => {
