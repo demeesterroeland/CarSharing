@@ -27,6 +27,9 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": "26.x"
+  },
   "bugs": {
     "url": "https://github.com/demeesterroel/CarSharing/issues"
   },
@@ -61,7 +64,7 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^12.9.0",
+    "better-sqlite3": "^13.2.0",
     "class-variance-authority": "^0.7.1",
     "clock-timepicker": "^1.0.8",
     "clsx": "^2.1.1",
@@ -109,8 +112,5 @@
   "overrides": {
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3"
-  },
-  "allowScripts": {
-    "better-sqlite3@12.9.0": true
   }
 }
