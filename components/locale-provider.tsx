@@ -1,51 +1,53 @@
 "use client";
-import { setLocale as setModuleLocale, t, type Locale } from "@/lib/i18n";
-import React, { createContext, useContext, useState } from "react";
+import {
+  getLocale,
+  getServerLocale,
+  getTranslator,
+  readStoredLocale,
+  setLocale,
+  subscribeLocale,
+  type Locale,
+  type TFunction,
+} from "@/lib/i18n";
+import React, { useLayoutEffect, useMemo, useSyncExternalStore } from "react";
 
-const STORAGE_KEY = "carsharing_locale";
-
-interface LocaleContextValue {
-  locale: Locale;
-  setLocale: (l: Locale) => void;
-}
-
-const LocaleContext = createContext<LocaleContextValue>({
-  locale: "nl",
-  setLocale: () => {},
-});
+// Language handling and hydration
+// --------------------------------
+// The server cannot see localStorage, so every server-rendered page is Dutch. A hydrating
+// render must produce exactly that HTML or React throws error #418. Therefore:
+//
+//  * Components read the language with useSyncExternalStore (useLocale / useT). During
+//    hydration React uses the *server snapshot* ("nl") whenever that component hydrates;
+//    this matters because Suspense boundaries hydrate in a later pass than the root.
+//    After hydration React compares with the client snapshot and re-renders at once if the
+//    stored language differs. A React context would not do: a deferred boundary would
+//    read the already-switched context value and mismatch.
+//  * LocaleProvider applies the stored language once, in a layout effect (after the root
+//    hydrated). That updates the store and every subscribed component re-renders.
+//    Children keep their element identity; the subscription is what re-renders them.
+//  * A component that imports t() directly and does not subscribe must not render text
+//    that is part of the server HTML: during a deferred hydration it would read the
+//    already-switched module language.
 
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    if (typeof window === "undefined") return "nl";
-    const stored = localStorage.getItem(STORAGE_KEY) as Locale | null;
-    const l = stored === "en" || stored === "nl" ? stored : "nl";
-    // Sync module locale immediately so t() returns the correct language on first render.
-    // Without this, t() uses the default "nl" until useEffect fires, which never triggers
-    // a re-render — leaving hard-navigated pages permanently in Dutch.
-    setModuleLocale(l);
-    return l;
-  });
+  useLayoutEffect(() => {
+    const stored = readStoredLocale();
+    if (stored) setLocale(stored);
+  }, []);
+  return <>{children}</>;
+}
 
-  const handleSetLocale = (l: Locale) => {
-    localStorage.setItem(STORAGE_KEY, l);
-    setModuleLocale(l);
-    setLocaleState(l);
-  };
-
-  return (
-    <LocaleContext.Provider value={{ locale, setLocale: handleSetLocale }}>
-      {children}
-    </LocaleContext.Provider>
-  );
+function useActiveLocale(): Locale {
+  return useSyncExternalStore(subscribeLocale, getLocale, getServerLocale);
 }
 
 export function useLocale() {
-  return useContext(LocaleContext);
+  const locale = useActiveLocale();
+  return useMemo(() => ({ locale, setLocale }), [locale]);
 }
 
-export function useT() {
-  useContext(LocaleContext); // subscribe to locale changes → triggers re-render on switch
-  return t;
+export function useT(): TFunction {
+  return getTranslator(useActiveLocale());
 }
 
 export type { Locale } from "@/lib/i18n";
