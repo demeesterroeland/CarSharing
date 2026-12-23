@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom";
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocationPicker } from "../location-picker";
@@ -41,6 +42,7 @@ vi.mock("@/lib/theme-context", () => ({ useTheme: () => ({ theme: "mono" }) }));
 
 let answerGps: (lat: number, lng: number) => void;
 const coordsChanged = vi.fn();
+const addressChanged = vi.fn();
 
 function Form({ initial = null, autoGps }: { initial?: string | null; autoGps?: boolean }) {
   const [coords, setCoords] = useState<string | null>(initial);
@@ -49,7 +51,10 @@ function Form({ initial = null, autoGps }: { initial?: string | null; autoGps?: 
     <LocationPicker
       address={address}
       coords={coords}
-      onAddressChange={setAddress}
+      onAddressChange={(v) => {
+        addressChanged(v);
+        setAddress(v);
+      }}
       onCoordsChange={(v) => {
         coordsChanged(v);
         setCoords(v);
@@ -63,6 +68,7 @@ beforeEach(() => {
   h.maps.length = 0;
   h.markers.length = 0;
   coordsChanged.mockClear();
+  addressChanged.mockClear();
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
@@ -125,9 +131,116 @@ describe("LocationPicker pin", () => {
   it("moves the same pin on a map click", async () => {
     render(<Form initial="51.1, 4.4" />);
     await waitFor(() => expect(h.markers).toHaveLength(1));
-    await act(async () => h.maps[0].handlers.click({ latlng: { lat: 51.4, lng: 4.7 } }));
+    await act(async () => {
+      h.maps[0].handlers.click({ latlng: { lat: 51.4, lng: 4.7 } });
+    });
     expect(h.markers).toHaveLength(1);
     expect(h.markers[0].pos).toEqual([51.4, 4.7]);
     expect(coordsChanged).toHaveBeenLastCalledWith("51.400000, 4.700000");
+  });
+});
+
+// Lookups that only finish when the test says so, to test the order they finish in.
+function holdLookups() {
+  const pending: Record<string, (r: Response) => void> = {};
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(
+      (url: string) =>
+        new Promise<Response>((resolve) => {
+          pending[new URL(url).searchParams.get("lat")!] = resolve;
+        })
+    )
+  );
+  return (lat: string) =>
+    act(async () =>
+      pending[lat](new Response(JSON.stringify({ address: { road: `Street ${lat}` } })))
+    );
+}
+
+const textBox = () => screen.getByPlaceholderText("form.location_placeholder") as HTMLInputElement;
+
+describe("LocationPicker address (#396)", () => {
+  it("shows an address that the form changes from outside", async () => {
+    function Outside() {
+      const [address, setAddress] = useState<string | null>("First");
+      return (
+        <>
+          <button onClick={() => setAddress("Set by the form")}>outside</button>
+          <LocationPicker
+            address={address}
+            coords={null}
+            onAddressChange={setAddress}
+            onCoordsChange={() => {}}
+          />
+        </>
+      );
+    }
+    render(<Outside />);
+    expect(textBox().value).toBe("First");
+    await userEvent.click(screen.getByText("outside"));
+    expect(textBox().value).toBe("Set by the form");
+  });
+
+  it("keeps what the user typed when the form echoes it back", async () => {
+    render(<Form />);
+    await userEvent.type(textBox(), "Main street 1");
+    expect(textBox().value).toBe("Main street 1");
+    expect(addressChanged).toHaveBeenLastCalledWith("Main street 1");
+  });
+
+  it("uses the lookup of the last map click when an earlier lookup finishes later", async () => {
+    const finish = holdLookups();
+    render(<Form initial="51.1, 4.4" />);
+    await waitFor(() => expect(h.maps).toHaveLength(1));
+    await act(async () => {
+      h.maps[0].handlers.click({ latlng: { lat: 51.4, lng: 4.7 } });
+    });
+    await act(async () => {
+      h.maps[0].handlers.click({ latlng: { lat: 51.5, lng: 4.8 } });
+    });
+
+    await finish("51.5");
+    await finish("51.4");
+
+    expect(textBox().value).toBe("Street 51.5");
+    expect(addressChanged).toHaveBeenCalledTimes(1);
+    expect(addressChanged).toHaveBeenLastCalledWith("Street 51.5");
+    expect(coordsChanged).toHaveBeenLastCalledWith("51.500000, 4.800000");
+  });
+
+  it("does not fill in an address for a pin that was cleared while looking it up", async () => {
+    const finish = holdLookups();
+    render(<Form autoGps />);
+    await act(async () => answerGps(51.2, 4.5));
+    expect(coordsChanged).toHaveBeenLastCalledWith("51.200000, 4.500000");
+
+    await userEvent.click(screen.getByLabelText("action.clear_gps"));
+    expect(coordsChanged).toHaveBeenLastCalledWith(null);
+    await finish("51.2");
+
+    expect(textBox().value).toBe("");
+    expect(textBox().readOnly).toBe(false);
+    expect(addressChanged).not.toHaveBeenCalled();
+  });
+
+  it("does not overwrite an address typed before the automatic GPS fix arrives", async () => {
+    render(<Form autoGps />);
+    await userEvent.type(textBox(), "My street 5");
+    await act(async () => answerGps(51.2, 4.5));
+
+    expect(textBox().value).toBe("My street 5");
+    expect(addressChanged).toHaveBeenLastCalledWith("My street 5");
+    expect(coordsChanged).not.toHaveBeenCalled();
+  });
+
+  it("still uses the GPS button after typing", async () => {
+    render(<Form />);
+    await userEvent.type(textBox(), "My street 5");
+    await userEvent.click(screen.getByLabelText("location.use_gps"));
+    await act(async () => answerGps(51.2, 4.5));
+
+    expect(await screen.findByDisplayValue("Street 51.2")).toBeInTheDocument();
+    expect(coordsChanged).toHaveBeenLastCalledWith("51.200000, 4.500000");
   });
 });
