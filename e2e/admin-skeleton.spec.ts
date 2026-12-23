@@ -23,7 +23,7 @@ const EMPTY_ADMIN_SUMMARY = {
 
 async function setAdminSession(page: import("@playwright/test").Page) {
   const sealed = await sealData(
-    { authenticated: true, isAdmin: true, personId: 1, shortName: "Test" },
+    { authenticated: true, isAdmin: true, personId: 1, shortName: "Test", tenantSlug: "primary" },
     { password: SESSION_PASSWORD, ttl: 86400 }
   );
   await page.context().addCookies([

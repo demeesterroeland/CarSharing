@@ -4,9 +4,10 @@ import { getDb } from "@/lib/db";
 import { getOAuthClient, listEventsDelta } from "@/lib/google-calendar";
 import { processCalendarDelta } from "@/lib/process-calendar-delta";
 import { getSetting } from "@/lib/queries/settings";
+import { withTenant } from "@/lib/tenant-context";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function POST(req: NextRequest): Promise<NextResponse> {
+export const POST = withTenant(async (req: NextRequest): Promise<NextResponse> => {
   // Initial handshake from Google
   const resourceState = req.headers.get("x-goog-resource-state");
   if (resourceState === "sync") return NextResponse.json({ ok: true });
@@ -91,4 +92,4 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   ).run(nextSyncToken);
 
   return NextResponse.json({ ok: true });
-}
+});

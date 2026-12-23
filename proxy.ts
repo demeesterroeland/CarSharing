@@ -46,7 +46,9 @@ export async function proxy(req: NextRequest) {
   const siteConfig = getTenantConfigForHost(host);
 
   const requestHeaders = new Headers(req.headers);
+  // Both headers are set here only; drop what the client sent.
   requestHeaders.set("x-tenant-slug", tenantSlug);
+  requestHeaders.delete("x-tenant-name");
   if (siteConfig?.name) {
     requestHeaders.set("x-tenant-name", siteConfig.name);
   }
@@ -76,8 +78,9 @@ export async function proxy(req: NextRequest) {
   if (!session.authenticated) {
     return loginRedirect;
   }
-  // Cross-tenant session protection: if session was issued for a different tenant, destroy and redirect to login
-  if (session.tenantSlug && session.tenantSlug !== tenantSlug) {
+  // Cross-tenant session protection: a session that was issued for a different tenant, or that
+  // does not say for which one, is destroyed and has to log in again.
+  if (session.tenantSlug !== tenantSlug) {
     session.destroy();
     await session.save();
     return loginRedirect;

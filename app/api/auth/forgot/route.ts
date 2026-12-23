@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { sendMail } from "@/lib/mailer";
 import { createAuthToken, getPersonByEmail } from "@/lib/queries/people";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { withTenant } from "@/lib/tenant-context";
 import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -13,7 +14,7 @@ const Schema = z.object({ email: z.string().email() });
  * Requests a password-reset link. Always responds 200 with no body details so
  * the endpoint cannot be used to enumerate which emails have accounts.
  */
-export async function POST(req: Request) {
+export const POST = withTenant(async (req: Request) => {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const rl = checkRateLimit(`${ip}:/api/auth/forgot`, { max: 5, windowMs: 15 * 60 * 1000 });
   if (!rl.ok) {
@@ -47,4 +48,4 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ ok: true });
-}
+});

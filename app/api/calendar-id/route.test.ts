@@ -23,7 +23,7 @@ beforeEach(() => {
 describe("GET /api/calendar-id", () => {
   it("returns the calendar id from settings", async () => {
     mockGetSetting.mockReturnValue("primary-cal-id-123");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/calendar-id"));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({ calendarId: "primary-cal-id-123" });
@@ -31,7 +31,7 @@ describe("GET /api/calendar-id", () => {
 
   it("returns calendarId: null when no calendar is configured", async () => {
     mockGetSetting.mockReturnValue("");
-    const res = await GET();
+    const res = await GET(new Request("http://localhost/api/calendar-id"));
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body).toEqual({ calendarId: null });

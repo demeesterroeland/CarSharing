@@ -41,3 +41,45 @@ describe("proxy auth gating", () => {
     expect(res.headers.get("location")).toContain("/login");
   });
 });
+
+describe("proxy tenant isolation", () => {
+  const onHost = (host: string, headers: Record<string, string> = {}) =>
+    new NextRequest(new URL("/api/reservations", `http://${host}`), {
+      headers: { host, ...headers },
+    });
+  const session = (over: Record<string, unknown>) => {
+    const s = { authenticated: true, personId: 1, destroy: vi.fn(), save: vi.fn(), ...over };
+    mockGetIronSession.mockResolvedValue(s);
+    return s;
+  };
+
+  it("lets a session through on the host of its own tenant", async () => {
+    session({ tenantSlug: "coop-a" });
+    const res = await proxy(onHost("coop-a.localhost"));
+    expect(res.status).toBe(200);
+    expect(res.headers.get("x-tenant-slug")).toBe("coop-a");
+  });
+
+  it("refuses a session of another tenant, whatever header the client sends", async () => {
+    const s = session({ tenantSlug: "primary" });
+    const res = await proxy(onHost("coop-a.localhost", { "x-tenant-slug": "primary" }));
+    expect(res.headers.get("location")).toContain("/login");
+    expect(s.destroy).toHaveBeenCalled();
+  });
+
+  it("refuses a session without a tenant: it cannot be told whose it is", async () => {
+    const s = session({});
+    const res = await proxy(onHost("coop-a.localhost"));
+    expect(res.headers.get("location")).toContain("/login");
+    expect(s.destroy).toHaveBeenCalled();
+  });
+
+  it("does not pass on tenant headers of the client", async () => {
+    session({ tenantSlug: "primary" });
+    const res = await proxy(
+      onHost("localhost", { "x-tenant-slug": "coop-a", "x-tenant-name": "Fake" })
+    );
+    expect(res.headers.get("x-middleware-request-x-tenant-slug")).toBe("primary");
+    expect(res.headers.get("x-middleware-request-x-tenant-name")).toBeNull();
+  });
+});

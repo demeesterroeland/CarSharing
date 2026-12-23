@@ -16,6 +16,7 @@ const mockSession = {
   shortName: "",
   isAdmin: false,
   epoch: undefined as number | undefined,
+  tenantSlug: undefined as string | undefined,
   save: vi.fn(),
 };
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
@@ -116,6 +117,7 @@ describe("GET /api/auth/magic/[token]", () => {
     expect(mockSession.personId).toBe(7);
     expect(mockSession.shortName).toBe("Alice");
     expect(mockSession.isAdmin).toBe(false);
+    expect(mockSession.tenantSlug).toBe("primary");
     expect(mockSession.epoch).toBe(5);
     expect(mockSession.save).toHaveBeenCalledOnce();
     expect(mockDeleteAuthToken).toHaveBeenCalledOnce();

@@ -5,7 +5,7 @@ import fs from "fs";
 import path from "path";
 import { runMigrations } from "./db/migrate";
 import { env } from "./env";
-import { getCurrentTenantSlug } from "./tenant-context";
+import { getCurrentTenantSlug, isValidTenantSlug } from "./tenant-context";
 
 const _dbConnections = new Map<string, Database.Database>();
 
@@ -13,6 +13,7 @@ const _dbConnections = new Map<string, Database.Database>();
 export function getTenantDbPath(slug?: string): string {
   const defaultSlug = env.DEFAULT_TENANT_SLUG ?? "primary";
   const targetSlug = slug || defaultSlug;
+  if (!isValidTenantSlug(targetSlug)) throw new Error("Invalid tenant slug");
 
   const tenantsDir = env.TENANTS_DIR ?? "data/tenants";
   const tenantPath = path.join(tenantsDir, `${targetSlug}.db`);
