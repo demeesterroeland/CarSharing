@@ -8,7 +8,7 @@ import { usePeople } from "@/hooks/use-people";
 import { useLastCarState } from "@/hooks/use-vehicle-state";
 import { useCars } from "@/hooks/use-vehicles";
 import { monoLabel, paperLabel } from "@/lib/form-styles";
-import { parseDecimalInput } from "@/lib/form-utils";
+import { parseDecimalInput, selectOnFirstTap } from "@/lib/form-utils";
 import { calcPricePerLiter } from "@/lib/formulas";
 import { buildMissingLabel, t } from "@/lib/i18n";
 import { useOnlineState } from "@/lib/offline/online-state";
@@ -477,6 +477,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                   </span>
                   <input
                     {...register("amount")}
+                    {...selectOnFirstTap}
                     type="text"
                     inputMode="decimal"
                     style={{
@@ -517,6 +518,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 >
                   <input
                     {...register("liters")}
+                    {...selectOnFirstTap}
                     type="text"
                     inputMode="decimal"
                     style={{
@@ -597,6 +599,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
                   <input
                     {...register("amount")}
+                    {...selectOnFirstTap}
                     type="text"
                     inputMode="decimal"
                     style={{
@@ -629,6 +632,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 <div style={{ display: "flex", alignItems: "baseline", gap: 4 }}>
                   <input
                     {...register("liters")}
+                    {...selectOnFirstTap}
                     type="text"
                     inputMode="decimal"
                     style={{
