@@ -40,6 +40,7 @@ vi.mock("leaflet", () => {
     m.addTo = () => m;
     m.on = vi.fn();
     m.setLatLng = vi.fn();
+    m.remove = vi.fn();
     return m;
   };
   const layer = () => ({ addTo: vi.fn() });

@@ -30,6 +30,7 @@ vi.mock("leaflet", async () => {
     m.addTo = () => m;
     m.on = (name: string, fn: any) => (m.handlers[name] = fn);
     m.setLatLng = (p: [number, number]) => (m.pos = p);
+    m.remove = vi.fn();
     m.getLatLng = () => ({ lat: m.pos[0], lng: m.pos[1] });
     h.markers.push(m);
     return m;
@@ -44,9 +45,17 @@ let answerGps: (lat: number, lng: number) => void;
 const coordsChanged = vi.fn();
 const addressChanged = vi.fn();
 
-function Form({ initial = null, autoGps }: { initial?: string | null; autoGps?: boolean }) {
+function Form({
+  initial = null,
+  initialAddress = null,
+  autoGps,
+}: {
+  initial?: string | null;
+  initialAddress?: string | null;
+  autoGps?: boolean;
+}) {
   const [coords, setCoords] = useState<string | null>(initial);
-  const [address, setAddress] = useState<string | null>(null);
+  const [address, setAddress] = useState<string | null>(initialAddress);
   return (
     <LocationPicker
       address={address}
@@ -263,7 +272,9 @@ describe("LocationPicker address (#396)", () => {
   });
 
   it("replaces the old address and pin as soon as coordinates are typed", async () => {
-    render(<Form initial="51.1, 4.4" />);
+    render(<Form initial="51.1, 4.4" initialAddress="Old street 1" />);
+    expect(textBox().value).toBe("Old street 1");
+    await userEvent.clear(textBox());
     await userEvent.type(textBox(), "51.3, 4.6");
     expect(textBox().value).toBe("51.3, 4.6");
     expect(addressChanged).toHaveBeenLastCalledWith("51.3, 4.6");
@@ -271,5 +282,68 @@ describe("LocationPicker address (#396)", () => {
 
     expect(await screen.findByDisplayValue("Street 51.3")).toBeInTheDocument();
     expect(coordsChanged).toHaveBeenLastCalledWith("51.300000, 4.600000");
+  });
+
+  const debounce = () => act(async () => void (await new Promise((r) => setTimeout(r, 700))));
+
+  it("uses GPS when the button is clicked right after typing coordinates", async () => {
+    render(<Form />);
+    await userEvent.type(textBox(), "51.1, 4.4");
+    await userEvent.click(screen.getByLabelText("location.use_gps"));
+    await debounce();
+    await act(async () => answerGps(51.2, 4.5));
+
+    expect(textBox().value).toBe("Street 51.2");
+    expect(coordsChanged).toHaveBeenLastCalledWith("51.200000, 4.500000");
+  });
+
+  it("uses a map click made right after typing coordinates", async () => {
+    render(<Form />);
+    await waitFor(() => expect(h.maps).toHaveLength(1));
+    await userEvent.type(textBox(), "51.1, 4.4");
+    await act(async () => {
+      h.maps[0].handlers.click({ latlng: { lat: 51.4, lng: 4.7 } });
+    });
+    await debounce();
+
+    expect(textBox().value).toBe("Street 51.4");
+    expect(coordsChanged).toHaveBeenLastCalledWith("51.400000, 4.700000");
+  });
+
+  it.each(["51.3, -", "., .", "95.1, 4.4"])("treats %s as text, not coordinates", async (text) => {
+    render(<Form />);
+    await userEvent.type(textBox(), text);
+    await debounce();
+
+    expect(textBox().value).toBe(text);
+    expect(coordsChanged).not.toHaveBeenCalledWith(expect.any(String));
+  });
+
+  it("removes the pin from the map when the coordinates are cleared", async () => {
+    render(<Form initial="51.1, 4.4" />);
+    await waitFor(() => expect(h.markers).toHaveLength(1));
+    await userEvent.click(screen.getByLabelText("action.clear_gps"));
+    expect(h.markers[0].remove).toHaveBeenCalled();
+
+    await act(async () => {
+      h.maps[0].handlers.click({ latlng: { lat: 51.4, lng: 4.7 } });
+    });
+    expect(h.markers).toHaveLength(2);
+  });
+
+  it("keeps showing that GPS is busy when an older request fails", async () => {
+    const fail: (() => void)[] = [];
+    Object.defineProperty(navigator, "geolocation", {
+      configurable: true,
+      value: { getCurrentPosition: (_ok: any, err: any) => fail.push(err) },
+    });
+    render(<Form />);
+    const button = screen.getByLabelText("location.use_gps");
+    await userEvent.click(button);
+    await userEvent.click(button);
+    act(() => fail[0]());
+    expect(button).toHaveTextContent("…");
+    act(() => fail[1]());
+    expect(screen.getByText("error.gps_unavailable")).toBeInTheDocument();
   });
 });

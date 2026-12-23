@@ -15,8 +15,11 @@ interface Props {
 
 function parseCoords(val: string | null): [number, number] | null {
   if (!val) return null;
-  const m = val.match(/^([\d.-]+)\s*,\s*([\d.-]+)$/);
-  return m ? [parseFloat(m[1]), parseFloat(m[2])] : null;
+  const m = val.match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = parseFloat(m[1]);
+  const lng = parseFloat(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lat, lng] : null;
 }
 
 async function reverseGeocode(lat: number, lng: number): Promise<string> {
@@ -91,10 +94,15 @@ export function LocationPicker({
   // on unmount. An address lookup or GPS answer that finishes after that is
   // stale and must not overwrite what the user did since.
   const epoch = useRef(0);
+  const gpsRequest = useRef(0);
+  const cancelTypedCoords = () => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = null;
+  };
   useEffect(
     () => () => {
       epoch.current++;
-      if (debounceRef.current) clearTimeout(debounceRef.current);
+      cancelTypedCoords();
     },
     []
   );
@@ -103,6 +111,10 @@ export function LocationPicker({
   // first), so the map reads them from here once it is ready.
   useEffect(() => {
     latestCoords.current = parseCoords(coords);
+    if (!latestCoords.current) {
+      markerRef.current?.remove();
+      markerRef.current = null;
+    }
   }, [coords]);
 
   // Moves the pin, creating it if needed. Before the map is ready this only
@@ -127,6 +139,7 @@ export function LocationPicker({
 
   async function applyCoords(lat: number, lng: number, zoom?: number) {
     const id = ++epoch.current;
+    cancelTypedCoords();
     onCoordsChange(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
     // The old address belongs to the old place. Drop it now, because the form can
     // be saved before the lookup finishes.
@@ -214,16 +227,22 @@ export function LocationPicker({
 
   const captureGPS = () => {
     setGpsStatus("loading");
+    cancelTypedCoords();
+    const request = ++gpsRequest.current;
+    // Only the newest request may change the status shown on the button.
+    const finish = (status: "idle" | "error") => {
+      if (request === gpsRequest.current) setGpsStatus(status);
+    };
     // A fix that arrives after the user typed, clicked the map or cleared the
     // pin in the meantime is dropped.
     const startedAt = epoch.current;
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const stale = startedAt !== epoch.current;
-        setGpsStatus("idle");
+        finish("idle");
         if (!stale) applyCoords(pos.coords.latitude, pos.coords.longitude, 16);
       },
-      () => setGpsStatus(startedAt !== epoch.current ? "idle" : "error")
+      () => finish(startedAt !== epoch.current ? "idle" : "error")
     );
   };
 
@@ -282,7 +301,7 @@ export function LocationPicker({
               const val = e.target.value;
               setDisplayText(val);
               epoch.current++;
-              if (debounceRef.current) clearTimeout(debounceRef.current);
+              cancelTypedCoords();
               const parsed = parseCoords(val.trim());
               if (parsed) {
                 debounceRef.current = setTimeout(() => applyCoords(parsed[0], parsed[1], 15), 600);
@@ -346,7 +365,7 @@ export function LocationPicker({
             onClick={() => {
               // Drops a lookup still running for the pin that is being cleared.
               epoch.current++;
-              if (debounceRef.current) clearTimeout(debounceRef.current);
+              cancelTypedCoords();
               setGeocoding(false);
               onCoordsChange(null);
             }}
