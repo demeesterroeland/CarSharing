@@ -61,6 +61,8 @@ export function LocationPicker({
   const mapRef = useRef<HTMLDivElement>(null);
   const mapInstance = useRef<any>(null);
   const markerRef = useRef<any>(null);
+  const leafletRef = useRef<any>(null);
+  const latestCoords = useRef<[number, number] | null>(null);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
   const { theme } = useTheme();
@@ -69,6 +71,42 @@ export function LocationPicker({
   const [displayText, setDisplayText] = useState(address ?? "");
   const [geocoding, setGeocoding] = useState(false);
   const [gpsStatus, setGpsStatus] = useState<"idle" | "loading" | "error">("idle");
+
+  // Coordinates can change while Leaflet is still loading (GPS often answers
+  // first), so the map reads them from here once it is ready.
+  useEffect(() => {
+    latestCoords.current = parseCoords(coords);
+  }, [coords]);
+
+  // Moves the pin, creating it if needed. Before the map is ready this only
+  // remembers the position; the map places the pin when it is created.
+  function showOnMap(lat: number, lng: number, zoom?: number) {
+    latestCoords.current = [lat, lng];
+    const L = leafletRef.current;
+    const map = mapInstance.current;
+    if (!L || !map) return;
+    if (zoom) map.setView([lat, lng], zoom);
+    if (markerRef.current) {
+      markerRef.current.setLatLng([lat, lng]);
+      return;
+    }
+    const marker = L.marker([lat, lng], { icon: makeIcon(L), draggable: true }).addTo(map);
+    marker.on("dragend", () => {
+      const pos = marker.getLatLng();
+      applyCoords(pos.lat, pos.lng);
+    });
+    markerRef.current = marker;
+  }
+
+  async function applyCoords(lat: number, lng: number, zoom?: number) {
+    onCoordsChange(`${lat.toFixed(6)}, ${lng.toFixed(6)}`);
+    showOnMap(lat, lng, zoom);
+    setGeocoding(true);
+    const addr = await reverseGeocode(lat, lng);
+    setGeocoding(false);
+    setDisplayText(addr);
+    onAddressChange(addr);
+  }
 
   // Initialise Leaflet map
   useEffect(() => {
@@ -84,8 +122,8 @@ export function LocationPicker({
       const L = await import("leaflet");
       if (cancelled || !mapRef.current) return;
 
-      const icon = makeIcon(L);
-      const parsedCoords = parseCoords(coords);
+      leafletRef.current = L;
+      const parsedCoords = latestCoords.current;
       const center: [number, number] = parsedCoords ?? [51.22, 4.4];
 
       const map = L.map(mapRef.current, { zoomControl: false }).setView(
@@ -101,40 +139,9 @@ export function LocationPicker({
         maxZoom: 19,
       }).addTo(map);
 
-      if (parsedCoords) {
-        markerRef.current = L.marker(parsedCoords, { icon, draggable: true }).addTo(map);
-        attachDrag(markerRef.current);
-      }
-
-      map.on("click", async (e: any) => {
-        const { lat, lng } = e.latlng;
-        if (markerRef.current) {
-          markerRef.current.setLatLng([lat, lng]);
-        } else {
-          markerRef.current = L.marker([lat, lng], { icon, draggable: true }).addTo(map);
-          attachDrag(markerRef.current);
-        }
-        await applyCoords(lat, lng);
-      });
-
-      function attachDrag(marker: any) {
-        marker.on("dragend", async () => {
-          const { lat, lng } = marker.getLatLng();
-          await applyCoords(lat, lng);
-        });
-      }
-
-      async function applyCoords(lat: number, lng: number) {
-        const coordStr = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        onCoordsChange(coordStr);
-        setGeocoding(true);
-        const addr = await reverseGeocode(lat, lng);
-        setGeocoding(false);
-        setDisplayText(addr);
-        onAddressChange(addr);
-      }
-
       mapInstance.current = map;
+      if (parsedCoords) showOnMap(parsedCoords[0], parsedCoords[1]);
+      map.on("click", (e: any) => applyCoords(e.latlng.lat, e.latlng.lng));
 
       // Robust sizing: the map is mounted inside a Radix Dialog that opens with
       // a layout/animation, so the container may be zero-sized or hidden at
@@ -175,76 +182,12 @@ export function LocationPicker({
   const captureGPS = () => {
     setGpsStatus("loading");
     navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        const { latitude: lat, longitude: lng } = pos.coords;
+      (pos) => {
         setGpsStatus("idle");
-
-        const coordStr = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        onCoordsChange(coordStr);
-
-        if (mapInstance.current) {
-          const L = await import("leaflet");
-          const icon = makeIcon(L);
-          mapInstance.current.setView([lat, lng], 16);
-          if (markerRef.current) {
-            markerRef.current.setLatLng([lat, lng]);
-          } else {
-            markerRef.current = L.marker([lat, lng], { icon, draggable: true }).addTo(
-              mapInstance.current
-            );
-            markerRef.current.on("dragend", async () => {
-              const { lat: la, lng: ln } = markerRef.current.getLatLng();
-              const cs = `${la.toFixed(6)}, ${ln.toFixed(6)}`;
-              onCoordsChange(cs);
-              setGeocoding(true);
-              const a = await reverseGeocode(la, ln);
-              setGeocoding(false);
-              setDisplayText(a);
-              onAddressChange(a);
-            });
-          }
-        }
-
-        setGeocoding(true);
-        const addr = await reverseGeocode(lat, lng);
-        setGeocoding(false);
-        setDisplayText(addr);
-        onAddressChange(addr);
+        applyCoords(pos.coords.latitude, pos.coords.longitude, 16);
       },
       () => setGpsStatus("error")
     );
-  };
-
-  const applyParsedCoords = async (lat: number, lng: number) => {
-    const coordStr = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-    onCoordsChange(coordStr);
-    if (mapInstance.current) {
-      const L = await import("leaflet");
-      const icon = makeIcon(L);
-      mapInstance.current.setView([lat, lng], 15);
-      if (markerRef.current) {
-        markerRef.current.setLatLng([lat, lng]);
-      } else {
-        markerRef.current = L.marker([lat, lng], { icon, draggable: true }).addTo(
-          mapInstance.current
-        );
-        markerRef.current.on("dragend", async () => {
-          const { lat: la, lng: ln } = markerRef.current.getLatLng();
-          const cs = `${la.toFixed(6)}, ${ln.toFixed(6)}`;
-          onCoordsChange(cs);
-          setGeocoding(true);
-          const a = await reverseGeocode(la, ln);
-          setGeocoding(false);
-          setDisplayText(a);
-          onAddressChange(a);
-        });
-      }
-    }
-    setGeocoding(true);
-    const addr = await reverseGeocode(lat, lng);
-    setGeocoding(false);
-    setDisplayText(addr);
-    onAddressChange(addr);
   };
 
   useEffect(() => {
@@ -295,7 +238,7 @@ export function LocationPicker({
               const parsed = parseCoords(pasted);
               if (parsed) {
                 e.preventDefault();
-                applyParsedCoords(parsed[0], parsed[1]);
+                applyCoords(parsed[0], parsed[1], 15);
               }
             }}
             onChange={(e) => {
@@ -304,10 +247,7 @@ export function LocationPicker({
               if (debounceRef.current) clearTimeout(debounceRef.current);
               const parsed = parseCoords(val.trim());
               if (parsed) {
-                debounceRef.current = setTimeout(
-                  () => applyParsedCoords(parsed[0], parsed[1]),
-                  600
-                );
+                debounceRef.current = setTimeout(() => applyCoords(parsed[0], parsed[1], 15), 600);
               } else {
                 onAddressChange(val || null);
                 if (hasGps) onCoordsChange(null);
