@@ -240,6 +240,11 @@ const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: __dirname,
   serverExternalPackages: ["better-sqlite3"],
+  // Same scope as `npm run typecheck` in CI: test files do not block a build.
+  typescript: { tsconfigPath: "tsconfig.build.json" },
+  // The app does not use next/image. This also switches off the public
+  // /_next/image endpoint, which has had several serious vulnerabilities (#408).
+  images: { unoptimized: true },
   allowedDevOrigins: (process.env.ALLOWED_DEV_ORIGINS ?? "")
     .split(",")
     .map((s) => s.trim())
