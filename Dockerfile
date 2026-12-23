@@ -1,16 +1,18 @@
 # syntax=docker/dockerfile:1
 
 # Stage 1 — builder: build Next.js
-# node:20-slim (Debian/glibc) lets better-sqlite3 use its pre-built binary,
-# so no python/make/g++ toolchain is needed.
-FROM node:20-slim AS builder
+# better-sqlite3 13+ uses Node-API and ships its prebuilt binaries (Linux glibc
+# and musl, x64 and arm64) inside the npm package, so no python/make/g++
+# toolchain is needed. Keep the Node major in sync with .nvmrc, package.json
+# "engines" and the CI workflow.
+FROM node:26-slim AS builder
 WORKDIR /app
 
-# Build tools needed if better-sqlite3 prebuild download fails and falls back to node-gyp
-RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
-
 COPY package.json package-lock.json ./
-RUN npm ci
+# --ignore-scripts: from the lockfile, npm 11 assumes better-sqlite3 must be built
+# with node-gyp (the lockfile does not record its `gypfile: false`), which would
+# need python/make/g++ although the prebuilt binary is already in the package.
+RUN npm ci --ignore-scripts
 
 COPY . .
 RUN npm run build
@@ -19,7 +21,7 @@ RUN npm run build
 RUN npm prune --omit=dev
 
 # Stage 2 — runner: minimal image, no build toolchain
-FROM node:20-slim AS runner
+FROM node:26-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3000 \
@@ -38,10 +40,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/public          ./public
 COPY --from=builder --chown=nextjs:nodejs /app/migrations      ./migrations
 
 # better-sqlite3 is marked serverExternal, so standalone doesn't bundle it —
-# copy the pruned node_modules so `require("better-sqlite3")` resolves at runtime.
+# copy the package so `require("better-sqlite3")` resolves at runtime. It has no
+# runtime dependencies: the native binary is in its own prebuilds/ folder.
 COPY --from=builder --chown=nextjs:nodejs /app/node_modules/better-sqlite3 ./node_modules/better-sqlite3
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/bindings        ./node_modules/bindings
-COPY --from=builder --chown=nextjs:nodejs /app/node_modules/file-uri-to-path ./node_modules/file-uri-to-path
 
 # Writable data + uploads mount points
 RUN mkdir -p /app/data /app/uploads && chown -R nextjs:nodejs /app/data /app/uploads
