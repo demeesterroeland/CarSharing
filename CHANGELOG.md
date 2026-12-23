@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.22.0](https://github.com/demeesterroeland/CarSharing/compare/v1.21.2...v1.22.0) (2026-12-23)
+
+
+### ✨ New features
+
+* **fuel:** select the whole amount or liters value on first tap ([35b1ea5](https://github.com/demeesterroeland/CarSharing/commit/35b1ea5f6bc229d2fb486e4d478282f5751ddd07))
+* **fuel:** select the whole amount or liters value on first tap ([a37fce4](https://github.com/demeesterroeland/CarSharing/commit/a37fce4ff0642e74cd1d2398e45ef968c1408593)), closes [#391](https://github.com/demeesterroeland/CarSharing/issues/391)
+
+
+### 🐛 Bug fixes
+
+* **ci:** use dynamic repository owner for GHCR image publishing ([370ee2e](https://github.com/demeesterroeland/CarSharing/commit/370ee2e3634b830e3083bb07a78ef73025140f25))
+* **docker:** use Node http module for container healthcheck ([ccc173c](https://github.com/demeesterroeland/CarSharing/commit/ccc173ca01ffef2ffb3a7d5b86f4b7f71094d0c7))
+* **i18n:** avoid the hydration error when the app is in English ([#402](https://github.com/demeesterroeland/CarSharing/issues/402)) ([8fc7418](https://github.com/demeesterroeland/CarSharing/commit/8fc74186176835b37959dfff67e74ad3009d58af)), closes [#392](https://github.com/demeesterroeland/CarSharing/issues/392)
+* **location:** show the pin when GPS is faster than the map ([271564f](https://github.com/demeesterroeland/CarSharing/commit/271564f740d2071aab87e58c7bc2e41a75995fa5))
+* **location:** show the pin when GPS is faster than the map ([d5b20f5](https://github.com/demeesterroeland/CarSharing/commit/d5b20f5049b3daecd82c294bab7fb20d28ace88a)), closes [#390](https://github.com/demeesterroeland/CarSharing/issues/390)
+* **location:** use OpenStreetMap tiles and translate map texts ([#389](https://github.com/demeesterroeland/CarSharing/issues/389)) ([1483c87](https://github.com/demeesterroeland/CarSharing/commit/1483c871e1913a72bb3df5bcfffaa3f7b8a48fc6))
+
 ## [1.21.2](https://github.com/demeesterroel/CarSharing/compare/v1.21.1...v1.21.2) (2026-08-09)
 
 
