@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.22.1](https://github.com/demeesterroeland/CarSharing/compare/v1.22.0...v1.22.1) (2026-12-23)
+
+
+### 🐛 Bug fixes
+
+* **dashboard:** request the settlement only for owners ([#406](https://github.com/demeesterroeland/CarSharing/issues/406)) ([0bb286c](https://github.com/demeesterroeland/CarSharing/commit/0bb286c4dbd9ef1b645dcd8911129c2b0c9cd2c1)), closes [#403](https://github.com/demeesterroeland/CarSharing/issues/403)
+* **deps:** upgrade Next.js and other packages with known vulnerabilities ([#411](https://github.com/demeesterroeland/CarSharing/issues/411)) ([4521f7d](https://github.com/demeesterroeland/CarSharing/commit/4521f7dafac90c0ed67235f960993e73c1087c8d)), closes [#408](https://github.com/demeesterroeland/CarSharing/issues/408)
+* **trips:** save the address that is shown on the screen ([#405](https://github.com/demeesterroeland/CarSharing/issues/405)) ([85a4e52](https://github.com/demeesterroeland/CarSharing/commit/85a4e5201efa8d4570b4920dcc19c46907deb3ef))
+
 ## [1.22.0](https://github.com/demeesterroeland/CarSharing/compare/v1.21.2...v1.22.0) (2026-12-23)
 
 
