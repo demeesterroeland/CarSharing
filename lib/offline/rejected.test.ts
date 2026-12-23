@@ -29,6 +29,18 @@ describe("describeRejected", () => {
     expect(d.reason).toBe("End must be higher than start");
   });
 
+  it.each(["invalid_csrf", "Session revoked", "Too many requests"])(
+    "does not blame the readings of a 0 km trip for %s",
+    (message) => {
+      const d = describeRejected(
+        item({ body: { date: "2026-03-01", start_odometer: 100, end_odometer: 100 } }),
+        message,
+        te
+      );
+      expect(d.reason).toBe(message);
+    }
+  );
+
   it("gives the server's reason for any other rejected trip", () => {
     const d = describeRejected(
       item({ body: { date: "2026-03-01", start_odometer: 100, end_odometer: 150 } }),

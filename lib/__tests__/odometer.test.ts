@@ -20,12 +20,23 @@ describe("parseReading", () => {
     expect(parseReading(input)).toBe(expected);
   });
 
-  it.each(["", "  ", "12.5", "-3", "1e3", "abc", NaN, 1.5, -1, null, undefined])(
-    "rejects %j",
-    (input) => {
-      expect(parseReading(input)).toBeNull();
-    }
-  );
+  it.each([
+    "",
+    "  ",
+    "12.5",
+    "-3",
+    "1e3",
+    "abc",
+    "9".repeat(20),
+    "9".repeat(400),
+    NaN,
+    1.5,
+    -1,
+    null,
+    undefined,
+  ])("rejects %j", (input) => {
+    expect(parseReading(input)).toBeNull();
+  });
 });
 
 describe("readingsOrdered", () => {

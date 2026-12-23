@@ -2,6 +2,9 @@ import type { TFunction } from "@/lib/i18n";
 import { parseReading, readingsOrdered } from "@/lib/odometer";
 import type { QueuedMutation } from "./outbox";
 
+/** The server's answers that can be about the order of the readings. */
+const ORDER_ERRORS = ["Validation failed", "End odometer must be higher than start odometer"];
+
 /** What to tell the user about a queued item the server refused and the queue dropped. */
 export function describeRejected(
   item: QueuedMutation,
@@ -19,6 +22,10 @@ export function describeRejected(
     start: start ?? "?",
     end: end ?? "?",
   });
-  const unordered = start !== null && end !== null && !readingsOrdered(start, end);
+  const unordered =
+    ORDER_ERRORS.includes(serverMessage) &&
+    start !== null &&
+    end !== null &&
+    !readingsOrdered(start, end);
   return { title, reason: unordered ? t("validation.end_gt_start") : serverMessage };
 }

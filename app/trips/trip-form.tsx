@@ -25,7 +25,7 @@ import { fmtDate, fmtMoney, fontMono, fontSerif, tokens } from "@/lib/theme-toke
 import type { Trip } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Lock } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -177,7 +177,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
     readingsKnown && !ordered && orderNeeded && !endFocused && (endTyped || !isAddMode)
       ? t("validation.end_gt_start")
       : undefined;
-  const endMessage = orderError ?? errors.end_odometer?.message;
+  // The error of a failed save goes away as soon as the readings are right again.
+  const endMessage = orderError ?? (readingsOk ? undefined : errors.end_odometer?.message);
   const missingLabel = buildMissingLabel([
     !carId && t("field.car"),
     isAdmin && !personId && t("field.driver"),
@@ -204,9 +205,10 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
 
   // Only the odometer is taken from the car's last state. Its last location is where the
   // previous trip started, while the form asks where the car is parked now (#396).
-  // undefined: not loaded (yet), so the fields stay as they are; null: no history.
+  // Without a reading (no history, still loading, or failed) a suggestion is empty, so the
+  // reading of another date is never left behind.
   useEffect(() => {
-    if (!isAddMode || !carId || lastState === undefined) return;
+    if (!isAddMode || !carId) return;
     const next = applyReading(
       {
         start: String(getValues("start_odometer") ?? ""),
@@ -217,7 +219,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
     );
     setValue("start_odometer", next.start);
     setValue("end_odometer", next.end);
-  }, [lastState, lastReading, carId, isAddMode, setValue, getValues]);
+  }, [lastReading, carId, readingDate, isAddMode, setValue, getValues]);
 
   // Switching car drops everything of the previous car, typed or not, so no value that
   // belongs to it is left while the new reading loads, or when it never arrives.
@@ -245,6 +247,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
   const digitsOnly = (value: string) => value.replace(/\D/g, "");
   const startReg = register("start_odometer");
   const endReg = register("end_odometer");
+  const endMessageId = useId();
   const startProps = {
     ...startReg,
     ...selectOnFirstTap,
@@ -265,11 +268,13 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
     type: "text",
     inputMode: "numeric" as const,
     autoComplete: "off",
+    "aria-invalid": Boolean(endMessage),
+    "aria-describedby": endMessage ? endMessageId : undefined,
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
       e.target.value = digitsOnly(e.target.value);
       typed.current.end = e.target.value !== "";
       setEndTyped(typed.current.end);
-      setEndPending(true);
+      setEndPending(typed.current.end);
       return endReg.onChange(e);
     },
     onFocus: (e: React.FocusEvent<HTMLInputElement>) => {
@@ -295,11 +300,15 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
         ? t("form.start_gap", { km: gap })
         : t("form.start_below_reading", { km: -gap });
   const [confirmKm, setConfirmKm] = useState<{ data: FormData; km: number } | null>(null);
+  // A second tap comes before the dialog closes and would save the trip twice.
+  const confirmed = useRef(false);
   const submit = (data: FormData) => {
     const tripKm = data.end_odometer - data.start_odometer;
     const moved = isReadingChange(original, data.start_odometer, data.end_odometer);
-    if (tripKm > MAX_TRIP_KM && moved) setConfirmKm({ data, km: tripKm });
-    else onSubmit(data);
+    if (tripKm > MAX_TRIP_KM && moved) {
+      confirmed.current = false;
+      setConfirmKm({ data, km: tripKm });
+    } else onSubmit(data);
   };
   const pctShort = Math.round(disc * 100);
   const pctLong = Math.round(discLong * 100);
@@ -662,6 +671,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             </div>
             {endMessage && (
               <div
+                id={endMessageId}
                 role="alert"
                 style={{ fontFamily: fontMono, fontSize: 11, color: tokens.accent, marginTop: 4 }}
               >
@@ -670,6 +680,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             )}
             {gapNote && (
               <div
+                role="status"
                 style={{ fontFamily: fontMono, fontSize: 11, color: tokens.amber, marginTop: 4 }}
               >
                 {gapNote}
@@ -757,6 +768,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 />
                 {endMessage && (
                   <div
+                    id={endMessageId}
                     role="alert"
                     style={{
                       fontFamily: fontMono,
@@ -772,6 +784,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             </div>
             {gapNote && (
               <div
+                role="status"
                 style={{
                   padding: "0 14px 10px",
                   fontFamily: fontMono,
@@ -961,7 +974,9 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
         mono={mono}
         onCancel={() => setConfirmKm(null)}
         onConfirm={() => {
-          if (confirmKm) onSubmit(confirmKm.data);
+          if (!confirmKm || confirmed.current) return;
+          confirmed.current = true;
+          onSubmit(confirmKm.data);
           setConfirmKm(null);
         }}
       />

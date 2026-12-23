@@ -5,9 +5,10 @@ export const MAX_TRIP_KM = 1000;
 
 /** The whole number in a form value, or null when it is empty or not a whole number. */
 export function parseReading(value: unknown): number | null {
-  if (typeof value === "number") return Number.isInteger(value) && value >= 0 ? value : null;
-  if (typeof value !== "string" || !/^\d+$/.test(value.trim())) return null;
-  return Number(value.trim());
+  if (typeof value === "string" && !/^\d+$/.test(value.trim())) return null;
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const reading = Number(value);
+  return Number.isSafeInteger(reading) && reading >= 0 ? reading : null;
 }
 
 export function readingsOrdered(start: number, end: number): boolean {

@@ -68,8 +68,8 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
       }
 
       if (!res.ok) {
-        // 4xx (other than 409): the server will never accept this item. Drop it so the rest
-        // of the queue goes on, but report it with the server's reason, not as an edit conflict.
+        // 4xx (other than 409): treated as refused for good. Drop it so the rest of the queue
+        // goes on, but report it with the server's reason, not as an edit conflict.
         const message = (await res.json().catch(() => null))?.error ?? `HTTP ${res.status}`;
         await remove(head.id);
         rejected++;

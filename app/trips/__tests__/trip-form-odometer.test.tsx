@@ -264,6 +264,19 @@ describe.each(["mono", "paper"] as const)("TripForm odometer, %s theme (#395)", 
       await waitFor(() => expect([startEl().value, endEl().value]).toEqual(["1000", "1000"]));
     });
 
+    it("drops today's suggestion while the past reading loads, and when it fails", async () => {
+      renderForm(theme);
+      await pickCar("Car A");
+      await answer(1, 1000);
+      fireEvent.change(dateEl(), { target: { value: "2026-01-10" } });
+      await tick();
+      expect([startEl().value, endEl().value]).toEqual(["", ""]);
+      const req = h.requests.find((r) => r.url.includes("date=2026-01-10"))!;
+      await act(async () => req.reject(new Error("offline")));
+      await tick();
+      expect([startEl().value, endEl().value]).toEqual(["", ""]);
+    });
+
     it("keeps a typed start and end when the date changes", async () => {
       renderForm(theme);
       await pickCar("Car A");
@@ -359,6 +372,32 @@ describe.each(["mono", "paper"] as const)("TripForm odometer, %s theme (#395)", 
       expect(screen.queryByRole("alert")).toBeNull();
     });
 
+    it("ties the message to the end field for screen readers", async () => {
+      renderForm(theme);
+      await pickCar("Car A");
+      await answer(1, 1000);
+      expect(endEl()).not.toHaveAttribute("aria-invalid", "true");
+      await typeEnd("1000");
+      await userEvent.tab();
+      expect(endEl()).toHaveAttribute("aria-invalid", "true");
+      expect(endEl()).toHaveAccessibleDescription(t("validation.end_gt_start"));
+    });
+
+    it("drops the message of a failed save once the last digits are completed", async () => {
+      renderForm(theme);
+      await pickCar("Car A");
+      await answer(1, 283153);
+      await typeEnd("283100");
+      fireEvent.submit(document.querySelector("form")!);
+      await userEvent.tab();
+      expect(await screen.findByRole("alert")).toBeInTheDocument();
+      await tick();
+      await typeEnd("163");
+      await userEvent.tab();
+      expect(endEl().value).toBe("283163");
+      await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+    });
+
     it("saves without asking up to 1,000 km", async () => {
       renderForm(theme);
       await pickCar("Car A");
@@ -388,6 +427,21 @@ describe.each(["mono", "paper"] as const)("TripForm odometer, %s theme (#395)", 
       );
       await waitFor(() => expect(submitted).toHaveBeenCalledOnce());
       expect(submitted.mock.calls[0][0]).toMatchObject({ end_odometer: 2001 });
+    });
+
+    it("saves once when the confirmation is tapped twice", async () => {
+      renderForm(theme);
+      await pickCar("Car A");
+      await answer(1, 1000);
+      await typeEnd("2001");
+      await userEvent.click(submitEl());
+      const dialog = await screen.findByRole("dialog", { name: t("form.km_over_limit_title") });
+      const yes = within(dialog).getByRole("button", { name: t("form.km_over_limit_confirm") });
+      act(() => {
+        yes.click();
+        yes.click();
+      });
+      expect(submitted).toHaveBeenCalledOnce();
     });
 
     it("lets the user go back and edit instead", async () => {
