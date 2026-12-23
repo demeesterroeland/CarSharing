@@ -58,6 +58,8 @@ The application extracts the tenant slug and metadata for each HTTP request in t
 
 Only the `Host` header decides. Tenant headers sent by a client are ignored, so the reverse proxy must pass the original `Host` on and route only the hosts you serve.
 
+Links in emails, invites and the calendar webhook use `NEXT_PUBLIC_BASE_URL`, with its host replaced by the host of the request when that host is listed by name in `tenants.json`. Tenants reached through a wildcard or an unlisted subdomain get links to `NEXT_PUBLIC_BASE_URL`, so list their host by name, in lowercase. The scheme and port always come from `NEXT_PUBLIC_BASE_URL`.
+
 ---
 
 ## 3. Provisioning & Configuring a New Tenant
