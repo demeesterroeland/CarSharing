@@ -1,5 +1,5 @@
 "use client";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/locale-provider";
 import { useOnlineState } from "@/lib/offline/online-state";
 import { useTheme } from "@/lib/theme-context";
 import { fontMono, tokens } from "@/lib/theme-tokens";
@@ -27,6 +27,7 @@ interface Props {
 }
 
 export function Fab({ onClick, label }: Props) {
+  const t = useT();
   const { online } = useOnlineState();
   const { theme } = useTheme();
   const mono = theme === "mono";
@@ -83,6 +84,7 @@ export function Fab({ onClick, label }: Props) {
 }
 
 export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const { online } = useOnlineState();
