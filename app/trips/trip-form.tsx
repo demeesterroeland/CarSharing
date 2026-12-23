@@ -139,6 +139,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
   const { data: lastState } = useLastCarState(carId);
   const { online } = useOnlineState();
 
+  // Only the odometer is taken from the car's last state. Its last location is where the
+  // previous trip started, while the form asks where the car is parked now (#396).
   useEffect(() => {
     if (!isAddMode || !carId || !lastState) return;
     if (lastState.odometer != null) {
@@ -146,7 +148,6 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
       const current = getValues("end_odometer");
       if (!current || Number(current) === 0) setValue("end_odometer", lastState.odometer);
     }
-    if (lastState.location) setValue("location", lastState.location);
   }, [lastState, carId, isAddMode, setValue, getValues]);
 
   useEffect(() => {
