@@ -586,7 +586,7 @@ function BalanceReceipt({ fullName, personId }: { fullName: string; personId: nu
   const myRow = personId
     ? rows.find((r) => r.person_id === personId)
     : rows.find((r) => r.person_name === fullName);
-  const { data: settlement } = useSettlement(year);
+  const { data: settlement } = useSettlement(year, { enabled: myRow?.is_owner === true });
   const myStatement = personId
     ? settlement?.members.find((m) => m.person_id === personId)
     : settlement?.members.find((m) => m.person_name === fullName);
