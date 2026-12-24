@@ -129,6 +129,8 @@ export const en: Messages = {
   "form.driver_locked_hint": "Your name — only admins can log on behalf of others",
   "form.read_only": "Read-only",
   "form.read_only_hint": "Read-only — you cannot edit this",
+  "form.pending_hint":
+    "Waiting for a connection to be sent. Something wrong? Delete the trip and enter it again.",
   "form.edit_reopens_hint":
     "Editing re-opens this for approval — it goes back to pending and the owner is re-invited.",
   "form.pick_dates_first": "Pick a period first",
@@ -218,6 +220,7 @@ export const en: Messages = {
   "toast.person_added": "Member added",
   "toast.car_added": "Car added",
   "toast.trip_saved": "Trip saved",
+  "toast.trip_queued": "Not sent yet: trip kept on this device and sent later",
   "toast.trip_deleted": "Trip deleted",
   "toast.fuel_saved": "Fill-up saved",
   "toast.expense_saved": "Expense saved",
@@ -668,6 +671,9 @@ export const en: Messages = {
   "offline.conflict_toast": "Edit conflict — refresh and retry.",
   "offline.rejected_trip":
     "The queued trip of {date} ({start}–{end} km) was rejected by the server and not saved. Enter it again.",
+  "offline.logout_blocked": "Signing out is not available without a connection.",
+  "offline.already_sent":
+    "This trip is no longer waiting on this device. Check the list to see if it was saved.",
   "offline.rejected_generic": "A queued change was rejected by the server and not saved.",
   "pwa.refreshing": "Refreshing…",
   "pwa.refresh_blocked_offline": "Can't refresh — you're offline with unsynced changes.",

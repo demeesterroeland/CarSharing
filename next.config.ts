@@ -10,12 +10,19 @@ const ONE_YEAR = 365 * ONE_DAY;
 const withPWA = withPWAInit({
   dest: "public",
   register: true,
+  // The default reloads the page when the connection is back, which empties an open form.
+  reloadOnOnline: false,
   workboxOptions: {
     skipWaiting: true,
     importScripts: ["/sw-helpers.js"],
     runtimeCaching: [
       // ---- API routes (most specific first) ----
       // Auth & identity — must always reflect latest server state.
+      // The queue asks whose session this is before it sends: never answer that from the cache.
+      {
+        urlPattern: ({ url }) => url.pathname === "/api/me" && url.searchParams.has("fresh"),
+        handler: "NetworkOnly",
+      },
       {
         urlPattern: ({ url }) =>
           url.pathname === "/api/me" || url.pathname.startsWith("/api/auth/"),
@@ -23,7 +30,25 @@ const withPWA = withPWAInit({
         options: {
           cacheName: "api-auth",
           networkTimeoutSeconds: 5,
-          expiration: { maxEntries: 8, maxAgeSeconds: ONE_HOUR },
+          // As long as the data and the pages, or the app opens without a connection but
+          // does not know who uses it.
+          expiration: { maxEntries: 8, maxAgeSeconds: ONE_WEEK },
+          plugins: [
+            {
+              // Keep only an answer that names a person. A cached "signed out" would sign out
+              // whoever signs in next on a slow connection.
+              cacheWillUpdate: ({ response }) =>
+                response.ok && !response.redirected
+                  ? response
+                      .clone()
+                      .json()
+                      .then(
+                        (body) => (body ? response : null),
+                        () => null
+                      )
+                  : Promise.resolve(null),
+            },
+          ],
         },
       },
       // Health endpoint — never cache (used as a heartbeat).
@@ -169,7 +194,7 @@ const withPWA = withPWAInit({
         options: {
           cacheName: "pages-rsc",
           matchOptions: { ignoreSearch: true },
-          expiration: { maxEntries: 32, maxAgeSeconds: ONE_DAY },
+          expiration: { maxEntries: 32, maxAgeSeconds: ONE_WEEK },
         },
       },
       {
@@ -178,7 +203,7 @@ const withPWA = withPWAInit({
         options: {
           cacheName: "pages",
           matchOptions: { ignoreSearch: true },
-          expiration: { maxEntries: 32, maxAgeSeconds: ONE_DAY },
+          expiration: { maxEntries: 32, maxAgeSeconds: ONE_WEEK },
         },
       },
 

@@ -15,6 +15,11 @@ export function getCsrfToken(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+/** Without a session the server sends every request on to the login page. */
+export function isLoginPage(res: Response): boolean {
+  return res.redirected && new URL(res.url).pathname === "/login";
+}
+
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 export async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
@@ -41,6 +46,8 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
     // Network error — retry once
     res = await attempt();
   }
+
+  if (isLoginPage(res)) throw new ApiError(401, "Not authenticated");
 
   if (!res.ok) {
     const body = await res.json().catch(() => ({ error: res.statusText }));

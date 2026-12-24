@@ -84,6 +84,33 @@ export async function remove(id: number): Promise<void> {
   await d.delete("mutations", id);
 }
 
+/** One user of the queue at a time, over all tabs: two tabs would send the same item twice. */
+const LOCK_NAME = "autodelen-outbox";
+
+/** Runs `send` when no other tab is sending. */
+export async function withSendLock(send: () => Promise<unknown>): Promise<void> {
+  if (!navigator.locks) return void (await send());
+  await navigator.locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
+    if (lock) await send();
+  });
+}
+
+/**
+ * Takes an item out of the queue, after any sending in progress. False when it was gone,
+ * because it was sent or refused.
+ */
+export async function removeUnsent(id: number): Promise<boolean> {
+  const take = async () => {
+    const d = await db();
+    if (!(await d.get("mutations", id))) return false;
+    await d.delete("mutations", id);
+    return true;
+  };
+  return typeof navigator !== "undefined" && navigator.locks
+    ? navigator.locks.request(LOCK_NAME, take)
+    : take();
+}
+
 export async function update(id: number, patch: Partial<QueuedMutation>): Promise<void> {
   const d = await db();
   const cur = await d.get("mutations", id);

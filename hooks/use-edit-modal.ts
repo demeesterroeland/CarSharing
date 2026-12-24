@@ -1,10 +1,9 @@
 "use client";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export function useEditModal() {
   const searchParams = useSearchParams();
-  const router = useRouter();
   const pathname = usePathname();
 
   const actionParam = searchParams.get("action");
@@ -18,16 +17,20 @@ export function useEditModal() {
     setModalClosed(false);
   }, [editingId]);
 
+  // Without the router: it asks the server for the page, which fails without a connection.
+  const open = (params: URLSearchParams) =>
+    window.history.pushState(null, "", `${pathname}?${params.toString()}`);
+
   const openAdd = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("action", "add");
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    open(params);
   };
 
   const openEdit = (id: number) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("edit", String(id));
-    router.push(`${pathname}?${params.toString()}`, { scroll: false });
+    open(params);
   };
 
   const closeModal = () => {

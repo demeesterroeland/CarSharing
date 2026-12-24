@@ -86,6 +86,8 @@ interface Props {
   onDelete?: () => void;
   /** When true the form is shown read-only: inputs disabled, save hidden. */
   readOnly?: boolean;
+  /** Waits on this device to be sent: can only be deleted. */
+  pending?: boolean;
 }
 
 const fieldsetReset: React.CSSProperties = {
@@ -111,7 +113,14 @@ const bigInput: React.CSSProperties = {
   padding: 0,
 };
 
-export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly = false }: Props) {
+export function TripForm({
+  defaultValues,
+  onSubmit,
+  onCancel,
+  onDelete,
+  pending = false,
+  readOnly = pending,
+}: Props) {
   const { data: people = [] } = usePeople();
   const { data: cars = [] } = useCars();
   const { data: me } = useMe();
@@ -323,7 +332,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           e.preventDefault();
           return;
         }
-        if (!online) {
+        // A new trip can wait in the queue; a change to a saved one cannot.
+        if (!online && !isAddMode) {
           e.preventDefault();
           toast.error(t("offline.mutation_blocked"));
           return;
@@ -422,8 +432,8 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                 border: "none",
                 borderRadius: mono ? "var(--radius-pill, 999px)" : 0,
                 padding: mono ? "8px 18px" : "8px 14px",
-                cursor: canSubmit && online ? "pointer" : "default",
-                opacity: canSubmit && online ? 1 : 0.35,
+                cursor: canSubmit && (online || isAddMode) ? "pointer" : "default",
+                opacity: canSubmit && (online || isAddMode) ? 1 : 0.35,
               }}
             >
               {mono ? t("action.save") : t("action.save_trip")}
@@ -469,7 +479,7 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
               borderBottom: rowBorder,
             }}
           >
-            🔒 {t("form.read_only_hint")}
+            {pending ? `↻ ${t("form.pending_hint")}` : `🔒 ${t("form.read_only_hint")}`}
           </div>
         )}
 
@@ -942,32 +952,35 @@ export function TripForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             </div>
           )}
         </div>
-
-        {onDelete && (
-          <div style={{ padding: "0 14px 24px" }}>
-            <button
-              type="button"
-              onClick={onDelete}
-              style={{
-                width: "100%",
-                padding: "10px",
-                background: "transparent",
-                border: mono ? `1px solid ${tokens.accent}` : `1.5px solid ${tokens.accent}`,
-                borderRadius: mono ? "var(--radius-pill, 999px)" : 0,
-                color: tokens.accent,
-                fontFamily: mono ? fontSerif : fontMono,
-                fontSize: mono ? 13 : 10,
-                fontWeight: 700,
-                letterSpacing: mono ? 0 : 2,
-                textTransform: mono ? "none" : "uppercase",
-                cursor: "pointer",
-              }}
-            >
-              {t("action.delete")}
-            </button>
-          </div>
-        )}
       </fieldset>
+      {onDelete && (
+        <div style={{ padding: "0 14px 24px" }}>
+          <button
+            type="button"
+            onClick={() => {
+              // Like a change, deleting a saved trip needs a connection.
+              if (!online && !pending) toast.error(t("offline.mutation_blocked"));
+              else onDelete();
+            }}
+            style={{
+              width: "100%",
+              padding: "10px",
+              background: "transparent",
+              border: mono ? `1px solid ${tokens.accent}` : `1.5px solid ${tokens.accent}`,
+              borderRadius: mono ? "var(--radius-pill, 999px)" : 0,
+              color: tokens.accent,
+              fontFamily: mono ? fontSerif : fontMono,
+              fontSize: mono ? 13 : 10,
+              fontWeight: 700,
+              letterSpacing: mono ? 0 : 2,
+              textTransform: mono ? "none" : "uppercase",
+              cursor: "pointer",
+            }}
+          >
+            {t("action.delete")}
+          </button>
+        </div>
+      )}
       <div style={{ height: 32 }} />
       <KmConfirmDialog
         km={confirmKm?.km ?? null}
