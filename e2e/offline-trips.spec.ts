@@ -55,6 +55,8 @@ test.describe("trips without a connection", () => {
 
     await page.reload();
     await expect(waiting(page)).toHaveCount(2);
+    // The saved trips are still there too.
+    expect(await page.getByText(/^\d+ km$/).count()).toBeGreaterThan(4);
 
     await page.context().setOffline(false);
     await expect.poll(async () => (await added(page)).length, { timeout: 15_000 }).toBe(2);
@@ -96,5 +98,24 @@ test.describe("trips without a connection", () => {
     await page.context().setOffline(false);
     await page.waitForTimeout(1500);
     await expect(end).toHaveValue("123456");
+  });
+
+  test("signing out removes the data kept for use without a connection", async ({ page }) => {
+    await page.goto("/trips");
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    const personal = () =>
+      page.evaluate(async () => {
+        const urls = [];
+        for (const name of ["api-auth", "api-data", "pages", "pages-rsc"])
+          for (const r of await (await caches.open(name)).keys())
+            urls.push(new URL(r.url).pathname);
+        return urls;
+      });
+    expect(await personal()).toContain("/api/trips");
+    await page.getByRole("button", { name: /uitloggen|log ?out|sign out/i }).click();
+    await page.waitForURL(/\/login/);
+    await expect.poll(personal).not.toContain("/api/trips");
   });
 });

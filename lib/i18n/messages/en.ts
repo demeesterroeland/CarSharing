@@ -220,7 +220,7 @@ export const en: Messages = {
   "toast.person_added": "Member added",
   "toast.car_added": "Car added",
   "toast.trip_saved": "Trip saved",
-  "toast.trip_queued": "No connection: trip kept on this device, will be sent later",
+  "toast.trip_queued": "Not sent yet: trip kept on this device and sent later",
   "toast.trip_deleted": "Trip deleted",
   "toast.fuel_saved": "Fill-up saved",
   "toast.expense_saved": "Expense saved",
@@ -671,7 +671,8 @@ export const en: Messages = {
   "offline.conflict_toast": "Edit conflict — refresh and retry.",
   "offline.rejected_trip":
     "The queued trip of {date} ({start}–{end} km) was rejected by the server and not saved. Enter it again.",
-  "offline.already_sent": "This trip was just sent. Delete it in the list.",
+  "offline.already_sent":
+    "This trip is no longer waiting on this device. Check the list to see if it was saved.",
   "offline.rejected_generic": "A queued change was rejected by the server and not saved.",
   "pwa.refreshing": "Refreshing…",
   "pwa.refresh_blocked_offline": "Can't refresh — you're offline with unsynced changes.",

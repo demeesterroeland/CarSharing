@@ -37,14 +37,11 @@ async function saveWhileConnectionDrops(page: Page, description: string) {
   await page.unroute("**/api/expenses");
 }
 
-/** Ends the session, then brings the connection back: the server sends the change to /login. */
+/** Ends the session, then brings the connection back: the queue finds nobody signed in. */
 async function reconnectSignedOut(page: Page) {
   await page.context().clearCookies({ name: "carsharing_session" });
-  const answered = page.waitForResponse(
-    (r) => r.url().endsWith("/api/expenses") && r.request().method() === "POST"
-  );
   await page.context().setOffline(false);
-  expect((await answered).status()).toBe(307);
+  await page.waitForURL(/\/login/, { timeout: 15_000 });
 }
 
 test.describe("offline queue", () => {

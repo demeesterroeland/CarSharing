@@ -4,7 +4,6 @@ import { useTheme } from "@/lib/theme-context";
 import { fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
 import pkg from "@/package.json";
 import { Power } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { LangSwitcher } from "./lang-switcher";
 import { NotificationBell } from "./notification-bell";
 import { OfflineBadge } from "./offline-badge";
@@ -24,13 +23,13 @@ interface Props {
 
 export function PageHeader({ title, subtitle, right, titleSize = 26 }: Props) {
   const t = useT();
-  const router = useRouter();
   const { theme } = useTheme();
   const mono = theme === "mono";
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/login");
+    // A full page load: nothing of this person stays in memory for the next one.
+    window.location.replace("/login");
   };
 
   return (

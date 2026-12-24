@@ -219,7 +219,7 @@ export const nl = {
   "toast.person_added": "Persoon toegevoegd",
   "toast.car_added": "Wagen toegevoegd",
   "toast.trip_saved": "Rit opgeslagen",
-  "toast.trip_queued": "Geen verbinding: rit bewaard op dit toestel, wordt later verstuurd",
+  "toast.trip_queued": "Nog niet verstuurd: rit bewaard op dit toestel en later verstuurd",
   "toast.trip_deleted": "Rit verwijderd",
   "toast.fuel_saved": "Tankbeurt opgeslagen",
   "toast.expense_saved": "Kost opgeslagen",
@@ -671,7 +671,8 @@ export const nl = {
   "offline.conflict_toast": "Bewerkingsconflict — ververs en probeer opnieuw.",
   "offline.rejected_trip":
     "De wachtende rit van {date} ({start}–{end} km) is door de server geweigerd en niet opgeslagen. Voer hem opnieuw in.",
-  "offline.already_sent": "Deze rit is net verstuurd. Verwijder ze in de lijst.",
+  "offline.already_sent":
+    "Deze rit wacht niet meer op dit toestel. Kijk in de lijst of ze is opgeslagen.",
   "offline.rejected_generic":
     "Een wachtende bewerking is door de server geweigerd en niet opgeslagen.",
   "pwa.refreshing": "Verversen…",

@@ -957,7 +957,11 @@ export function TripForm({
         <div style={{ padding: "0 14px 24px" }}>
           <button
             type="button"
-            onClick={onDelete}
+            onClick={() => {
+              // Like a change, deleting a saved trip needs a connection.
+              if (!online && !pending) toast.error(t("offline.mutation_blocked"));
+              else onDelete();
+            }}
             style={{
               width: "100%",
               padding: "10px",

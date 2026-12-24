@@ -24,6 +24,8 @@ export function useMe() {
     // revocation (#284) is noticed promptly — on the next navigation or when the
     // user returns to the tab — and the SessionGuard can act on the null result.
     staleTime: 30 * 1000,
+    // Without a connection the service worker may still know the answer.
+    networkMode: "offlineFirst",
     refetchOnMount: true,
     refetchOnWindowFocus: true,
   });

@@ -115,6 +115,38 @@ describe("a new trip without a connection", () => {
     await waitFor(() => expect(result.current.trips.data).toHaveLength(1));
   });
 
+  it.each([
+    ["no session", 403, "Not authenticated"],
+    ["an old security token", 403, "invalid_csrf"],
+    ["too many requests", 429, "rate"],
+    ["a server that restarts", 502, "Bad gateway"],
+  ])("is queued on %s", async (_, status, error) => {
+    onPost = async () => Response.json({ error }, { status });
+    const { result } = setup();
+    await act(() => result.current.create.mutateAsync(input));
+    expect(await list()).toHaveLength(1);
+  });
+
+  it("is queued when the answer is the login page", async () => {
+    onPost = async () =>
+      Object.defineProperties(new Response("<html>"), {
+        redirected: { value: true },
+        url: { value: "http://localhost/login" },
+      });
+    const { result } = setup();
+    await act(() => result.current.create.mutateAsync(input));
+    expect(await list()).toHaveLength(1);
+  });
+
+  it("is not queued on an error in the server itself", async () => {
+    onPost = async () => Response.json({ error: "Internal error" }, { status: 500 });
+    const { result } = setup();
+    await act(async () => {
+      await expect(result.current.create.mutateAsync(input)).rejects.toThrow();
+    });
+    expect(await list()).toHaveLength(0);
+  });
+
   it("can be deleted, which takes it out of the queue", async () => {
     const { result } = setup();
     const trip = await act(() => result.current.create.mutateAsync(input));

@@ -1,5 +1,5 @@
 "use client";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, isLoginPage } from "@/lib/api/client";
 import { t } from "@/lib/i18n";
 import {
   applyCreate,
@@ -10,6 +10,7 @@ import {
 } from "@/lib/offline/optimistic";
 import { enqueue, removeUnsent } from "@/lib/offline/outbox";
 import { isPendingId, mergePendingTrips } from "@/lib/offline/pending-trips";
+import { canRetry } from "@/lib/offline/sync-engine";
 import { newUuid } from "@/lib/offline/uuid";
 import type { Trip, TripInput } from "@/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,6 +33,8 @@ function invalidateAll(qc: ReturnType<typeof useQueryClient>) {
 export function useTrips() {
   const query = useQuery<Trip[]>({
     queryKey: [QUERY_KEY],
+    // Without a connection the service worker may still know the answer.
+    networkMode: "offlineFirst",
     queryFn: () => apiFetch<Trip[]>(PATH),
   });
   const pending = usePendingTrips();
@@ -43,7 +46,7 @@ export function useTrips() {
   return { data, isLoading: query.isLoading };
 }
 
-/** Saves a new trip; without an answer from the server it is queued and gets a negative id. */
+/** Saves a new trip; when the server cannot judge it now, it is queued and gets a negative id. */
 export function useCreateTrip() {
   const qc = useQueryClient();
   return useMutation<Trip, Error, TripInput>({
@@ -67,7 +70,7 @@ export function useCreateTrip() {
       };
       applyCreate<Trip>(qc, [QUERY_KEY], optimistic);
 
-      let refused = false; // the server, or the login page, answered
+      let refused = false;
       try {
         const res = await fetch(PATH, {
           method: "POST",
@@ -78,8 +81,13 @@ export function useCreateTrip() {
           body: JSON.stringify({ ...input, client_id }),
           signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
         });
-        refused = !res.ok || res.redirected;
-        if (refused) throw new Error(`HTTP ${res.status}`);
+        if (isLoginPage(res)) throw new Error("Signed out");
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          // An error in the server itself is not queued: it would hold up the queue.
+          refused = res.status === 500 || !canRetry(res, body?.error);
+          throw new Error(`HTTP ${res.status}`);
+        }
         const server = (await res.json()) as Trip;
         replaceCreate<Trip>(qc, [QUERY_KEY], client_id, server);
         invalidateAll(qc);
@@ -87,8 +95,8 @@ export function useCreateTrip() {
       } catch {
         try {
           if (refused) throw new Error("Failed to create trip");
-          // No answer, whatever the browser says about the connection. The server may have
-          // saved it already; it recognises client_id when the queue sends it again.
+          // No connection, whatever the browser says, no session or a server that restarts.
+          // The server may have saved it already; it recognises client_id on the next try.
           const id = await enqueue({
             url: PATH,
             method: "POST",

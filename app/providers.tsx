@@ -2,14 +2,16 @@
 import { useT } from "@/components/locale-provider";
 import PullToRefresh from "@/components/pull-to-refresh";
 import { useMe } from "@/hooks/use-me";
+import { isLoginPage } from "@/lib/api/client";
+import { clearPersonalCaches } from "@/lib/offline/clear-caches";
 import { OnlineStateProvider, useOnlineState } from "@/lib/offline/online-state";
 import type { QueuedMutation } from "@/lib/offline/outbox";
 import { useBootPrewarm } from "@/lib/offline/prewarm";
 import { describeRejected } from "@/lib/offline/rejected";
 import { useSyncEngine } from "@/lib/offline/sync-engine";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
-import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from "@tanstack/react-query";
-import { usePathname, useRouter } from "next/navigation";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
 
@@ -31,8 +33,6 @@ function isPublicPage(pathname: string): boolean {
 function SessionGuard() {
   const { data: me, isFetched } = useMe();
   const pathname = usePathname();
-  const router = useRouter();
-  const qc = useQueryClient();
 
   const logout = useCallback(() => {
     // Destroy the still-present cookie first. The Edge proxy gates on cookie
@@ -41,10 +41,16 @@ function SessionGuard() {
     // user stuck. /api/auth/logout clears the cookie (no CSRF required); only
     // then does the redirect to /login stick.
     void fetch("/api/auth/logout", { method: "POST" }).finally(() => {
-      qc.clear();
-      router.replace("/login");
+      // A full page load: nothing of this person stays in memory.
+      window.location.replace("/login");
     });
-  }, [qc, router]);
+  }, []);
+
+  // Signed out, or about to sign in as someone else.
+  const onPublicPage = isPublicPage(pathname);
+  useEffect(() => {
+    if (onPublicPage) void clearPersonalCaches();
+  }, [onPublicPage]);
 
   // A revoked/expired session surfaces as a null /api/me (on load, navigation,
   // mount, or window-focus refetch). Bounce to /login unless already on a guest
@@ -74,10 +80,11 @@ function BootPrewarm() {
     queryKey: ["me"],
     queryFn: async () => {
       const res = await fetch("/api/me");
-      if (!res.ok) return null;
+      if (!res.ok || isLoginPage(res)) return null;
       return res.json();
     },
     staleTime: 5 * 60 * 1000,
+    networkMode: "offlineFirst",
   });
   useBootPrewarm(isFetched && data?.personId != null);
   const { setPendingCount } = useOnlineState();

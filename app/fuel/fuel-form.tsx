@@ -134,12 +134,12 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
   const person = people.find((p) => p.id === personId);
 
   const { data: lastState } = useLastCarState(carId);
+  // The number, not the object: a refresh with the same reading must not undo what was typed.
+  const lastOdometer = lastState?.odometer ?? null;
   useEffect(() => {
-    if (!isAddMode || !carId || !lastState) return;
-    if (lastState.odometer != null) {
-      setValue("odometer", lastState.odometer);
-    }
-  }, [lastState, carId, isAddMode, setValue, getValues]);
+    if (!isAddMode || !carId || lastOdometer === null) return;
+    setValue("odometer", lastOdometer);
+  }, [lastOdometer, carId, isAddMode, setValue]);
 
   useEffect(() => {
     if (isAddMode && me?.personId && !getValues("person_id")) {

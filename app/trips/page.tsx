@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/page-header";
 import { TripCard } from "@/components/trip-card";
 import { useEditModal } from "@/hooks/use-edit-modal";
 import { useMe } from "@/hooks/use-me";
+import { useOnce } from "@/hooks/use-once";
 import { useQueryParam } from "@/hooks/use-query-param";
 import { useCreateTrip, useDeleteTrip, useTrips, useUpdateTrip } from "@/hooks/use-trips";
 import { useCars } from "@/hooks/use-vehicles";
@@ -25,6 +26,7 @@ function TripsContent() {
   const { data: me } = useMe();
   const { data: carList = [] } = useCars();
   const createTrip = useCreateTrip();
+  const saveOnce = useOnce();
   const updateTrip = useUpdateTrip();
   const deleteTrip = useDeleteTrip();
 
@@ -145,14 +147,16 @@ function TripsContent() {
       <ModalSheet open={adding} onClose={closeModal} title={t("page.trip_add")}>
         <TripForm
           onSubmit={(data) =>
-            !createTrip.isPending &&
-            createTrip.mutate(data as any, {
-              onSuccess: (trip) => {
-                closeModal();
-                toast.success(t(isPendingId(trip.id) ? "toast.trip_queued" : "toast.trip_saved"));
-              },
-              onError: (e) => toast.error(e.message),
-            })
+            saveOnce((onSettled) =>
+              createTrip.mutate(data as any, {
+                onSuccess: (trip) => {
+                  closeModal();
+                  toast.success(t(isPendingId(trip.id) ? "toast.trip_queued" : "toast.trip_saved"));
+                },
+                onError: (e) => toast.error(e.message),
+                onSettled,
+              })
+            )
           }
           onCancel={closeModal}
         />
