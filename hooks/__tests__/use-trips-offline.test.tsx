@@ -151,4 +151,14 @@ describe("the reading a new trip starts from", () => {
     await waitFor(() => expect(result.current.trips.data).toHaveLength(1));
     expect(result.current.reading.data).toBeUndefined();
   });
+
+  // The fill-up form copies the reading whenever it changes, over what the user typed.
+  it("is the same object as long as nothing changed", async () => {
+    const { result, rerender } = setup();
+    await act(() => result.current.create.mutateAsync(input));
+    await waitFor(() => expect(result.current.reading.data?.odometer).toBe(150));
+    const before = result.current.reading.data;
+    rerender();
+    expect(result.current.reading.data).toBe(before);
+  });
 });

@@ -3,6 +3,7 @@ import { useOnlineState } from "@/lib/offline/online-state";
 import { withLocalTrips } from "@/lib/offline/pending-trips";
 import type { CarState, Trip } from "@/types";
 import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { usePendingTrips } from "./use-pending-trips";
 
 /**
@@ -31,9 +32,11 @@ export function useLastCarState(
     networkMode: "offlineFirst",
     queryFn: () => apiFetch<Trip[]>("/api/trips"),
   });
-  if (!carId) return { data: undefined };
-  // Online and still loading: no suggestion yet, rather than one that changes.
-  if (online && state === undefined) return { data: undefined };
-  const local = online ? pending : [...pending, ...(saved ?? [])];
-  return { data: withLocalTrips(state, local, carId, onOrBefore) };
+  const data = useMemo(() => {
+    // Online and still loading: no suggestion yet, rather than one that changes.
+    if (!carId || (online && state === undefined)) return undefined;
+    const local = online ? pending : [...pending, ...(saved ?? [])];
+    return withLocalTrips(state, local, carId, onOrBefore);
+  }, [carId, onOrBefore, online, state, pending, saved]);
+  return { data };
 }
