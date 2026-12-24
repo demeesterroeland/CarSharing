@@ -12,6 +12,7 @@ import { parseDecimalInput, selectOnFirstTap } from "@/lib/form-utils";
 import { calcPricePerLiter } from "@/lib/formulas";
 import { buildMissingLabel, t } from "@/lib/i18n";
 import { useOnlineState } from "@/lib/offline/online-state";
+import { canChangeDriver, carsForEntry } from "@/lib/permissions";
 import { fullNameOf } from "@/lib/person-utils";
 import { useTheme } from "@/lib/theme-context";
 import { fmtDate, fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
@@ -84,6 +85,12 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
   const { online } = useOnlineState();
   const isAddMode = !defaultValues?.id;
   const isAdmin = me?.isAdmin ?? false;
+  const ownerOf = (id: number | undefined) => cars.find((c) => c.id === id)?.owner_person_id;
+  // For a new entry only an admin chooses the driver; a saved one also the car's owner.
+  const canChooseDriver = (newCarId: number | undefined) =>
+    isAddMode
+      ? isAdmin
+      : canChangeDriver(me?.personId, isAdmin, ownerOf(defaultValues?.car_id), ownerOf(newCarId));
   const { theme } = useTheme();
   const mono = theme === "mono";
   const { locale } = useLocale();
@@ -113,6 +120,12 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
     control,
     name: ["amount", "liters", "car_id", "person_id", "date", "full_tank", "settled_outside"],
   });
+  // On a car where the driver can't be chosen, the entry stays with whom it belongs to.
+  const keepDriver = (newCarId: number) => {
+    if (defaultValues?.person_id && !isAddMode && !canChooseDriver(newCarId)) {
+      setValue("person_id", defaultValues.person_id);
+    }
+  };
   const canSubmit = !!(
     personId &&
     carId &&
@@ -323,7 +336,14 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           name="car_id"
           control={control}
           render={({ field }) => (
-            <CarToggle cars={cars} value={field.value} onChange={field.onChange} />
+            <CarToggle
+              cars={carsForEntry(cars, me, defaultValues)}
+              value={field.value}
+              onChange={(id) => {
+                field.onChange(id);
+                keepDriver(id);
+              }}
+            />
           )}
         />
 
@@ -331,7 +351,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
         <div style={{ display: "flex", borderBottom: rowBorder }}>
           <div style={{ flex: 1, padding: "10px 14px", borderRight: rowBorder }}>
             {!mono && <span style={lbl}>{t("form.driver")}</span>}
-            {isAdmin ? (
+            {canChooseDriver(carId) ? (
               <>
                 {mono && <span style={lbl}>{t("form.driver")}</span>}
                 <select
@@ -354,7 +374,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
                     {t("form.select_person_placeholder")}
                   </option>
                   {people
-                    .filter((p) => p.active)
+                    .filter((p) => p.active || p.id === defaultValues?.person_id)
                     .map((p) => (
                       <option key={p.id} value={p.id}>
                         {fullNameOf(p)}
@@ -450,7 +470,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
             )}
           </div>
         </div>
-        {!isAdmin && !mono && (
+        {!canChooseDriver(carId) && !mono && (
           <div
             style={{
               padding: "6px 14px",

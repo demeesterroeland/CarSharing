@@ -96,7 +96,8 @@ beforeEach(() => {
   runMigrations(db);
   db.exec("DELETE FROM trips; DELETE FROM reservations"); // the migrations add a few
   db.exec(`INSERT INTO people (id,first_name,active) VALUES (1,'A',1),(2,'B',1),(3,'C',1);
-    INSERT INTO cars (id,short,name,price_per_km,owner_person_id) VALUES (1,'X','x',0.2,3)`);
+    INSERT INTO cars (id,short,name,price_per_km,owner_person_id)
+      VALUES (1,'X','x',0.2,3),(2,'Y','y',0.2,2)`);
 });
 
 describe.each(routes)("/api/$name", ({ table, list, one, body }) => {
@@ -133,8 +134,6 @@ describe.each(routes)("/api/$name", ({ table, list, one, body }) => {
   it("does not let a member move an entry to someone else", async () => {
     const { id } = await (await post({ person_id: ME })).json();
     expect((await put(id, { person_id: OTHER })).status).toBe(403);
-    as(OWNER);
-    expect((await put(id, { person_id: OWNER })).status).toBe(403);
     expect(people()).toEqual([ME]);
   });
 
@@ -142,9 +141,35 @@ describe.each(routes)("/api/$name", ({ table, list, one, body }) => {
     const { id } = await (await post({ person_id: ME })).json();
     as(OWNER);
     expect((await put(id, { person_id: ME })).status).toBe(200);
-    as(OWNER, true);
+    as(OTHER, true);
     expect((await put(id, { person_id: OTHER })).status).toBe(200);
     expect(people()).toEqual([OTHER]);
+  });
+
+  const ownerMoves = table === "trips" || table === "fuel_fillups";
+  it(`${ownerMoves ? "lets" : "does not let"} the car's owner move an entry to someone else`, async () => {
+    const { id } = await (await post({ person_id: ME })).json();
+    as(OWNER);
+    expect((await put(id, { person_id: OTHER })).status).toBe(ownerMoves ? 200 : 403);
+    expect(people()).toEqual([ownerMoves ? OTHER : ME]);
+  });
+
+  it("does not let an owner move an entry to someone else on another owner's car", async () => {
+    const { id } = await (await post({ person_id: ME })).json();
+    as(OWNER);
+    expect((await put(id, { person_id: OTHER, car_id: 2 })).status).toBe(403);
+    expect(people()).toEqual([ME]);
+  });
+
+  it("lets members move only their own entries to someone else's car", async () => {
+    const { id } = await (await post({ person_id: ME })).json();
+    const car = () => db.prepare(`SELECT car_id FROM ${table}`).pluck().get();
+    as(OWNER);
+    expect((await put(id, { person_id: ME, car_id: 2 })).status).toBe(403);
+    expect(car()).toBe(1);
+    as(ME);
+    expect((await put(id, { person_id: ME, car_id: 2 })).status).toBe(200);
+    expect(car()).toBe(2);
   });
 
   it("treats an empty client id as none", async () => {
@@ -165,5 +190,37 @@ describe.each(routes)("/api/$name", ({ table, list, one, body }) => {
     expect(await again.json()).toEqual(await first.json());
     expect(people()).toEqual([ME]);
     expect(Object.values(sent).map((f) => f.mock.calls.length)).toEqual(calls);
+  });
+});
+
+describe("status of a reservation", () => {
+  const dates = { start_date: "2026-12-01", end_date: "2026-12-02" };
+  const post = (extra: object) =>
+    reservations.POST(request("POST", { ...dates, status: "confirmed", ...extra }), {
+      params: Promise.resolve({}),
+    });
+  const put = (id: number, extra: object) =>
+    reservation.PUT(request("PUT", { ...dates, status: "confirmed", ...extra }), {
+      params: Promise.resolve({ id: String(id) }),
+    });
+  const status = () => db.prepare("SELECT status FROM reservations").pluck().get();
+
+  it("is always pending when a member saves it", async () => {
+    const { id } = await (await post({ person_id: ME })).json();
+    expect(status()).toBe("pending");
+    expect((await put(id, { person_id: ME })).status).toBe(200);
+    expect(status()).toBe("pending");
+  });
+
+  it("can be set by the car's owner and by an admin", async () => {
+    as(OWNER);
+    const { id } = await (await post({ person_id: OWNER })).json();
+    expect(status()).toBe("confirmed");
+    // Moving it to someone else's car needs that owner's approval.
+    await put(id, { person_id: OWNER, car_id: 2 });
+    expect(status()).toBe("pending");
+    as(ME, true);
+    await put(id, { person_id: OWNER, car_id: 2 });
+    expect(status()).toBe("confirmed");
   });
 });

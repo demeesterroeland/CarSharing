@@ -1,4 +1,4 @@
-import { json, requireOwnEntry, requireSession } from "@/lib/api";
+import { json, requireOwnEntry, requireSession, reservationStatusFor } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
@@ -21,10 +21,11 @@ export const POST = json(async (req) => {
   requireOwnEntry(session, body.person_id);
   const client_id = typeof raw.client_id === "string" && raw.client_id ? raw.client_id : null;
   const db = getDb();
+  const status = await reservationStatusFor(session, db, body);
   // Sent again because the first answer got lost: already saved, notified and synced.
   const saved = findIdByClientId(db, "reservations", client_id);
   if (saved !== null) return NextResponse.json(getReservationById(db, saved));
-  const id = insertReservation(db, { ...body, client_id });
+  const id = insertReservation(db, { ...body, status, client_id });
   syncReservationCreate(db, id).catch(() => {});
   const reservation = getReservationById(db, id);
   notifyAdminOfChange({

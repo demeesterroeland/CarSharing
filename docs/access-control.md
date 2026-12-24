@@ -70,8 +70,13 @@ for auditing those routes.
    `/api/expenses`, and `/api/reservations` take `person_id` from the request
    body and refuse it (403) when it is not the caller, unless the caller is an
    admin (`requireOwnEntry`, #421). One exception: a car's owner may create a
-   trip for anyone on **their own** car, to assign missing kilometres. On `PUT` the entry keeps its person: only an
-   admin may move it to someone else, also when the car's owner edits it.
+   trip for anyone on **their own** car, to assign missing kilometres.
+   On `PUT` (`requireAllowedEdit`, #427) a car's owner can edit entries on
+   their own car, but not move someone else's entry to another owner's car.
+   They may change the driver of a trip or fill-up; for expenses and
+   reservations only an admin changes whose entry it is.
+   The `status` of a reservation is ignored on `POST` and `PUT` unless the
+   caller may approve it.
 
 2. **(PII stripped).** `GET /api/people` returns names, usernames, and discounts
    to non-admins but removes `email` and `bank_account` (fixed in #268).

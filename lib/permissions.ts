@@ -35,3 +35,30 @@ export function canEdit(
   if (carOwnerPersonId !== null && carOwnerPersonId === personId) return true;
   return false;
 }
+
+/**
+ * May the person change who a saved trip or fill-up belongs to? An admin may; a car's owner may
+ * while the entry is, and stays, on a car of theirs.
+ */
+export function canChangeDriver(
+  personId: number | null | undefined,
+  isAdmin: boolean,
+  ownerBefore: number | null | undefined,
+  ownerAfter: number | null | undefined
+): boolean {
+  if (isAdmin) return true;
+  return personId != null && ownerBefore === personId && ownerAfter === personId;
+}
+
+/**
+ * The cars a form offers. Someone else's entry can only move between the cars of the owner who
+ * edits it; an own or a new entry can be on any car.
+ */
+export function carsForEntry<C extends { id: number; owner_person_id: number | null }>(
+  cars: C[],
+  me: { personId: number | null; isAdmin: boolean } | null | undefined,
+  entry: { id?: number; person_id?: number; car_id?: number } | undefined
+): C[] {
+  if (!entry?.id || me?.isAdmin || entry.person_id === me?.personId) return cars;
+  return cars.filter((c) => c.id === entry.car_id || c.owner_person_id === me?.personId);
+}
