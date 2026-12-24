@@ -2,7 +2,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearAll, count, enqueue, list, setOutboxPerson } from "./outbox";
-import { drainOutbox } from "./sync-engine";
+import { drainOutbox, signedInPerson } from "./sync-engine";
 
 function makeFetcher(responses: Array<{ status: number; body?: unknown }>) {
   let i = 0;
@@ -233,5 +233,24 @@ describe("drainOutbox", () => {
     await enqueue(trip);
     setOutboxPerson(2);
     expect((await drainOutbox({ fetch: makeFetcher([{ status: 201 }]) })).drained).toBe(1);
+  });
+});
+
+describe("signedInPerson", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const answer = (res: unknown) => vi.stubGlobal("fetch", async () => res);
+
+  it("names the person, or null when signed out", async () => {
+    answer(Response.json({ personId: 3 }));
+    expect(await signedInPerson()).toBe(3);
+    answer(Response.json(null));
+    expect(await signedInPerson()).toBeNull();
+    answer({ type: "opaqueredirect", ok: false, status: 0 });
+    expect(await signedInPerson()).toBeNull();
+  });
+
+  it.each([403, 408, 429, 502])("does not take a %s for signed out", async (status) => {
+    answer(Response.json({ error: "x" }, { status }));
+    await expect(signedInPerson()).rejects.toThrow();
   });
 });

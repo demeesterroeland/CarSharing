@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { useOnlineState } from "./online-state";
 import type { QueuedMutation } from "./outbox";
-import { count, peek, remove, setOutboxPerson, update } from "./outbox";
+import { count, peek, remove, setOutboxPerson, update, withSendLock } from "./outbox";
 
 export interface DrainResult {
   drained: number;
@@ -25,11 +25,14 @@ export interface DrainOptions {
 /** How often queued changes that could not be sent are tried again. */
 const RETRY_INTERVAL_MS = 30 * 1000;
 
+/** Without an answer after this long, sending stops until the next try. */
+const SEND_TIMEOUT_MS = 30 * 1000;
+
 /** 403 answers about the session or its security token, not about the change itself. */
 const SESSION_ERRORS = ["invalid_csrf", "Session revoked", "Not authenticated"];
 
 /** True when the same change can still succeed later, e.g. after signing in again. */
-function canRetry(res: Response, error: unknown): boolean {
+export function canRetry(res: Response, error: unknown): boolean {
   if (res.status >= 500 || [401, 408, 429].includes(res.status)) return true;
   return res.status === 403 && SESSION_ERRORS.includes(String(error));
 }
@@ -67,6 +70,7 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
           // Without a session the server redirects to the login page. Following that would
           // make the answer look like a success.
           redirect: "manual",
+          signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
         });
       } catch {
         await update(head.id, { attempts: head.attempts + 1, last_error: "network" });
@@ -117,12 +121,15 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
   return { drained, conflicts, rejected, failed };
 }
 
-/** One tab at a time: two tabs would both send the first item of the queue. */
-function drainInOneTab(opts: DrainOptions): void {
-  if (!navigator.locks) return void drainOutbox(opts);
-  void navigator.locks.request("autodelen-outbox", { ifAvailable: true }, async (lock) => {
-    if (lock) await drainOutbox(opts);
+/** Whose session this browser has now; null when signed out. Throws without a clear answer. */
+export async function signedInPerson(): Promise<number | null> {
+  const res = await fetch("/api/me?fresh", {
+    redirect: "manual", // to the login page
+    signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
   });
+  if (res.type === "opaqueredirect") return null;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json())?.personId ?? null;
 }
 
 export function useSyncEngine(opts?: {
@@ -140,25 +147,36 @@ export function useSyncEngine(opts?: {
   useEffect(() => {
     setOutboxPerson(personId);
     if (!online || personId === undefined) return;
+    const refresh = (item: QueuedMutation) => {
+      for (const key of [item.resource, "outbox", "dashboard", "car-state"]) {
+        qc.invalidateQueries({ queryKey: [key] });
+      }
+    };
     const options: DrainOptions = {
-      onSuccess: (item) => {
-        qc.invalidateQueries({ queryKey: [item.resource] });
-      },
+      onSuccess: refresh,
       onConflict: (item) => {
-        qc.invalidateQueries({ queryKey: [item.resource] });
+        refresh(item);
         // Toast is fired from a conflict listener in providers.tsx which has i18n context.
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("offline-conflict", { detail: item }));
         }
       },
       onRejected: (item, message) => {
-        qc.invalidateQueries({ queryKey: [item.resource] });
+        refresh(item);
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("offline-rejected", { detail: { item, message } }));
         }
       },
     };
-    const drain = () => drainInOneTab(options);
+    const drain = () =>
+      void withSendLock(async () => {
+        if (!(await peek())) return;
+        // Someone else may have signed in from another tab, or nobody is signed in any more.
+        const me = await signedInPerson().catch(() => undefined);
+        if (me === personId) await drainOutbox(options);
+        else if (me === null) window.dispatchEvent(new Event("session-revoked"));
+        else if (me !== undefined) await qc.invalidateQueries({ queryKey: ["me"] });
+      });
     drain();
     const id = setInterval(drain, RETRY_INTERVAL_MS);
     return () => clearInterval(id);

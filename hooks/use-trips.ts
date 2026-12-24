@@ -1,5 +1,6 @@
 "use client";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, isLoginPage } from "@/lib/api/client";
+import { t } from "@/lib/i18n";
 import {
   applyCreate,
   applyDelete,
@@ -7,30 +8,49 @@ import {
   replaceCreate,
   rollbackCreate,
 } from "@/lib/offline/optimistic";
-import { enqueue } from "@/lib/offline/outbox";
+import { enqueue, removeUnsent } from "@/lib/offline/outbox";
+import { isPendingId, mergePendingTrips } from "@/lib/offline/pending-trips";
+import { canRetry } from "@/lib/offline/sync-engine";
 import { newUuid } from "@/lib/offline/uuid";
 import type { Trip, TripInput } from "@/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { OUTBOX_KEY, usePendingTrips } from "./use-pending-trips";
 
 const QUERY_KEY = "trips";
 const PATH = "/api/trips";
 const INVALIDATE = [["dashboard"], ["car-state"]];
+
+/** After this long without an answer a new trip goes into the queue. */
+const SAVE_TIMEOUT_MS = 10 * 1000;
 
 function invalidateAll(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: [QUERY_KEY] });
   for (const k of INVALIDATE) qc.invalidateQueries({ queryKey: k });
 }
 
+/** All trips, including the ones that wait on this device to be sent. */
 export function useTrips() {
-  return useQuery<Trip[]>({
+  const query = useQuery<Trip[]>({
     queryKey: [QUERY_KEY],
+    // Without a connection the service worker may still know the answer.
+    networkMode: "offlineFirst",
     queryFn: () => apiFetch<Trip[]>(PATH),
   });
+  const pending = usePendingTrips();
+  const saved = query.data;
+  const data = useMemo(
+    () => (saved || pending.length > 0 ? mergePendingTrips(saved ?? [], pending) : undefined),
+    [saved, pending]
+  );
+  return { data, isLoading: query.isLoading };
 }
 
+/** Saves a new trip; when the server cannot judge it now, it is queued and gets a negative id. */
 export function useCreateTrip() {
   const qc = useQueryClient();
   return useMutation<Trip, Error, TripInput>({
+    networkMode: "always", // the default holds the save back until there is a connection
     mutationFn: async (input: TripInput): Promise<Trip> => {
       const client_id = newUuid();
       const optimistic: Trip = {
@@ -50,6 +70,7 @@ export function useCreateTrip() {
       };
       applyCreate<Trip>(qc, [QUERY_KEY], optimistic);
 
+      let refused = false;
       try {
         const res = await fetch(PATH, {
           method: "POST",
@@ -58,25 +79,38 @@ export function useCreateTrip() {
             "x-csrf-token": document.cookie.match(/csrf-token=([^;]+)/)?.[1] ?? "",
           },
           body: JSON.stringify({ ...input, client_id }),
+          signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (isLoginPage(res)) throw new Error("Signed out");
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          // An error in the server itself is not queued: it would hold up the queue.
+          refused = res.status === 500 || !canRetry(res, body?.error);
+          throw new Error(`HTTP ${res.status}`);
+        }
         const server = (await res.json()) as Trip;
         replaceCreate<Trip>(qc, [QUERY_KEY], client_id, server);
         invalidateAll(qc);
         return server;
       } catch {
-        if (typeof navigator !== "undefined" && !navigator.onLine) {
-          await enqueue({
+        try {
+          if (refused) throw new Error("Failed to create trip");
+          // No connection, whatever the browser says, no session or a server that restarts.
+          // The server may have saved it already; it recognises client_id on the next try.
+          const id = await enqueue({
             url: PATH,
             method: "POST",
             body: { ...input, client_id },
             resource: "trips",
             client_id,
           });
-          return optimistic;
+          await qc.invalidateQueries({ queryKey: OUTBOX_KEY });
+          return { ...optimistic, id: -id };
+        } catch {
+          throw new Error("Failed to create trip");
+        } finally {
+          rollbackCreate<Trip>(qc, [QUERY_KEY], client_id);
         }
-        rollbackCreate<Trip>(qc, [QUERY_KEY], client_id);
-        throw new Error("Failed to create trip");
       }
     },
   });
@@ -128,7 +162,15 @@ export function useUpdateTrip() {
 export function useDeleteTrip() {
   const qc = useQueryClient();
   return useMutation<unknown, Error, number>({
+    networkMode: "always",
     mutationFn: async (id: number) => {
+      if (isPendingId(id)) {
+        const removed = await removeUnsent(-id);
+        await qc.invalidateQueries({ queryKey: OUTBOX_KEY });
+        if (removed) return {};
+        invalidateAll(qc);
+        throw new Error(t("offline.already_sent"));
+      }
       applyDelete<Trip>(qc, [QUERY_KEY], id);
 
       try {

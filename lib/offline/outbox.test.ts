@@ -1,7 +1,7 @@
 // @vitest-environment node
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearAll, count, enqueue, list, peek, remove } from "./outbox";
+import { clearAll, count, enqueue, list, peek, remove, removeUnsent } from "./outbox";
 
 describe("outbox", () => {
   beforeEach(async () => {
@@ -77,5 +77,12 @@ describe("outbox", () => {
     });
     // simulate reopen by clearing module cache — fake-indexeddb persists per test
     expect(await count()).toBe(1);
+  });
+
+  it("takes out an unsent item once", async () => {
+    const id = await enqueue({ url: "/api/trips", method: "POST", body: {}, resource: "trips" });
+    expect(await removeUnsent(id)).toBe(true);
+    expect(await removeUnsent(id)).toBe(false);
+    expect(await count()).toBe(0);
   });
 });

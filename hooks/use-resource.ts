@@ -25,7 +25,13 @@ export function createResourceHooks<T extends { id: number }, TInput>(
   };
 
   return {
-    useList: () => useQuery<T[]>({ queryKey: [key], queryFn: () => apiFetch<T[]>(path) }),
+    useList: () =>
+      useQuery<T[]>({
+        queryKey: [key],
+        // Without a connection the service worker may still know the answer.
+        networkMode: "offlineFirst",
+        queryFn: () => apiFetch<T[]>(path),
+      }),
 
     useCreate: () => {
       const qc = useQueryClient();

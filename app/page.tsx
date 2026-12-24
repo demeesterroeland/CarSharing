@@ -17,11 +17,13 @@ import { useDashboard, useEarliestDashboardYear } from "@/hooks/use-dashboard";
 import { useExpenses } from "@/hooks/use-expenses";
 import { useFuelFillups } from "@/hooks/use-fuel-fillups";
 import { useMe } from "@/hooks/use-me";
+import { useOnce } from "@/hooks/use-once";
 import { useQueryParam } from "@/hooks/use-query-param";
 import { useReservations } from "@/hooks/use-reservations";
 import { useSettlement } from "@/hooks/use-settlement";
 import { useTrips } from "@/hooks/use-trips";
 import { useCars } from "@/hooks/use-vehicles";
+import { isPendingId } from "@/lib/offline/pending-trips";
 import { useTheme } from "@/lib/theme-context";
 import {
   amtColor,
@@ -1086,6 +1088,7 @@ function FormDialog({
 function Sheets({ sheet, setSheet }: { sheet: SheetType; setSheet: (s: SheetType) => void }) {
   const t = useT();
   const createTrip = useCreateTrip();
+  const saveOnce = useOnce();
   const createFuel = useCreateFuelFillup();
   const createExpense = useCreateExpense();
   const createReservation = useCreateReservation();
@@ -1097,13 +1100,16 @@ function Sheets({ sheet, setSheet }: { sheet: SheetType; setSheet: (s: SheetType
       <FormDialog open={sheet === "trip"} onClose={close}>
         <TripForm
           onSubmit={(d) =>
-            createTrip.mutate(d as any, {
-              onSuccess: () => {
-                close();
-                toast.success(t("toast.trip_saved"));
-              },
-              onError: (e) => toast.error(e.message),
-            })
+            saveOnce((onSettled) =>
+              createTrip.mutate(d as any, {
+                onSuccess: (trip) => {
+                  close();
+                  toast.success(t(isPendingId(trip.id) ? "toast.trip_queued" : "toast.trip_saved"));
+                },
+                onError: (e) => toast.error(e.message),
+                onSettled,
+              })
+            )
           }
           onCancel={close}
         />
@@ -1417,6 +1423,7 @@ function DashboardContent() {
             {editTrip && (
               <TripForm
                 defaultValues={editTrip}
+                pending={isPendingId(editTrip.id)}
                 onSubmit={(d) =>
                   updateTrip.mutate({ id: editTrip.id, ...d } as any, {
                     onSuccess: () => {
