@@ -1,8 +1,9 @@
-import { json, requireSession } from "@/lib/api";
+import { json, requireOwnEntry, requireSession } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
 import { notifyUsersOfEvent } from "@/lib/notify-users";
+import { findIdByClientId } from "@/lib/queries/client-id";
 import { getReservationById, getReservations, insertReservation } from "@/lib/queries/reservations";
 import { syncReservationCreate } from "@/lib/reservation-sync";
 import { reservationSchema } from "@/lib/schemas/reservation";
@@ -17,8 +18,12 @@ export const POST = json(async (req) => {
   const session = await requireSession(req);
   const raw = await req.json();
   const body = reservationSchema.parse(raw);
-  const client_id = typeof raw.client_id === "string" ? raw.client_id : null;
+  requireOwnEntry(session, body.person_id);
+  const client_id = typeof raw.client_id === "string" && raw.client_id ? raw.client_id : null;
   const db = getDb();
+  // Sent again because the first answer got lost: already saved, notified and synced.
+  const saved = findIdByClientId(db, "reservations", client_id);
+  if (saved !== null) return NextResponse.json(getReservationById(db, saved));
   const id = insertReservation(db, { ...body, client_id });
   syncReservationCreate(db, id).catch(() => {});
   const reservation = getReservationById(db, id);

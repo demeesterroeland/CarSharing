@@ -51,7 +51,7 @@ export async function syncReservationCreate(db: Database.Database, id: number): 
   const ctx = getCalendarCtx(db);
   if (!ctx) return;
   const r = getReservationForSync(db, id);
-  if (!r) return;
+  if (!r || r.google_event_id) return;
   const nonce = crypto.randomUUID();
   try {
     const { id: eventId, etag } = await cal.createEvent(

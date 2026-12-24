@@ -1,9 +1,11 @@
-import { json, requireSession } from "@/lib/api";
+import { json, requireOwnEntry, requireSession } from "@/lib/api";
 import { listHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
 import { notifyUsersOfEvent } from "@/lib/notify-users";
+import { getCarById } from "@/lib/queries/cars";
+import { findIdByClientId } from "@/lib/queries/client-id";
 import { getTripById, getTrips, insertTrip } from "@/lib/queries/trips";
 import { newTripSchema } from "@/lib/schemas/trip";
 import { NextResponse } from "next/server";
@@ -14,8 +16,15 @@ export const POST = json(async (req: Request) => {
   const session = await requireSession(req);
   const raw = await req.json();
   const data = newTripSchema.parse(raw);
-  const client_id = typeof raw.client_id === "string" ? raw.client_id : null;
+  const client_id = typeof raw.client_id === "string" && raw.client_id ? raw.client_id : null;
   const db = getDb();
+  // The owner page assigns missing kilometres of the owner's own car to the member who drove.
+  if (getCarById(db, data.car_id)?.owner_person_id !== session.personId) {
+    requireOwnEntry(session, data.person_id);
+  }
+  // Sent again because the first answer got lost: already saved, notified and synced.
+  const saved = findIdByClientId(db, "trips", client_id);
+  if (saved !== null) return NextResponse.json(getTripById(db, saved));
   const id = insertTrip(db, { ...data, client_id });
   const trip = getTripById(db, id);
   if (!session.isAdmin) {

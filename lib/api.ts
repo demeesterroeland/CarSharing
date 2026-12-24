@@ -150,6 +150,20 @@ export async function requireCanEdit(
   return session;
 }
 
+/**
+ * Throws 403 when a non-admin saves an entry in someone else's name. A new entry must be the
+ * member's own; an existing one keeps its person, also when the car's owner corrects it.
+ */
+export function requireOwnEntry(
+  session: SessionData,
+  personId: number,
+  expected: number | undefined = session.personId
+): void {
+  if (!session.isAdmin && personId !== expected) {
+    forbidden("Not allowed to enter this in someone else's name");
+  }
+}
+
 type Handler<T> = (
   req: Request,
   ctx: { params: Promise<Record<string, string>> }

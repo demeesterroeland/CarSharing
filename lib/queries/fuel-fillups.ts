@@ -1,6 +1,7 @@
 import { calcPricePerLiter } from "@/lib/formulas";
 import type { FuelFillup, FuelFillupInput } from "@/types";
 import type Database from "better-sqlite3";
+import { findIdByClientId } from "./client-id";
 
 export class ConflictError extends Error {
   constructor(message = "Conflict") {
@@ -40,13 +41,8 @@ export function getFuelFillupById(db: Database.Database, id: number): FuelFillup
 }
 
 export function insertFuelFillup(db: Database.Database, input: FuelFillupInput): number {
-  // Idempotency: if a client_id is provided and already exists, return that row's id.
-  if (input.client_id) {
-    const existing = db
-      .prepare("SELECT id FROM fuel_fillups WHERE client_id = ?")
-      .get(input.client_id) as { id: number } | undefined;
-    if (existing) return existing.id;
-  }
+  const existing = findIdByClientId(db, "fuel_fillups", input.client_id);
+  if (existing !== null) return existing;
   const price_per_liter = calcPricePerLiter(input.amount, input.liters);
   const result = db
     .prepare(

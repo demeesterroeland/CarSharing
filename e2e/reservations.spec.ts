@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { getTestEntities, loginAndGetCsrf, makeApi } from "./helpers";
+import { getTestEntities, loginAndGetCsrf, loginAndGetSession, makeApi } from "./helpers";
 
 /**
  * Reservation approval flow — two-role test.
@@ -31,15 +31,16 @@ test.describe("reservation approval flow", () => {
 
   test.beforeEach(async ({ request }) => {
     // Log in as regular user to create the reservation
-    userCsrf = await loginAndGetCsrf(
+    const session = await loginAndGetSession(
       request,
       process.env.TEST_EMAIL ?? "alice",
       process.env.TEST_PASSWORD ?? "alice"
     );
+    userCsrf = session.csrf;
     userApi = makeApi(request, userCsrf);
 
     const entities = await getTestEntities(userApi);
-    personId = entities.personId;
+    personId = session.personId ?? entities.personId;
     carId = entities.carId;
 
     const res = await userApi.post<{ id: number }>("/api/reservations", {

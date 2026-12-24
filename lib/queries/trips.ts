@@ -1,6 +1,7 @@
 import { calcTripAmount } from "@/lib/formulas";
 import type { Trip, TripInput } from "@/types";
 import type Database from "better-sqlite3";
+import { findIdByClientId } from "./client-id";
 
 export class ConflictError extends Error {
   constructor(message = "Conflict") {
@@ -53,13 +54,8 @@ function compute(db: Database.Database, input: TripInput) {
 }
 
 export function insertTrip(db: Database.Database, input: TripInput): number {
-  // Idempotency: if a client_id is provided and already exists, return that row's id.
-  if (input.client_id) {
-    const existing = db.prepare("SELECT id FROM trips WHERE client_id = ?").get(input.client_id) as
-      | { id: number }
-      | undefined;
-    if (existing) return existing.id;
-  }
+  const existing = findIdByClientId(db, "trips", input.client_id);
+  if (existing !== null) return existing;
   const { km, amount } = compute(db, input);
   const result = db
     .prepare(
