@@ -10,6 +10,8 @@ export interface QueuedMutation {
   resource_id?: number | string;
   client_id?: string;
   expectedUpdatedAt?: string;
+  /** Who queued it; absent when unknown (queued by an older version). */
+  person_id?: number;
   queued_at: number;
   attempts: number;
   last_error?: string;
@@ -21,6 +23,24 @@ interface OutboxDB extends DBSchema {
     value: QueuedMutation;
     indexes: { "by-queued_at": number };
   };
+}
+
+let currentPersonId: number | undefined;
+
+/**
+ * Sets who is signed in. New items are queued for this person, and `peek` and `count` skip the
+ * items of other people, so a change is never sent with someone else's session.
+ */
+export function setOutboxPerson(personId: number | undefined): void {
+  currentPersonId = personId;
+}
+
+function isOwn(item: QueuedMutation): boolean {
+  return (
+    currentPersonId === undefined ||
+    item.person_id === undefined ||
+    item.person_id === currentPersonId
+  );
 }
 
 let dbPromise: Promise<IDBPDatabase<OutboxDB>> | null = null;
@@ -38,11 +58,12 @@ function db(): Promise<IDBPDatabase<OutboxDB>> {
 }
 
 export async function enqueue(
-  item: Omit<QueuedMutation, "id" | "queued_at" | "attempts">
+  item: Omit<QueuedMutation, "id" | "person_id" | "queued_at" | "attempts">
 ): Promise<number> {
   const d = await db();
   const id = await d.add("mutations", {
     ...item,
+    person_id: currentPersonId,
     queued_at: Date.now(),
     attempts: 0,
   } as QueuedMutation);
@@ -50,9 +71,7 @@ export async function enqueue(
 }
 
 export async function peek(): Promise<QueuedMutation | undefined> {
-  const d = await db();
-  const all = await d.getAllFromIndex("mutations", "by-queued_at");
-  return all[0];
+  return (await list()).find(isOwn);
 }
 
 export async function list(): Promise<QueuedMutation[]> {
@@ -73,8 +92,7 @@ export async function update(id: number, patch: Partial<QueuedMutation>): Promis
 }
 
 export async function count(): Promise<number> {
-  const d = await db();
-  return d.count("mutations");
+  return (await list()).filter(isOwn).length;
 }
 
 export async function clearAll(): Promise<void> {
