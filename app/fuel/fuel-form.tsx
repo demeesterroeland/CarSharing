@@ -12,7 +12,7 @@ import { parseDecimalInput, selectOnFirstTap } from "@/lib/form-utils";
 import { calcPricePerLiter } from "@/lib/formulas";
 import { buildMissingLabel, t } from "@/lib/i18n";
 import { useOnlineState } from "@/lib/offline/online-state";
-import { canChangeDriver } from "@/lib/permissions";
+import { canChangeDriver, carsForEntry } from "@/lib/permissions";
 import { fullNameOf } from "@/lib/person-utils";
 import { useTheme } from "@/lib/theme-context";
 import { fmtDate, fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
@@ -337,7 +337,7 @@ export function FuelForm({ defaultValues, onSubmit, onCancel, onDelete, readOnly
           control={control}
           render={({ field }) => (
             <CarToggle
-              cars={cars}
+              cars={carsForEntry(cars, me, defaultValues)}
               value={field.value}
               onChange={(id) => {
                 field.onChange(id);

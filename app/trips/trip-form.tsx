@@ -19,7 +19,7 @@ import {
   readingsOrdered,
 } from "@/lib/odometer";
 import { useOnlineState } from "@/lib/offline/online-state";
-import { canChangeDriver } from "@/lib/permissions";
+import { canChangeDriver, carsForEntry } from "@/lib/permissions";
 import { fullNameOf } from "@/lib/person-utils";
 import { useTheme } from "@/lib/theme-context";
 import { fmtDate, fmtMoney, fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
@@ -502,7 +502,7 @@ export function TripForm({
           control={control}
           render={({ field }) => (
             <CarToggle
-              cars={cars}
+              cars={carsForEntry(cars, me, defaultValues)}
               value={field.value}
               onChange={(id) => {
                 if (id === field.value) return;

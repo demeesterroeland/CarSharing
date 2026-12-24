@@ -49,3 +49,16 @@ export function canChangeDriver(
   if (isAdmin) return true;
   return personId != null && ownerBefore === personId && ownerAfter === personId;
 }
+
+/**
+ * The cars a form offers. Someone else's entry can only move between the cars of the owner who
+ * edits it; an own or a new entry can be on any car.
+ */
+export function carsForEntry<C extends { id: number; owner_person_id: number | null }>(
+  cars: C[],
+  me: { personId: number | null; isAdmin: boolean } | null | undefined,
+  entry: { id?: number; person_id?: number; car_id?: number } | undefined
+): C[] {
+  if (!entry?.id || me?.isAdmin || entry.person_id === me?.personId) return cars;
+  return cars.filter((c) => c.id === entry.car_id || c.owner_person_id === me?.personId);
+}

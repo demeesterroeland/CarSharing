@@ -4,8 +4,8 @@ import {
   notFound,
   readBody,
   readId,
+  requireAllowedEdit,
   requireCanEdit,
-  requireDriverChange,
 } from "@/lib/api";
 import { getOneHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
@@ -24,7 +24,7 @@ export const PUT = json(async (req: Request, ctx) => {
   if (!existing) notFound();
   const session = await requireCanEdit(req, existing, db);
   const data = await readBody(req, tripSchema);
-  await requireDriverChange(session, db, existing, data);
+  await requireAllowedEdit(session, db, existing, data, { ownerChangesDriver: true });
   // An old 0 km trip stays editable; the order is only checked when a reading changes.
   const original = { start: existing.start_odometer, end: existing.end_odometer };
   if (

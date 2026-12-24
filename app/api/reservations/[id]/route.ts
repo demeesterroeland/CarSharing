@@ -3,8 +3,8 @@ import {
   notFound,
   readBody,
   readId,
+  requireAllowedEdit,
   requireCanEdit,
-  requireOwnEntry,
   requireSession,
   reservationStatusFor,
 } from "@/lib/api";
@@ -37,7 +37,7 @@ export const PUT = json(async (req, ctx) => {
   if (!existing) notFound();
   const session = await requireCanEdit(req, existing, db);
   const body = await readBody(req, reservationSchema);
-  requireOwnEntry(session, body.person_id, existing.person_id);
+  await requireAllowedEdit(session, db, existing, body);
   const expectedUpdatedAt = req.headers.get("X-Expected-Updated-At") ?? undefined;
   try {
     const status = await reservationStatusFor(session, db, body);

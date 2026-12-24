@@ -8,6 +8,7 @@ import { useCars } from "@/hooks/use-vehicles";
 import { monoLabel, paperLabel } from "@/lib/form-styles";
 import { buildMissingLabel } from "@/lib/i18n";
 import { useOnlineState } from "@/lib/offline/online-state";
+import { carsForEntry } from "@/lib/permissions";
 import { fullNameOf } from "@/lib/person-utils";
 import { useTheme } from "@/lib/theme-context";
 import { fmtDate, fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
@@ -325,7 +326,11 @@ export function ExpenseForm({
           name="car_id"
           control={control}
           render={({ field }) => (
-            <CarToggle cars={cars} value={field.value} onChange={field.onChange} />
+            <CarToggle
+              cars={carsForEntry(cars, me, defaultValues)}
+              value={field.value}
+              onChange={field.onChange}
+            />
           )}
         />
 

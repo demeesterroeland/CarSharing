@@ -1,4 +1,4 @@
-import { json, notFound, readBody, readId, requireCanEdit, requireOwnEntry } from "@/lib/api";
+import { json, notFound, readBody, readId, requireAllowedEdit, requireCanEdit } from "@/lib/api";
 import { getOneHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
@@ -20,7 +20,7 @@ export const PUT = json(async (req: Request, ctx) => {
   if (!existing) notFound();
   const session = await requireCanEdit(req, existing, db);
   const data = await readBody(req, expenseSchema);
-  requireOwnEntry(session, data.person_id, existing.person_id);
+  await requireAllowedEdit(session, db, existing, data);
   const expectedUpdatedAt = req.headers.get("X-Expected-Updated-At") ?? undefined;
   try {
     updateExpense(db, id, data, { expectedUpdatedAt });

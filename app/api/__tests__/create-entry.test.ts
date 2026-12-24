@@ -161,6 +161,17 @@ describe.each(routes)("/api/$name", ({ table, list, one, body }) => {
     expect(people()).toEqual([ME]);
   });
 
+  it("lets members move only their own entries to someone else's car", async () => {
+    const { id } = await (await post({ person_id: ME })).json();
+    const car = () => db.prepare(`SELECT car_id FROM ${table}`).pluck().get();
+    as(OWNER);
+    expect((await put(id, { person_id: ME, car_id: 2 })).status).toBe(403);
+    expect(car()).toBe(1);
+    as(ME);
+    expect((await put(id, { person_id: ME, car_id: 2 })).status).toBe(200);
+    expect(car()).toBe(2);
+  });
+
   it("treats an empty client id as none", async () => {
     await post({ person_id: ME, client_id: "" });
     expect((await post({ person_id: ME, client_id: "" })).status).toBe(201);

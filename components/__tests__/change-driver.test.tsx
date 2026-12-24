@@ -78,11 +78,17 @@ describe.each(["trip", "fuel"] as const)("driver of a saved %s", (form) => {
   });
 
   it("goes back to the original on a car of someone else", async () => {
-    open(form, saved);
+    open(form, { ...saved, person_id: 3 });
     await userEvent.selectOptions(driver()!, "Ben");
     await userEvent.click(screen.getByRole("button", { name: /Car B/ }));
     expect(driver()).toBeUndefined();
-    expect(await save()).toMatchObject({ person_id: 1, car_id: 2 });
+    expect(await save()).toMatchObject({ person_id: 3, car_id: 2 });
+  });
+
+  it("offers the owner only their own cars for someone else's entry", () => {
+    open(form, saved);
+    expect(screen.getByRole("button", { name: /Car A/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Car B/ })).toBeNull();
   });
 
   it("is locked for a member, and for a new entry", () => {

@@ -150,33 +150,37 @@ export async function requireCanEdit(
   return session;
 }
 
-/**
- * Throws 403 when a non-admin saves an entry in someone else's name. A new entry must be the
- * member's own; an existing one keeps its person, also when the car's owner corrects it.
- */
-export function requireOwnEntry(
-  session: SessionData,
-  personId: number,
-  expected: number | undefined = session.personId
-): void {
-  if (!session.isAdmin && personId !== expected) {
+/** Throws 403 when a non-admin creates an entry in someone else's name. */
+export function requireOwnEntry(session: SessionData, personId: number): void {
+  if (!session.isAdmin && personId !== session.personId) {
     forbidden("Not allowed to enter this in someone else's name");
   }
 }
 
-/** Throws 403 when the edit moves a trip or fill-up to someone else without the right to do so. */
-export async function requireDriverChange(
+/**
+ * Throws 403 when an edit leaves the entry in a place the person has no say over. The result must
+ * be an entry they may edit too, so a car's owner can't move someone's entry to another owner's
+ * car. Only an admin changes whose entry it is; with `ownerChangesDriver` also the car's owner.
+ */
+export async function requireAllowedEdit(
   session: SessionData,
   db: import("better-sqlite3").Database,
   before: { person_id: number; car_id: number },
-  after: { person_id: number; car_id: number }
+  after: { person_id: number; car_id: number },
+  { ownerChangesDriver = false } = {}
 ): Promise<void> {
-  if (after.person_id === before.person_id) return;
+  if (session.isAdmin) return;
   const { getCarById } = await import("./queries/cars");
-  const ownerOf = (carId: number) => getCarById(db, carId)?.owner_person_id;
-  const isAdmin = session.isAdmin ?? false;
-  if (!canChangeDriver(session.personId, isAdmin, ownerOf(before.car_id), ownerOf(after.car_id))) {
-    forbidden("Not allowed to change who this belongs to");
+  const ownerOf = (carId: number) => getCarById(db, carId)?.owner_person_id ?? null;
+  const ownerAfter = ownerOf(after.car_id);
+  if (after.person_id !== before.person_id) {
+    const allowed =
+      ownerChangesDriver &&
+      canChangeDriver(session.personId, false, ownerOf(before.car_id), ownerAfter);
+    if (!allowed) forbidden("Not allowed to change who this belongs to");
+  }
+  if (!canEdit(session.personId!, false, after, ownerAfter)) {
+    forbidden("Not allowed to move this to someone else's car");
   }
 }
 
