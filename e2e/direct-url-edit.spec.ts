@@ -92,12 +92,12 @@ test.describe("direct URL edit — close stays on page", () => {
   });
 
   test("closing edit form opened via direct URL stays on /fuel", async ({ page, request }) => {
-    const fuelCsrf = await loginAndGetCsrf(request, "alice", "alice");
-    const fuelApi = makeApi(request, fuelCsrf);
+    const fuelSession = await loginAndGetSession(request, "alice", "alice");
+    const fuelApi = makeApi(request, fuelSession.csrf);
     const entities = await getTestEntities(fuelApi);
 
     const fuel = await fuelApi.post<{ id: number }>("/api/fuel", {
-      person_id: entities.personId,
+      person_id: fuelSession.personId ?? entities.personId,
       car_id: entities.carId,
       date: TODAY,
       amount: 50,
@@ -128,12 +128,12 @@ test.describe("direct URL edit — close stays on page", () => {
   });
 
   test("closing edit form opened via direct URL stays on /expenses", async ({ page, request }) => {
-    const expCsrf = await loginAndGetCsrf(request, "alice", "alice");
-    const expApi = makeApi(request, expCsrf);
+    const expSession = await loginAndGetSession(request, "alice", "alice");
+    const expApi = makeApi(request, expSession.csrf);
     const entities = await getTestEntities(expApi);
 
     const exp = await expApi.post<{ id: number }>("/api/expenses", {
-      person_id: entities.personId,
+      person_id: expSession.personId ?? entities.personId,
       car_id: entities.carId,
       date: TODAY,
       amount: 25,
