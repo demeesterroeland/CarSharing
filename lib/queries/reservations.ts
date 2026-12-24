@@ -1,5 +1,6 @@
 import type { Reservation, ReservationInput } from "@/types";
 import type Database from "better-sqlite3";
+import { findIdByClientId } from "./client-id";
 
 export class ConflictError extends Error {
   constructor(message = "Conflict") {
@@ -39,13 +40,8 @@ export function getReservationById(db: Database.Database, id: number): Reservati
 }
 
 export function insertReservation(db: Database.Database, input: ReservationInput): number {
-  // Idempotency: if a client_id is provided and already exists, return that row's id.
-  if (input.client_id) {
-    const existing = db
-      .prepare("SELECT id FROM reservations WHERE client_id = ?")
-      .get(input.client_id) as { id: number } | undefined;
-    if (existing) return existing.id;
-  }
+  const existing = findIdByClientId(db, "reservations", input.client_id);
+  if (existing !== null) return existing;
   const result = db
     .prepare(
       "INSERT INTO reservations (person_id,car_id,start_date,end_date,start_time,end_time,status,note,client_id,updated_at) VALUES (?,?,?,?,?,?,?,?,?,datetime('now'))"

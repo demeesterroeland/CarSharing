@@ -77,6 +77,18 @@ describe("syncReservationCreate", () => {
     expect(row.last_app_write_nonce).toBeTruthy();
   });
 
+  it("does not create a second event for a reservation that has one", async () => {
+    const db = makeDb();
+    const id = seedReservation(db);
+    setSetting(db, "google_calendar_id", "cal-id");
+    setSetting(db, "google_oauth_refresh_token", "refresh-token");
+
+    await syncReservationCreate(db, id);
+    await syncReservationCreate(db, id);
+
+    expect(calMock.createEvent).toHaveBeenCalledOnce();
+  });
+
   it("passes owner email to createEvent when owner has email", async () => {
     const db = makeDb();
     const id = seedReservation(db);

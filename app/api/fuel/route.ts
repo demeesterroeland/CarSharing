@@ -1,7 +1,8 @@
-import { json, requireSession } from "@/lib/api";
+import { json, requireOwnEntry, requireSession } from "@/lib/api";
 import { listHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
+import { findIdByClientId } from "@/lib/queries/client-id";
 import { getFuelFillupById, getFuelFillups, insertFuelFillup } from "@/lib/queries/fuel-fillups";
 import { fuelFillupSchema } from "@/lib/schemas/fuel-fillup";
 import { NextResponse } from "next/server";
@@ -12,8 +13,12 @@ export const POST = json(async (req: Request) => {
   const session = await requireSession(req);
   const raw = await req.json();
   const data = fuelFillupSchema.parse(raw);
+  requireOwnEntry(session, data.person_id);
   const client_id = typeof raw.client_id === "string" ? raw.client_id : null;
   const db = getDb();
+  // Sent again because the first answer got lost: already saved, notified and synced.
+  const saved = findIdByClientId(db, "fuel_fillups", client_id);
+  if (saved !== null) return NextResponse.json(getFuelFillupById(db, saved));
   const id = insertFuelFillup(db, { ...data, client_id });
   const fillup = getFuelFillupById(db, id);
   notifyAdminOfChange({

@@ -15,6 +15,7 @@ const mockSession = {
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
 
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
+vi.mock("@/lib/queries/client-id", () => ({ findIdByClientId: () => null }));
 vi.mock("@/lib/queries/people", () => ({ isActivePerson: vi.fn(() => true) }));
 
 const mockGetReservations = vi.fn((..._a: unknown[]) => [{ id: 1 }]);
@@ -57,7 +58,7 @@ function postReq(body: unknown, withCsrf = true) {
 }
 
 const validReservation = {
-  person_id: 2,
+  person_id: 1,
   car_id: 3,
   start_date: "2025-06-01",
   end_date: "2025-06-03",

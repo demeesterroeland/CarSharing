@@ -1,4 +1,12 @@
-import { json, notFound, readBody, readId, requireCanEdit, requireSession } from "@/lib/api";
+import {
+  json,
+  notFound,
+  readBody,
+  readId,
+  requireCanEdit,
+  requireOwnEntry,
+  requireSession,
+} from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
@@ -28,6 +36,7 @@ export const PUT = json(async (req, ctx) => {
   if (!existing) notFound();
   const session = await requireCanEdit(req, existing, db);
   const body = await readBody(req, reservationSchema);
+  requireOwnEntry(session, body.person_id, existing.person_id);
   const expectedUpdatedAt = req.headers.get("X-Expected-Updated-At") ?? undefined;
   try {
     updateReservation(db, id, body, { expectedUpdatedAt });
