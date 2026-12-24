@@ -128,6 +128,8 @@ export const nl = {
   "form.driver_locked_hint": "Jouw naam — enkel admins kunnen voor anderen loggen",
   "form.read_only": "Alleen-lezen",
   "form.read_only_hint": "Alleen-lezen — je kan dit niet bewerken",
+  "form.pending_hint":
+    "Wacht op verbinding om te versturen. Iets fout? Verwijder de rit en voer ze opnieuw in.",
   "form.edit_reopens_hint":
     "Bewerken heropent de aanvraag — ze gaat terug naar 'in afwachting' en de eigenaar wordt opnieuw uitgenodigd.",
   "form.pick_dates_first": "Kies eerst een periode",
@@ -217,6 +219,7 @@ export const nl = {
   "toast.person_added": "Persoon toegevoegd",
   "toast.car_added": "Wagen toegevoegd",
   "toast.trip_saved": "Rit opgeslagen",
+  "toast.trip_queued": "Geen verbinding: rit bewaard op dit toestel, wordt later verstuurd",
   "toast.trip_deleted": "Rit verwijderd",
   "toast.fuel_saved": "Tankbeurt opgeslagen",
   "toast.expense_saved": "Kost opgeslagen",
@@ -668,6 +671,7 @@ export const nl = {
   "offline.conflict_toast": "Bewerkingsconflict — ververs en probeer opnieuw.",
   "offline.rejected_trip":
     "De wachtende rit van {date} ({start}–{end} km) is door de server geweigerd en niet opgeslagen. Voer hem opnieuw in.",
+  "offline.already_sent": "Deze rit is net verstuurd. Verwijder ze in de lijst.",
   "offline.rejected_generic":
     "Een wachtende bewerking is door de server geweigerd en niet opgeslagen.",
   "pwa.refreshing": "Verversen…",

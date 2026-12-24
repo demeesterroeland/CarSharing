@@ -12,6 +12,7 @@ import { useMe } from "@/hooks/use-me";
 import { useQueryParam } from "@/hooks/use-query-param";
 import { useCreateTrip, useDeleteTrip, useTrips, useUpdateTrip } from "@/hooks/use-trips";
 import { useCars } from "@/hooks/use-vehicles";
+import { isPendingId } from "@/lib/offline/pending-trips";
 import { canEdit } from "@/lib/permissions";
 import { fmtYearMonth, fontMono, tokens } from "@/lib/theme-tokens";
 import { Suspense, useEffect } from "react";
@@ -51,6 +52,7 @@ function TripsContent() {
 
   const editingReadOnly =
     editing != null &&
+    !isPendingId(editing.id) &&
     !(
       me?.personId != null &&
       canEdit(
@@ -143,10 +145,11 @@ function TripsContent() {
       <ModalSheet open={adding} onClose={closeModal} title={t("page.trip_add")}>
         <TripForm
           onSubmit={(data) =>
+            !createTrip.isPending &&
             createTrip.mutate(data as any, {
-              onSuccess: () => {
+              onSuccess: (trip) => {
                 closeModal();
-                toast.success(t("toast.trip_saved"));
+                toast.success(t(isPendingId(trip.id) ? "toast.trip_queued" : "toast.trip_saved"));
               },
               onError: (e) => toast.error(e.message),
             })
@@ -160,7 +163,8 @@ function TripsContent() {
           <TripForm
             key={editing.id}
             defaultValues={editing}
-            readOnly={editingReadOnly}
+            readOnly={editingReadOnly || isPendingId(editing.id)}
+            pending={isPendingId(editing.id)}
             onSubmit={(data) =>
               updateTrip.mutate({ id: editing.id, ...data } as any, {
                 onSuccess: () => {
@@ -187,7 +191,7 @@ function TripsContent() {
         )}
       </ModalSheet>
 
-      <Fab onClick={openAdd} label={t("page.trip_add")} />
+      <Fab onClick={openAdd} label={t("page.trip_add")} worksOffline />
     </div>
   );
 }

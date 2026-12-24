@@ -2,6 +2,7 @@
 import { CarBadge } from "@/components/car-badge";
 import { useLocale } from "@/components/locale-provider";
 import { PendingBadge } from "@/components/pending-badge";
+import { isPendingId } from "@/lib/offline/pending-trips";
 import { useTheme } from "@/lib/theme-context";
 import { fmtDate, fmtMoney, fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
 import type { Trip } from "@/types";
@@ -54,7 +55,6 @@ export function TripCard({ trip, onClick }: TripCardProps) {
           }}
         >
           {trip.location ?? trip.gps_coords ?? trip.parking ?? "—"}
-          {trip.id < 0 && <PendingBadge />}
         </div>
         <div
           style={{
@@ -69,6 +69,7 @@ export function TripCard({ trip, onClick }: TripCardProps) {
           {trip.start_odometer.toLocaleString("nl-BE")}
           {mono ? " – " : " → "}
           {trip.end_odometer.toLocaleString("nl-BE")}
+          {isPendingId(trip.id) && <PendingBadge />}
         </div>
       </div>
       <div style={{ textAlign: "right", flexShrink: 0 }}>

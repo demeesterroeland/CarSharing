@@ -10,6 +10,8 @@ const ONE_YEAR = 365 * ONE_DAY;
 const withPWA = withPWAInit({
   dest: "public",
   register: true,
+  // The default reloads the page when the connection is back, which empties an open form.
+  reloadOnOnline: false,
   workboxOptions: {
     skipWaiting: true,
     importScripts: ["/sw-helpers.js"],
@@ -23,7 +25,9 @@ const withPWA = withPWAInit({
         options: {
           cacheName: "api-auth",
           networkTimeoutSeconds: 5,
-          expiration: { maxEntries: 8, maxAgeSeconds: ONE_HOUR },
+          // As long as the data and the pages, or the app opens without a connection but
+          // does not know who uses it.
+          expiration: { maxEntries: 8, maxAgeSeconds: ONE_WEEK },
         },
       },
       // Health endpoint — never cache (used as a heartbeat).
@@ -169,7 +173,7 @@ const withPWA = withPWAInit({
         options: {
           cacheName: "pages-rsc",
           matchOptions: { ignoreSearch: true },
-          expiration: { maxEntries: 32, maxAgeSeconds: ONE_DAY },
+          expiration: { maxEntries: 32, maxAgeSeconds: ONE_WEEK },
         },
       },
       {
@@ -178,7 +182,7 @@ const withPWA = withPWAInit({
         options: {
           cacheName: "pages",
           matchOptions: { ignoreSearch: true },
-          expiration: { maxEntries: 32, maxAgeSeconds: ONE_DAY },
+          expiration: { maxEntries: 32, maxAgeSeconds: ONE_WEEK },
         },
       },
 

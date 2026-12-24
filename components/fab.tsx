@@ -24,11 +24,13 @@ interface Props {
   onClick: () => void;
   label?: string;
   onPick?: (action: string) => void;
+  /** What it adds can be saved without a connection. */
+  worksOffline?: boolean;
 }
 
-export function Fab({ onClick, label }: Props) {
+export function Fab({ onClick, label, worksOffline = false }: Props) {
   const t = useT();
-  const { online } = useOnlineState();
+  const online = useOnlineState().online || worksOffline;
   const { theme } = useTheme();
   const mono = theme === "mono";
   const handleClick = () => {
@@ -91,6 +93,17 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
   const { theme } = useTheme();
   const mono = theme === "mono";
 
+  // Without a connection only a trip can be saved: it waits in the queue.
+  const blocked = (key: string) => !online && key !== "trip";
+  const pick = (key: string) => {
+    if (blocked(key)) {
+      toast.error(t("offline.mutation_blocked"));
+      return;
+    }
+    setOpen(false);
+    onPick(key);
+  };
+
   return (
     <div
       style={{
@@ -135,10 +148,8 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
             return mono ? (
               <button
                 key={chit.key}
-                onClick={() => {
-                  setOpen(false);
-                  onPick(chit.key);
-                }}
+                onClick={() => pick(chit.key)}
+                aria-disabled={blocked(chit.key) || undefined}
                 onMouseEnter={() => setHoveredKey(chit.key)}
                 onMouseLeave={() => setHoveredKey(null)}
                 className="animate-pop-in"
@@ -150,7 +161,8 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
                   background: hovered ? tokens.ink : tokens.paper,
                   border: `1px solid ${tokens.paperDark}`,
                   borderRadius: "var(--radius-pill, 999px)",
-                  cursor: "pointer",
+                  cursor: blocked(chit.key) ? "default" : "pointer",
+                  opacity: blocked(chit.key) ? 0.45 : 1,
                   fontFamily: "var(--font-inter, 'Inter', system-ui, sans-serif)",
                   fontSize: 13,
                   fontWeight: 500,
@@ -167,10 +179,8 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
             ) : (
               <button
                 key={chit.key}
-                onClick={() => {
-                  setOpen(false);
-                  onPick(chit.key);
-                }}
+                onClick={() => pick(chit.key)}
+                aria-disabled={blocked(chit.key) || undefined}
                 onMouseEnter={() => setHoveredKey(chit.key)}
                 onMouseLeave={() => setHoveredKey(null)}
                 className="animate-pop-in"
@@ -181,7 +191,8 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
                   padding: "10px 14px",
                   background: hovered ? tokens.ink : tokens.paper,
                   border: `1.5px solid ${tokens.ink}`,
-                  cursor: "pointer",
+                  cursor: blocked(chit.key) ? "default" : "pointer",
+                  opacity: blocked(chit.key) ? 0.45 : 1,
                   fontFamily: fontMono,
                   fontSize: 11,
                   letterSpacing: 2,
@@ -200,23 +211,17 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
           })}
 
         <button
-          onClick={() => {
-            if (!online) {
-              toast.error(t("offline.mutation_blocked"));
-              return;
-            }
-            setOpen((o) => !o);
-          }}
+          onClick={() => setOpen((o) => !o)}
           aria-label={t("fab.open_menu")}
           aria-expanded={open}
           style={{
             width: 56,
             height: 56,
-            background: online ? (mono ? tokens.accent : tokens.ink) : tokens.inkMute,
+            background: mono ? tokens.accent : tokens.ink,
             color: tokens.paper,
             border: "none",
             borderRadius: mono ? "50%" : 0,
-            cursor: online ? "pointer" : "default",
+            cursor: "pointer",
             fontFamily: fontMono,
             fontSize: 28,
             fontWeight: 700,
@@ -227,7 +232,6 @@ export function MultiFab({ onPick }: { onPick: (action: string) => void }) {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            opacity: online ? 1 : 0.45,
           }}
         >
           +

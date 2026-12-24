@@ -22,6 +22,7 @@ import { useReservations } from "@/hooks/use-reservations";
 import { useSettlement } from "@/hooks/use-settlement";
 import { useTrips } from "@/hooks/use-trips";
 import { useCars } from "@/hooks/use-vehicles";
+import { isPendingId } from "@/lib/offline/pending-trips";
 import { useTheme } from "@/lib/theme-context";
 import {
   amtColor,
@@ -1097,10 +1098,11 @@ function Sheets({ sheet, setSheet }: { sheet: SheetType; setSheet: (s: SheetType
       <FormDialog open={sheet === "trip"} onClose={close}>
         <TripForm
           onSubmit={(d) =>
+            !createTrip.isPending &&
             createTrip.mutate(d as any, {
-              onSuccess: () => {
+              onSuccess: (trip) => {
                 close();
-                toast.success(t("toast.trip_saved"));
+                toast.success(t(isPendingId(trip.id) ? "toast.trip_queued" : "toast.trip_saved"));
               },
               onError: (e) => toast.error(e.message),
             })
@@ -1417,6 +1419,7 @@ function DashboardContent() {
             {editTrip && (
               <TripForm
                 defaultValues={editTrip}
+                pending={isPendingId(editTrip.id)}
                 onSubmit={(d) =>
                   updateTrip.mutate({ id: editTrip.id, ...d } as any, {
                     onSuccess: () => {

@@ -47,7 +47,7 @@ Note : The `data/` directory is gitignored.
 - **Dashboard** — per-member annual balance (credit/debt overview) and owner payout card
 - **Settlement** — two-step annual settlement: member balances → owner payouts
 - **Admin** — manage members, cars, and app settings
-- **Offline** — add entries offline, sync when back online (PWA)
+- **Offline** — view your data and add trips offline, sync when back online (PWA)
 
 ## Documentation
 
