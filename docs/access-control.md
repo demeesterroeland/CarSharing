@@ -69,7 +69,8 @@ for auditing those routes.
 1. **Own name only.** The create routes `POST /api/trips`, `/api/fuel`,
    `/api/expenses`, and `/api/reservations` take `person_id` from the request
    body and refuse it (403) when it is not the caller, unless the caller is an
-   admin (`requireOwnEntry`, #421). On `PUT` the entry keeps its person: only an
+   admin (`requireOwnEntry`, #421). One exception: a car's owner may create a
+   trip for anyone on **their own** car, to assign missing kilometres. On `PUT` the entry keeps its person: only an
    admin may move it to someone else, also when the car's owner edits it.
 
 2. **(PII stripped).** `GET /api/people` returns names, usernames, and discounts

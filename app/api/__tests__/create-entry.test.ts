@@ -118,6 +118,12 @@ describe.each(routes)("/api/$name", ({ table, list, one, body }) => {
     expect(sent.notifyAdminOfChange).not.toHaveBeenCalled();
   });
 
+  it(`${table === "trips" ? "lets" : "does not let"} the car's owner enter for someone else`, async () => {
+    as(OWNER);
+    const status = table === "trips" ? 201 : 403;
+    expect((await post({ person_id: ME })).status).toBe(status);
+  });
+
   it("lets an admin enter for someone else", async () => {
     as(ME, true);
     expect((await post({ person_id: OTHER })).status).toBe(201);
@@ -139,6 +145,12 @@ describe.each(routes)("/api/$name", ({ table, list, one, body }) => {
     as(OWNER, true);
     expect((await put(id, { person_id: OTHER })).status).toBe(200);
     expect(people()).toEqual([OTHER]);
+  });
+
+  it("treats an empty client id as none", async () => {
+    await post({ person_id: ME, client_id: "" });
+    expect((await post({ person_id: ME, client_id: "" })).status).toBe(201);
+    expect(people()).toEqual([ME, ME]);
   });
 
   it("returns the saved entry when it is sent again, without repeating the rest", async () => {

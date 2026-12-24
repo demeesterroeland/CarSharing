@@ -19,7 +19,7 @@ export const POST = json(async (req) => {
   const raw = await req.json();
   const body = reservationSchema.parse(raw);
   requireOwnEntry(session, body.person_id);
-  const client_id = typeof raw.client_id === "string" ? raw.client_id : null;
+  const client_id = typeof raw.client_id === "string" && raw.client_id ? raw.client_id : null;
   const db = getDb();
   // Sent again because the first answer got lost: already saved, notified and synced.
   const saved = findIdByClientId(db, "reservations", client_id);
