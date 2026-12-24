@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.23.2](https://github.com/demeesterroeland/CarSharing/compare/v1.23.1...v1.23.2) (2026-12-24)
+
+
+### 🐛 Bug fixes
+
+* **offline:** keep queued changes until the server has judged them ([#419](https://github.com/demeesterroeland/CarSharing/issues/419)) ([9720252](https://github.com/demeesterroeland/CarSharing/commit/972025228e75c40937c8487d068f7136c3c8d660))
+
 ## [1.23.1](https://github.com/demeesterroeland/CarSharing/compare/v1.23.0...v1.23.1) (2026-12-23)
 
 

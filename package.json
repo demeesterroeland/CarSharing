@@ -1,6 +1,6 @@
 {
   "name": "carsharing",
-  "version": "1.23.1",
+  "version": "1.23.2",
   "description": "A self-hosted Progressive Web App (PWA) for managing a car-sharing cooperative. Track mileage trips, fuel fill-ups, maintenance costs, car reservations, and per-member financial balances.",
   "scripts": {
     "dev": "next dev --webpack",
