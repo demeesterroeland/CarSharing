@@ -2,7 +2,6 @@
 import { useT } from "@/components/locale-provider";
 import PullToRefresh from "@/components/pull-to-refresh";
 import { useMe } from "@/hooks/use-me";
-import { isLoginPage } from "@/lib/api/client";
 import { clearPersonalCaches } from "@/lib/offline/clear-caches";
 import { OnlineStateProvider, useOnlineState } from "@/lib/offline/online-state";
 import type { QueuedMutation } from "@/lib/offline/outbox";
@@ -10,7 +9,7 @@ import { useBootPrewarm } from "@/lib/offline/prewarm";
 import { describeRejected } from "@/lib/offline/rejected";
 import { useSyncEngine } from "@/lib/offline/sync-engine";
 import { ThemeProvider, useTheme } from "@/lib/theme-context";
-import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { toast, Toaster } from "sonner";
@@ -76,16 +75,7 @@ function SessionGuard() {
 
 function BootPrewarm() {
   // useMe is the auth signal. Read it here so prewarm gates on auth.
-  const { data, isFetched } = useQuery<{ personId: number | null } | null>({
-    queryKey: ["me"],
-    queryFn: async () => {
-      const res = await fetch("/api/me");
-      if (!res.ok || isLoginPage(res)) return null;
-      return res.json();
-    },
-    staleTime: 5 * 60 * 1000,
-    networkMode: "offlineFirst",
-  });
+  const { data, isFetched } = useMe();
   useBootPrewarm(isFetched && data?.personId != null);
   const { setPendingCount } = useOnlineState();
   useSyncEngine({ personId: data?.personId, setPendingCount });

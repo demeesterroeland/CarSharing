@@ -108,14 +108,16 @@ test.describe("trips without a connection", () => {
     const personal = () =>
       page.evaluate(async () => {
         const urls = [];
-        for (const name of ["api-auth", "api-data", "pages", "pages-rsc"])
+        for (const name of ["api-auth", "api-data"])
           for (const r of await (await caches.open(name)).keys())
             urls.push(new URL(r.url).pathname);
         return urls;
       });
-    expect(await personal()).toContain("/api/trips");
+    expect(await personal()).toEqual(expect.arrayContaining(["/api/me", "/api/trips"]));
     await page.getByRole("button", { name: /uitloggen|log ?out|sign out/i }).click();
     await page.waitForURL(/\/login/);
-    await expect.poll(personal).not.toContain("/api/trips");
+    await page.waitForLoadState("networkidle");
+    // Not even the answer that nobody is signed in: the next person could get that one.
+    await expect.poll(personal).toEqual([]);
   });
 });

@@ -17,7 +17,8 @@ export function useMe() {
     queryKey: ["me"],
     queryFn: () =>
       apiFetch<Me>("/api/me").catch((err) => {
-        if (err instanceof ApiError) return null;
+        // Signed out. Any other error, such as a restarting server, says nothing about that.
+        if (err instanceof ApiError && err.status === 401) return null;
         throw err;
       }),
     // Short stale window + refetch on mount/focus so a server-side session

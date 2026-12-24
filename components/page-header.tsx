@@ -4,6 +4,7 @@ import { useTheme } from "@/lib/theme-context";
 import { fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
 import pkg from "@/package.json";
 import { Power } from "lucide-react";
+import { toast } from "sonner";
 import { LangSwitcher } from "./lang-switcher";
 import { NotificationBell } from "./notification-bell";
 import { OfflineBadge } from "./offline-badge";
@@ -27,7 +28,12 @@ export function PageHeader({ title, subtitle, right, titleSize = 26 }: Props) {
   const mono = theme === "mono";
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      toast.error(t("offline.logout_blocked"));
+      return;
+    }
     // A full page load: nothing of this person stays in memory for the next one.
     window.location.replace("/login");
   };

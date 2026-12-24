@@ -18,6 +18,11 @@ const withPWA = withPWAInit({
     runtimeCaching: [
       // ---- API routes (most specific first) ----
       // Auth & identity — must always reflect latest server state.
+      // The queue asks whose session this is before it sends: never answer that from the cache.
+      {
+        urlPattern: ({ url }) => url.pathname === "/api/me" && url.searchParams.has("fresh"),
+        handler: "NetworkOnly",
+      },
       {
         urlPattern: ({ url }) =>
           url.pathname === "/api/me" || url.pathname.startsWith("/api/auth/"),
@@ -28,6 +33,22 @@ const withPWA = withPWAInit({
           // As long as the data and the pages, or the app opens without a connection but
           // does not know who uses it.
           expiration: { maxEntries: 8, maxAgeSeconds: ONE_WEEK },
+          plugins: [
+            {
+              // Keep only an answer that names a person. A cached "signed out" would sign out
+              // whoever signs in next on a slow connection.
+              cacheWillUpdate: ({ response }) =>
+                response.ok && !response.redirected
+                  ? response
+                      .clone()
+                      .json()
+                      .then(
+                        (body) => (body ? response : null),
+                        () => null
+                      )
+                  : Promise.resolve(null),
+            },
+          ],
         },
       },
       // Health endpoint — never cache (used as a heartbeat).

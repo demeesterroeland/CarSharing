@@ -671,6 +671,7 @@ export const en: Messages = {
   "offline.conflict_toast": "Edit conflict — refresh and retry.",
   "offline.rejected_trip":
     "The queued trip of {date} ({start}–{end} km) was rejected by the server and not saved. Enter it again.",
+  "offline.logout_blocked": "Signing out is not available without a connection.",
   "offline.already_sent":
     "This trip is no longer waiting on this device. Check the list to see if it was saved.",
   "offline.rejected_generic": "A queued change was rejected by the server and not saved.",

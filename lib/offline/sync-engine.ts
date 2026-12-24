@@ -121,15 +121,15 @@ export async function drainOutbox(opts: DrainOptions = {}): Promise<DrainResult>
   return { drained, conflicts, rejected, failed };
 }
 
-/** Whose session this browser has now; null when signed out. Throws without an answer. */
-async function signedInPerson(): Promise<number | null> {
-  const res = await fetch("/api/me", {
+/** Whose session this browser has now; null when signed out. Throws without a clear answer. */
+export async function signedInPerson(): Promise<number | null> {
+  const res = await fetch("/api/me?fresh", {
     redirect: "manual", // to the login page
     signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
   });
   if (res.type === "opaqueredirect") return null;
-  if (res.status >= 500) throw new Error(`HTTP ${res.status}`);
-  return res.ok ? ((await res.json())?.personId ?? null) : null;
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json())?.personId ?? null;
 }
 
 export function useSyncEngine(opts?: {

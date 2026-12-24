@@ -671,6 +671,7 @@ export const nl = {
   "offline.conflict_toast": "Bewerkingsconflict — ververs en probeer opnieuw.",
   "offline.rejected_trip":
     "De wachtende rit van {date} ({start}–{end} km) is door de server geweigerd en niet opgeslagen. Voer hem opnieuw in.",
+  "offline.logout_blocked": "Uitloggen niet mogelijk zonder verbinding.",
   "offline.already_sent":
     "Deze rit wacht niet meer op dit toestel. Kijk in de lijst of ze is opgeslagen.",
   "offline.rejected_generic":
