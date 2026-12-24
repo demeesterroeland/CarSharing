@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { dateSchema } from "./date";
 
 export const fuelFillupSchema = z.object({
   person_id: z.number().int().positive(),
   car_id: z.number().int().positive(),
-  date: z.string().min(10),
+  date: dateSchema,
   amount: z.number().positive(),
   liters: z.number().positive(),
   full_tank: z

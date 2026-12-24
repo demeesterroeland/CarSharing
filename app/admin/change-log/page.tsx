@@ -7,16 +7,20 @@ import type { ChangeLogRow, FinancialValues } from "@/types/change-log";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "../_shared";
 
-const MONEY = ["amount", "price_per_km"];
 const PERCENT = ["discount", "discount_long"];
 
 function show(field: string, value: string | number | null, t: TFunction): string {
   if (value === null || value === "") return "—";
   if (field === "settled_outside") return t(value ? "log.yes" : "log.no");
-  if (typeof value === "number" && MONEY.includes(field)) {
+  if (typeof value === "number" && field === "amount") {
     return (value < 0 ? "−" : "") + fmtMoney(value);
   }
-  if (typeof value === "number" && PERCENT.includes(field)) return `${Math.round(value * 100)}%`;
+  if (typeof value === "number" && PERCENT.includes(field)) {
+    return `${Number((value * 100).toFixed(2)).toLocaleString("nl-BE")}%`;
+  }
+  if (typeof value === "number" && field === "price_per_km") {
+    return `€\u00a0${value.toLocaleString("nl-BE", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  }
   return String(value);
 }
 

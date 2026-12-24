@@ -1,5 +1,5 @@
 "use client";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, saveError, toApiError } from "@/lib/api/client";
 import {
   applyCreate,
   applyDelete,
@@ -58,12 +58,12 @@ export function useCreateExpense() {
           headers: { "Content-Type": "application/json", "x-csrf-token": getCsrfToken() },
           body: JSON.stringify({ ...input, client_id }),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw await toApiError(res);
         const server = (await res.json()) as Expense;
         replaceCreate<Expense>(qc, [QUERY_KEY], client_id, server);
         invalidateAll(qc);
         return server;
-      } catch {
+      } catch (e) {
         if (typeof navigator !== "undefined" && !navigator.onLine) {
           await enqueue({
             url: PATH,
@@ -75,7 +75,7 @@ export function useCreateExpense() {
           return optimistic;
         }
         rollbackCreate<Expense>(qc, [QUERY_KEY], client_id);
-        throw new Error("Failed to create expense");
+        throw saveError(e, "Failed to create expense");
       }
     },
   });
@@ -99,7 +99,7 @@ export function useUpdateExpense() {
           headers,
           body: JSON.stringify(input),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw await toApiError(res);
         invalidateAll(qc);
         return res.json();
       } catch (e) {
@@ -117,7 +117,7 @@ export function useUpdateExpense() {
         if (existing) applyUpdate<Expense>(qc, [QUERY_KEY], id, existing);
         if (e instanceof Error && e.message === "HTTP 403")
           throw new Error("No permission to update this record");
-        throw new Error("Failed to update expense");
+        throw saveError(e, "Failed to update expense");
       }
     },
   });
@@ -134,7 +134,7 @@ export function useDeleteExpense() {
           method: "DELETE",
           headers: { "x-csrf-token": getCsrfToken() },
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw await toApiError(res);
         invalidateAll(qc);
         return res.json();
       } catch (e) {
@@ -151,7 +151,7 @@ export function useDeleteExpense() {
         invalidateAll(qc);
         if (e instanceof Error && e.message === "HTTP 403")
           throw new Error("No permission to delete this record");
-        throw new Error("Failed to delete expense");
+        throw saveError(e, "Failed to delete expense");
       }
     },
   });

@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { dateSchema } from "./date";
 
 export const paymentSchema = z.object({
   person_id: z.number().int().positive(),
-  date: z.string().min(10),
+  date: dateSchema,
   amount: z.number().refine((n) => n !== 0),
   note: z
     .string()

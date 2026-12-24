@@ -65,3 +65,14 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
 
   return res.json() as Promise<T>;
 }
+
+/** What went wrong with a request sent without `apiFetch`. */
+export async function toApiError(res: Response): Promise<ApiError> {
+  const body = await res.json().catch(() => null);
+  return new ApiError(res.status, describeServerMessage(body?.error ?? `HTTP ${res.status}`, t));
+}
+
+/** The error to show: that the year is locked, or else the general message. */
+export function saveError(error: unknown, general: string): Error {
+  return error instanceof ApiError && error.status === 423 ? error : new Error(general);
+}

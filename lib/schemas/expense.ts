@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dateSchema } from "./date";
 
 const expenseCategorySchema = z
   .enum(["onderhoud", "keuring", "belasting", "verzekering", "diversen"])
@@ -9,7 +10,7 @@ const expenseCategorySchema = z
 export const expenseSchema = z.object({
   person_id: z.number().int().positive(),
   car_id: z.number().int().positive(),
-  date: z.string().min(10),
+  date: dateSchema,
   amount: z.number().positive(),
   description: z
     .string()

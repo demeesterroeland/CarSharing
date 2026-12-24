@@ -1,5 +1,5 @@
 "use client";
-import { apiFetch, isLoginPage } from "@/lib/api/client";
+import { apiFetch, isLoginPage, saveError, toApiError } from "@/lib/api/client";
 import { t } from "@/lib/i18n";
 import {
   applyCreate,
@@ -70,7 +70,7 @@ export function useCreateTrip() {
       };
       applyCreate<Trip>(qc, [QUERY_KEY], optimistic);
 
-      let refused = false;
+      let refused: Error | null = null;
       try {
         const res = await fetch(PATH, {
           method: "POST",
@@ -83,10 +83,10 @@ export function useCreateTrip() {
         });
         if (isLoginPage(res)) throw new Error("Signed out");
         if (!res.ok) {
-          const body = await res.json().catch(() => null);
+          const error = await toApiError(res);
           // An error in the server itself is not queued: it would hold up the queue.
-          refused = res.status === 500 || !canRetry(res, body?.error);
-          throw new Error(`HTTP ${res.status}`);
+          if (res.status === 500 || !canRetry(res, error.message)) refused = error;
+          throw error;
         }
         const server = (await res.json()) as Trip;
         replaceCreate<Trip>(qc, [QUERY_KEY], client_id, server);
@@ -94,7 +94,7 @@ export function useCreateTrip() {
         return server;
       } catch {
         try {
-          if (refused) throw new Error("Failed to create trip");
+          if (refused) throw refused;
           // No connection, whatever the browser says, no session or a server that restarts.
           // The server may have saved it already; it recognises client_id on the next try.
           const id = await enqueue({
@@ -106,8 +106,8 @@ export function useCreateTrip() {
           });
           await qc.invalidateQueries({ queryKey: OUTBOX_KEY });
           return { ...optimistic, id: -id };
-        } catch {
-          throw new Error("Failed to create trip");
+        } catch (e) {
+          throw saveError(e, "Failed to create trip");
         } finally {
           rollbackCreate<Trip>(qc, [QUERY_KEY], client_id);
         }
@@ -134,7 +134,7 @@ export function useUpdateTrip() {
           headers,
           body: JSON.stringify(input),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw await toApiError(res);
         invalidateAll(qc);
         return res.json();
       } catch (e) {
@@ -153,7 +153,7 @@ export function useUpdateTrip() {
         if (existing) applyUpdate<Trip>(qc, [QUERY_KEY], id, existing);
         if (e instanceof Error && e.message === "HTTP 403")
           throw new Error("No permission to update this record");
-        throw new Error("Failed to update trip");
+        throw saveError(e, "Failed to update trip");
       }
     },
   });
@@ -180,7 +180,7 @@ export function useDeleteTrip() {
             "x-csrf-token": document.cookie.match(/csrf-token=([^;]+)/)?.[1] ?? "",
           },
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw await toApiError(res);
         invalidateAll(qc);
         return res.json();
       } catch (e) {
@@ -197,7 +197,7 @@ export function useDeleteTrip() {
         invalidateAll(qc); // re-fetch to restore
         if (e instanceof Error && e.message === "HTTP 403")
           throw new Error("No permission to delete this record");
-        throw new Error("Failed to delete trip");
+        throw saveError(e, "Failed to delete trip");
       }
     },
   });

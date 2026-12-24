@@ -148,7 +148,7 @@ export function useSyncEngine(opts?: {
     setOutboxPerson(personId);
     if (!online || personId === undefined) return;
     const refresh = (item: QueuedMutation) => {
-      for (const key of [item.resource, "outbox", "dashboard", "car-state"]) {
+      for (const key of [item.resource, "outbox", "dashboard", "car-state", "settlement"]) {
         qc.invalidateQueries({ queryKey: [key] });
       }
     };

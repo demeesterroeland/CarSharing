@@ -160,6 +160,10 @@ describe.each(routes)("$name in a locked year", ({ name, table, list, one, body 
     expect(deleted).toMatchObject({ action: "delete", before: { person: "B" }, after: null });
   });
 
+  it.each(["2026/12/01", "2026-13-01", "abcdefghij"])("refuses the date %s", async (date) => {
+    expect((await post({ date })).status).toBe(400);
+  });
+
   it("does not log a save that changes no figures", async () => {
     const { id } = await (await post({})).json();
     const extra = name === "payments" ? { note: "x" } : { location: "x", description: "x" };
