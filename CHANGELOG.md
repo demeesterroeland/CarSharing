@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.24.0](https://github.com/demeesterroeland/CarSharing/compare/v1.23.2...v1.24.0) (2026-12-24)
+
+
+### ✨ New features
+
+* **offline:** enter new trips without a connection ([#424](https://github.com/demeesterroeland/CarSharing/issues/424)) ([9a72f03](https://github.com/demeesterroeland/CarSharing/commit/9a72f03643de2701fb2f18d8b167380ddcb83ae5))
+* **owner:** let a car's owner change the driver of a trip or fill-up ([#428](https://github.com/demeesterroeland/CarSharing/issues/428)) ([a425ba3](https://github.com/demeesterroeland/CarSharing/commit/a425ba32b0ed2e3d35809eb953cc747df4a27718))
+
+
+### 🐛 Bug fixes
+
+* **api:** check who an entry is for and save a resent entry only once ([#425](https://github.com/demeesterroeland/CarSharing/issues/425)) ([4f94212](https://github.com/demeesterroeland/CarSharing/commit/4f94212c7bf7f25a94cf46da9b4fee032ea1c0ef))
+
 ## [1.23.2](https://github.com/demeesterroeland/CarSharing/compare/v1.23.1...v1.23.2) (2026-12-24)
 
 
