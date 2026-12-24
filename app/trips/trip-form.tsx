@@ -542,7 +542,7 @@ export function TripForm({
                     {t("form.select_person_placeholder")}
                   </option>
                   {people
-                    .filter((p) => p.active || p.id === personId)
+                    .filter((p) => p.active || p.id === defaultValues?.person_id)
                     .map((p) => (
                       <option key={p.id} value={p.id}>
                         {fullNameOf(p)}

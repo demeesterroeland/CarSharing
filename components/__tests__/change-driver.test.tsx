@@ -11,7 +11,7 @@ vi.mock("@/hooks/use-me", () => ({ useMe: () => ({ data: me }) }));
 vi.mock("@/hooks/use-people", () => ({
   usePeople: () => ({
     data: [
-      { id: 1, first_name: "Ann", last_name: "", active: 1 },
+      { id: 1, first_name: "Ann", last_name: "", active: 0 },
       { id: 2, first_name: "Ben", last_name: "", active: 1 },
       { id: 3, first_name: "Owen", last_name: "", active: 1 },
     ],
@@ -70,6 +70,9 @@ describe.each(["trip", "fuel"] as const)("driver of a saved %s", (form) => {
 
   it("can be changed by the car's owner", async () => {
     open(form, saved);
+    await userEvent.selectOptions(driver()!, "Ben");
+    // The original driver stays in the list, also when no longer active.
+    await userEvent.selectOptions(driver()!, "Ann");
     await userEvent.selectOptions(driver()!, "Ben");
     expect(await save()).toMatchObject({ person_id: 2, car_id: 1 });
   });
