@@ -19,18 +19,22 @@
 
 import { json, notFound, readBody, readId, requireSession } from "@/lib/api";
 import { getDb } from "@/lib/db";
+import { saveEntry } from "@/lib/queries/change-log";
+import type { SessionData } from "@/lib/session";
+import type { LoggedEntity } from "@/types/change-log";
 import type Database from "better-sqlite3";
 import { NextResponse } from "next/server";
 import type { ZodSchema } from "zod";
 
+type Entity = Exclude<LoggedEntity, "year">;
 type Ctx = { params: Promise<Record<string, string>> };
 
 /**
  * Authorization guard run before a handler executes. Must throw an HttpError
- * (e.g. via `requireAdmin` or `forbidden()`) to reject the request; the return
- * value is ignored.
+ * (e.g. via `requireAdmin` or `forbidden()`) to reject the request, and return the
+ * session: the change log records who made a change.
  */
-export type Authorize = (req: Request) => Promise<unknown> | unknown;
+export type Authorize = (req: Request) => Promise<SessionData> | SessionData;
 
 // ---------------------------------------------------------------------------
 // Collection handlers  (app/api/<resource>/route.ts)
@@ -55,12 +59,14 @@ export function listHandler<T>(list: (db: Database.Database) => T[], authorize?:
 export function createHandler<T>(
   schema: ZodSchema<T>,
   insert: (db: Database.Database, data: T) => number,
+  entity: Entity,
   authorize: Authorize
 ) {
   return json(async (req: Request) => {
-    await authorize(req);
+    const session = await authorize(req);
     const data = await readBody(req, schema);
-    const id = insert(getDb(), data);
+    const db = getDb();
+    const id = saveEntry(db, session, entity, null, () => insert(db, data));
     return NextResponse.json({ id }, { status: 201 });
   });
 }
@@ -94,13 +100,15 @@ export function getOneHandler<T>(
 export function updateHandler<T>(
   schema: ZodSchema<T>,
   update: (db: Database.Database, id: number, data: T) => void,
+  entity: Entity,
   authorize: Authorize
 ) {
   return json(async (req: Request, ctx: Ctx) => {
-    await authorize(req);
+    const session = await authorize(req);
     const id = await readId(ctx);
     const data = await readBody(req, schema);
-    update(getDb(), id, data);
+    const db = getDb();
+    saveEntry(db, session, entity, id, () => update(db, id, data));
     return { ok: true };
   });
 }
@@ -112,11 +120,14 @@ export function updateHandler<T>(
  */
 export function deleteHandler(
   del: (db: Database.Database, id: number) => void,
+  entity: Entity,
   authorize: Authorize
 ) {
   return json(async (req: Request, ctx: Ctx) => {
-    await authorize(req);
-    del(getDb(), await readId(ctx));
+    const session = await authorize(req);
+    const id = await readId(ctx);
+    const db = getDb();
+    saveEntry(db, session, entity, id, () => del(db, id));
     return { ok: true };
   });
 }

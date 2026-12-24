@@ -11,6 +11,7 @@ import { getOneHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
 import { isReadingChange, readingsOrdered } from "@/lib/odometer";
+import { saveEntry } from "@/lib/queries/change-log";
 import { ConflictError, deleteTrip, getTripById, updateTrip } from "@/lib/queries/trips";
 import { tripSchema } from "@/lib/schemas/trip";
 import { NextResponse } from "next/server";
@@ -35,7 +36,7 @@ export const PUT = json(async (req: Request, ctx) => {
   }
   const expectedUpdatedAt = req.headers.get("X-Expected-Updated-At") ?? undefined;
   try {
-    updateTrip(db, id, data, { expectedUpdatedAt });
+    saveEntry(db, session, "trip", id, () => updateTrip(db, id, data, { expectedUpdatedAt }));
     notifyAdminOfChange({
       db,
       actor: session,
@@ -64,7 +65,7 @@ export const DELETE = json(async (req: Request, ctx) => {
   const existing = getTripById(db, id);
   if (!existing) notFound();
   const session = await requireCanEdit(req, existing, db);
-  deleteTrip(db, id);
+  saveEntry(db, session, "trip", id, () => deleteTrip(db, id));
   notifyAdminOfChange({
     db,
     actor: session,

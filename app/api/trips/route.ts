@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
 import { notifyUsersOfEvent } from "@/lib/notify-users";
 import { getCarById } from "@/lib/queries/cars";
+import { saveEntry } from "@/lib/queries/change-log";
 import { findIdByClientId } from "@/lib/queries/client-id";
 import { getTripById, getTrips, insertTrip } from "@/lib/queries/trips";
 import { newTripSchema } from "@/lib/schemas/trip";
@@ -25,7 +26,7 @@ export const POST = json(async (req: Request) => {
   // Sent again because the first answer got lost: already saved, notified and synced.
   const saved = findIdByClientId(db, "trips", client_id);
   if (saved !== null) return NextResponse.json(getTripById(db, saved));
-  const id = insertTrip(db, { ...data, client_id });
+  const id = saveEntry(db, session, "trip", null, () => insertTrip(db, { ...data, client_id }));
   const trip = getTripById(db, id);
   if (!session.isAdmin) {
     notifyAdminOfChange({

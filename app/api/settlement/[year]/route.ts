@@ -1,5 +1,6 @@
 import { badRequest, json, requireAdmin, requireAdminOrOwner } from "@/lib/api";
 import { getDb } from "@/lib/db";
+import { logYear } from "@/lib/queries/change-log";
 import { getSettlement, lockSettlement, unlockSettlement } from "@/lib/queries/settlement";
 
 export const GET = json(async (req, ctx) => {
@@ -17,11 +18,12 @@ export const POST = json(async (req, ctx) => {
   if (!Number.isFinite(year) || year < 2000 || year > 2100) {
     badRequest("Invalid year");
   }
-  const result = getSettlement(getDb(), year);
-  if (result.frozen) {
-    unlockSettlement(getDb(), year);
-  } else {
-    lockSettlement(getDb(), year, session.shortName ?? "admin");
-  }
+  const db = getDb();
+  const { frozen } = getSettlement(db, year);
+  db.transaction(() => {
+    if (frozen) unlockSettlement(db, year);
+    else lockSettlement(db, year, session.shortName ?? "admin");
+    logYear(db, session, frozen ? "unlock" : "lock", year);
+  })();
   return { ok: true };
 });

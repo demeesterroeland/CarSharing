@@ -14,6 +14,10 @@ const mockSession = {
 };
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
 
+vi.mock("@/lib/queries/change-log", () => ({
+  saveEntry: (_db: unknown, _actor: unknown, _entity: string, _id: unknown, write: () => unknown) =>
+    write(),
+}));
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 vi.mock("@/lib/queries/client-id", () => ({ findIdByClientId: () => null }));
 vi.mock("@/lib/queries/cars", () => ({ getCarById: () => ({ owner_person_id: 9 }) }));

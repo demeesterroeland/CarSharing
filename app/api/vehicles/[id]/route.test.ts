@@ -8,6 +8,10 @@ vi.mock("@/lib/env", () => ({
 const mockSession: Record<string, unknown> = { tenantSlug: "primary", personId: 1, isAdmin: false };
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
 
+vi.mock("@/lib/queries/change-log", () => ({
+  saveEntry: (_db: unknown, _actor: unknown, _entity: string, _id: unknown, write: () => unknown) =>
+    write(),
+}));
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 
 const mockIsActivePerson = vi.fn(() => true);

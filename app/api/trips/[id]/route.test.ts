@@ -14,6 +14,10 @@ const mockSession = {
 };
 vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) }));
 
+vi.mock("@/lib/queries/change-log", () => ({
+  saveEntry: (_db: unknown, _actor: unknown, _entity: string, _id: unknown, write: () => unknown) =>
+    write(),
+}));
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 vi.mock("@/lib/queries/people", () => ({ isActivePerson: vi.fn(() => true) }));
 

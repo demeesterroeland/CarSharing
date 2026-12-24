@@ -4,5 +4,5 @@ import { deletePayment, getPaymentById, updatePayment } from "@/lib/queries/paym
 import { paymentSchema } from "@/lib/schemas/payment";
 
 export const GET = getOneHandler(getPaymentById, requireAdmin);
-export const PUT = updateHandler(paymentSchema, updatePayment, requireAdmin);
-export const DELETE = deleteHandler(deletePayment, requireAdmin);
+export const PUT = updateHandler(paymentSchema, updatePayment, "payment", requireAdmin);
+export const DELETE = deleteHandler(deletePayment, "payment", requireAdmin);

@@ -1,6 +1,7 @@
 "use client";
 import { Fab } from "@/components/fab";
 import { useT } from "@/components/locale-provider";
+import { useYearLocked } from "@/hooks/use-locked-years";
 import {
   useCreatePayment,
   useDeletePayment,
@@ -8,6 +9,7 @@ import {
   useUpdatePayment,
 } from "@/hooks/use-payments";
 import { usePeople } from "@/hooks/use-people";
+import { calcPaymentYear } from "@/lib/formulas";
 import { fullNameOf } from "@/lib/person-utils";
 import {
   amtColor,
@@ -248,6 +250,8 @@ function PaymentAccordion({
   const { data: people = [] } = usePeople();
   const update = useUpdatePayment();
   const remove = useDeletePayment();
+  // A payment counts for the year before it.
+  const locked = useYearLocked()(calcPaymentYear(payment.date));
 
   const [f, setF] = useState<FormState>(() => fromPayment(payment));
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((p) => ({ ...p, [k]: v }));
@@ -379,6 +383,11 @@ function PaymentAccordion({
       {/* Expanded edit form */}
       {expanded && (
         <div style={{ padding: "0 14px 14px", borderTop: `1px solid ${tokens.paperDark}` }}>
+          {locked && (
+            <div style={{ paddingTop: 12, fontFamily: fontMono, fontSize: 9, color: tokens.amber }}>
+              🔒 {t("form.year_locked_hint")}
+            </div>
+          )}
           <div style={{ paddingTop: 12, marginBottom: 8 }}>
             <label style={labelStyle}>{t("form.person")}</label>
             <select
@@ -453,7 +462,7 @@ function PaymentAccordion({
               {t("action.cancel")}
             </button>
             <button
-              disabled={!dirty || update.isPending}
+              disabled={locked || !dirty || update.isPending}
               onClick={handleSave}
               style={{
                 flex: 2,
@@ -475,7 +484,7 @@ function PaymentAccordion({
 
           <button
             onClick={handleDelete}
-            disabled={remove.isPending}
+            disabled={locked || remove.isPending}
             style={{
               width: "100%",
               padding: "9px",

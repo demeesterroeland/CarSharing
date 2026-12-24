@@ -1,3 +1,6 @@
+import { t } from "@/lib/i18n";
+import { describeServerMessage } from "@/lib/locked-year";
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -57,7 +60,7 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
     if (res.status === 403 && body?.error === "Session revoked" && typeof window !== "undefined") {
       window.dispatchEvent(new Event("session-revoked"));
     }
-    throw new ApiError(res.status, body.error ?? "Request failed");
+    throw new ApiError(res.status, describeServerMessage(body.error ?? "Request failed", t));
   }
 
   return res.json() as Promise<T>;

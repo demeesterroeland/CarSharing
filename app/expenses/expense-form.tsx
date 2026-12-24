@@ -2,6 +2,7 @@
 import { CarToggle } from "@/components/car-toggle";
 import { useLocale, useT } from "@/components/locale-provider";
 import { ReceiptUpload } from "@/components/receipt-upload";
+import { useYearLocked } from "@/hooks/use-locked-years";
 import { useMe } from "@/hooks/use-me";
 import { usePeople } from "@/hooks/use-people";
 import { useCars } from "@/hooks/use-vehicles";
@@ -82,8 +83,8 @@ export function ExpenseForm({
   defaultValues,
   onSubmit,
   onCancel,
-  onDelete,
-  readOnly = false,
+  onDelete: onDeleteEntry,
+  readOnly: readOnlyEntry = false,
 }: Props) {
   const t = useT();
   const { locale } = useLocale();
@@ -97,6 +98,10 @@ export function ExpenseForm({
   const { online } = useOnlineState();
   const isAddMode = !defaultValues?.id;
   const isAdmin = me?.isAdmin ?? false;
+  const yearLocked = useYearLocked();
+  const inLockedYear = !isAddMode && yearLocked(defaultValues?.date);
+  const readOnly = readOnlyEntry || inLockedYear;
+  const onDelete = inLockedYear ? undefined : onDeleteEntry;
 
   const { register, handleSubmit, control, setValue, getValues } = useForm<
     FormInput,
@@ -120,7 +125,9 @@ export function ExpenseForm({
     control,
     name: ["person_id", "category", "settled_outside", "car_id", "date", "amount"],
   });
-  const canSubmit = !!(personId && carIdW && dateW && Number(amountW) > 0);
+  // Also when the date is moved into a locked year.
+  const dateLocked = yearLocked(dateW);
+  const canSubmit = !!(!dateLocked && personId && carIdW && dateW && Number(amountW) > 0);
   const missingLabel = buildMissingLabel([
     !carIdW && t("field.car"),
     isAdmin && !personId && t("field.driver"),
@@ -303,7 +310,7 @@ export function ExpenseForm({
       </div>
 
       <fieldset disabled={readOnly} style={fieldsetReset}>
-        {readOnly && (
+        {(readOnly || dateLocked) && (
           <div
             style={{
               padding: "8px 14px",
@@ -317,7 +324,7 @@ export function ExpenseForm({
                 : `1.5px dashed ${tokens.paperDark}`,
             }}
           >
-            🔒 {t("form.read_only_hint")}
+            🔒 {t(dateLocked ? "form.year_locked_hint" : "form.read_only_hint")}
           </div>
         )}
 
