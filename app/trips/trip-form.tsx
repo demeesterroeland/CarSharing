@@ -19,6 +19,7 @@ import {
   readingsOrdered,
 } from "@/lib/odometer";
 import { useOnlineState } from "@/lib/offline/online-state";
+import { canChangeDriver } from "@/lib/permissions";
 import { fullNameOf } from "@/lib/person-utils";
 import { useTheme } from "@/lib/theme-context";
 import { fmtDate, fmtMoney, fontMono, fontSerif, tokens } from "@/lib/theme-tokens";
@@ -126,6 +127,12 @@ export function TripForm({
   const { data: me } = useMe();
   const isAddMode = !defaultValues?.id;
   const isAdmin = me?.isAdmin ?? false;
+  const ownerOf = (id: number | undefined) => cars.find((c) => c.id === id)?.owner_person_id;
+  // For a new entry only an admin chooses the driver; a saved one also the car's owner.
+  const canChooseDriver = (newCarId: number | undefined) =>
+    isAddMode
+      ? isAdmin
+      : canChangeDriver(me?.personId, isAdmin, ownerOf(defaultValues?.car_id), ownerOf(newCarId));
   const { theme } = useTheme();
   const mono = theme === "mono";
   const { locale } = useLocale();
@@ -179,6 +186,12 @@ export function TripForm({
   const ordered = readingsKnown && readingsOrdered(startNum, endNum);
   const orderNeeded = readingsKnown && isReadingChange(original, startNum, endNum);
   const readingsOk = readingsKnown && (ordered || !orderNeeded);
+  // On a car where the driver can't be chosen, the entry stays with whom it belongs to.
+  const keepDriver = (newCarId: number) => {
+    if (defaultValues?.person_id && !isAddMode && !canChooseDriver(newCarId)) {
+      setValue("person_id", defaultValues.person_id);
+    }
+  };
   const canSubmit = !!(personId && carId && date && readingsOk);
   const km = readingsKnown ? Math.max(0, endNum - startNum) : 0;
   // Typed, or an old value that was changed: not the suggestion that equals start.
@@ -495,6 +508,7 @@ export function TripForm({
                 if (id === field.value) return;
                 const hadCar = Boolean(field.value);
                 field.onChange(id);
+                keepDriver(id);
                 if (isAddMode && hadCar) resetOdometers();
               }}
             />
@@ -505,7 +519,7 @@ export function TripForm({
         <div style={{ display: "flex", borderBottom: rowBorder }}>
           <div style={{ flex: 1, padding: "10px 14px", borderRight: rowBorder }}>
             {!mono && <span style={lbl}>{t("form.driver")}</span>}
-            {isAdmin ? (
+            {canChooseDriver(carId) ? (
               <>
                 {mono && <span style={lbl}>{t("form.driver")}</span>}
                 <select
@@ -528,7 +542,7 @@ export function TripForm({
                     {t("form.select_person_placeholder")}
                   </option>
                   {people
-                    .filter((p) => p.active)
+                    .filter((p) => p.active || p.id === personId)
                     .map((p) => (
                       <option key={p.id} value={p.id}>
                         {fullNameOf(p)}
@@ -627,7 +641,7 @@ export function TripForm({
             )}
           </div>
         </div>
-        {!isAdmin && !mono && (
+        {!canChooseDriver(carId) && !mono && (
           <div
             style={{
               padding: "6px 14px",

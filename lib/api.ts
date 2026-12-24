@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError, type ZodSchema } from "zod";
 import { validateCsrfToken } from "./csrf";
-import { canEdit } from "./permissions";
+import { canChangeDriver, canEdit } from "./permissions";
 import { checkRateLimit } from "./rate-limit";
 import type { SessionData } from "./session";
 import { extractTenantSlug, getCurrentTenantSlug, runWithTenant } from "./tenant-context";
@@ -162,6 +162,36 @@ export function requireOwnEntry(
   if (!session.isAdmin && personId !== expected) {
     forbidden("Not allowed to enter this in someone else's name");
   }
+}
+
+/** Throws 403 when the edit moves a trip or fill-up to someone else without the right to do so. */
+export async function requireDriverChange(
+  session: SessionData,
+  db: import("better-sqlite3").Database,
+  before: { person_id: number; car_id: number },
+  after: { person_id: number; car_id: number }
+): Promise<void> {
+  if (after.person_id === before.person_id) return;
+  const { getCarById } = await import("./queries/cars");
+  const ownerOf = (carId: number) => getCarById(db, carId)?.owner_person_id;
+  const isAdmin = session.isAdmin ?? false;
+  if (!canChangeDriver(session.personId, isAdmin, ownerOf(before.car_id), ownerOf(after.car_id))) {
+    forbidden("Not allowed to change who this belongs to");
+  }
+}
+
+/**
+ * The status a saved reservation gets: approving is up to the car's owner or an admin, so from
+ * anyone else it is always pending.
+ */
+export async function reservationStatusFor(
+  session: SessionData,
+  db: import("better-sqlite3").Database,
+  data: { car_id: number; status?: "pending" | "confirmed" | "rejected" }
+) {
+  const { getCarById } = await import("./queries/cars");
+  const ownsCar = getCarById(db, data.car_id)?.owner_person_id === session.personId;
+  return session.isAdmin || ownsCar ? data.status : "pending";
 }
 
 type Handler<T> = (

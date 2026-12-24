@@ -6,6 +6,7 @@ import {
   requireCanEdit,
   requireOwnEntry,
   requireSession,
+  reservationStatusFor,
 } from "@/lib/api";
 import { getDb } from "@/lib/db";
 import { t } from "@/lib/i18n";
@@ -39,7 +40,8 @@ export const PUT = json(async (req, ctx) => {
   requireOwnEntry(session, body.person_id, existing.person_id);
   const expectedUpdatedAt = req.headers.get("X-Expected-Updated-At") ?? undefined;
   try {
-    updateReservation(db, id, body, { expectedUpdatedAt });
+    const status = await reservationStatusFor(session, db, body);
+    updateReservation(db, id, { ...body, status }, { expectedUpdatedAt });
     syncReservationUpdate(db, id).catch(() => {});
     notifyAdminOfChange({
       db,

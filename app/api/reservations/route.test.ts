@@ -16,6 +16,7 @@ vi.mock("iron-session", () => ({ getIronSession: vi.fn(async () => mockSession) 
 
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 vi.mock("@/lib/queries/client-id", () => ({ findIdByClientId: () => null }));
+vi.mock("@/lib/queries/cars", () => ({ getCarById: () => null }));
 vi.mock("@/lib/queries/people", () => ({ isActivePerson: vi.fn(() => true) }));
 
 const mockGetReservations = vi.fn((..._a: unknown[]) => [{ id: 1 }]);

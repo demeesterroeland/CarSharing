@@ -35,3 +35,17 @@ export function canEdit(
   if (carOwnerPersonId !== null && carOwnerPersonId === personId) return true;
   return false;
 }
+
+/**
+ * May the person change who a saved trip or fill-up belongs to? An admin may; a car's owner may
+ * while the entry is, and stays, on a car of theirs.
+ */
+export function canChangeDriver(
+  personId: number | null | undefined,
+  isAdmin: boolean,
+  ownerBefore: number | null | undefined,
+  ownerAfter: number | null | undefined
+): boolean {
+  if (isAdmin) return true;
+  return personId != null && ownerBefore === personId && ownerAfter === personId;
+}
