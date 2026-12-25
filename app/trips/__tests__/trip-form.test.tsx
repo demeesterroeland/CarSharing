@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { t } from "@/lib/i18n";
+import { fmtMoney } from "@/lib/theme-tokens";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@testing-library/jest-dom";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -292,5 +293,44 @@ describe("TripForm location (#396)", () => {
     expect(data.gps_coords).toBe("51.100000, 4.400000");
     expect(data.start_odometer).toBe(900);
     expect(data.end_odometer).toBe(950);
+  });
+});
+
+describe("cost of a saved trip after a price change", () => {
+  // The page has a non-breaking space, which the text search reads as a normal one.
+  const euro = (amount: number) => fmtMoney(amount).replace(/\s/g, " ");
+  // Entered at 0.20 per km; car A costs 0.30 today.
+  const saved = {
+    id: 5,
+    person_id: 1,
+    car_id: 1,
+    date: "2026-05-01",
+    start_odometer: 100,
+    end_odometer: 200,
+    km: 100,
+    amount: 20,
+  };
+
+  it("shows the original amount and rate, also after a new distance", async () => {
+    renderForm({ defaultValues: saved });
+    expect(screen.getByText(t("form.rate_original"))).toBeInTheDocument();
+    expect(screen.getAllByText(euro(20))).not.toHaveLength(0);
+    fireEvent.change(document.querySelector('input[name="end_odometer"]') as HTMLInputElement, {
+      target: { value: "250" },
+    });
+    expect(await screen.findAllByText(euro(30))).not.toHaveLength(0);
+  });
+
+  it("shows today's price for another car", async () => {
+    renderForm({ defaultValues: saved });
+    await userEvent.click(screen.getByRole("button", { name: "Car B" }));
+    expect(await screen.findAllByText(euro(40))).not.toHaveLength(0);
+    expect(screen.queryByText(t("form.rate_original"))).not.toBeInTheDocument();
+  });
+
+  it("shows the normal rate when the price is still the same", () => {
+    renderForm({ defaultValues: { ...saved, amount: 30 } });
+    expect(screen.getByText(t("form.rate"))).toBeInTheDocument();
+    expect(screen.queryByText(t("form.rate_original"))).not.toBeInTheDocument();
   });
 });

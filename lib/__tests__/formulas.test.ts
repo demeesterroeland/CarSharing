@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcPaymentYear, calcPricePerLiter, calcTripAmount } from "../formulas";
+import { calcPaymentYear, calcPricePerLiter, calcTripAmount, rescaleTripAmount } from "../formulas";
 
 describe("calcTripAmount", () => {
   it("charges full price when person has no discount", () => {
@@ -22,6 +22,32 @@ describe("calcTripAmount", () => {
   it("handles exactly 500km", () => {
     // 500 * 0.20 * (1-0.25) = 75.00
     expect(calcTripAmount(500, 0.2, 0.25, 0.5)).toBeCloseTo(75.0);
+  });
+});
+
+describe("rescaleTripAmount", () => {
+  it("keeps the amount when the distance stays the same", () => {
+    expect(rescaleTripAmount({ km: 100, amount: 20 }, 100, 0.5, 0.1, 0.2)).toBe(20);
+  });
+
+  it("uses the old price over the 500 km limit too", () => {
+    const amount = calcTripAmount(400, 0.2, 0.25, 0.5);
+    expect(rescaleTripAmount({ km: 400, amount }, 900, 0.3, 0.25, 0.5)).toBeCloseTo(
+      calcTripAmount(900, 0.2, 0.25, 0.5)
+    );
+  });
+
+  it("uses the old discount for short trips", () => {
+    const amount = calcTripAmount(100, 0.2, 0.25, 0.5);
+    expect(rescaleTripAmount({ km: 100, amount }, 200, 0.3, 0, 0)).toBeCloseTo(30);
+  });
+
+  it("uses today's price for a trip that had no distance", () => {
+    expect(rescaleTripAmount({ km: 0, amount: 0 }, 100, 0.3, 0, 0)).toBeCloseTo(30);
+  });
+
+  it("keeps the old price per km when a trip is free today", () => {
+    expect(rescaleTripAmount({ km: 100, amount: 20 }, 50, 0.3, 1, 1)).toBeCloseTo(10);
   });
 });
 

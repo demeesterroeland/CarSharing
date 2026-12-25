@@ -180,6 +180,7 @@ export const en: Messages = {
   "form.parking_note": "Parking note",
   "form.breakdown": "Breakdown",
   "form.rate": "RATE",
+  "form.rate_original": "ORIGINAL RATE",
   "form.base_rate": "BASE RATE · {km} KM · -{pct}%",
   "form.total_discount": "TOTAL DISCOUNT",
   "form.tier_short": "{km} KM · −{pct}%",

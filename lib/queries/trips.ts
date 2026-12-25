@@ -1,4 +1,4 @@
-import { calcTripAmount } from "@/lib/formulas";
+import { calcTripAmount, rescaleTripAmount } from "@/lib/formulas";
 import type { Trip, TripInput } from "@/types";
 import type Database from "better-sqlite3";
 import { findIdByClientId } from "./client-id";
@@ -40,7 +40,8 @@ export function getTripById(db: Database.Database, id: number): Trip | null {
   );
 }
 
-function compute(db: Database.Database, input: TripInput) {
+/** @param saved - The trip as it is now, when this changes one: same car and driver keep its price. */
+function compute(db: Database.Database, input: TripInput, saved?: Trip | null) {
   const person = db
     .prepare("SELECT discount, discount_long FROM people WHERE id=?")
     .get(input.person_id) as { discount: number; discount_long: number } | undefined;
@@ -49,7 +50,9 @@ function compute(db: Database.Database, input: TripInput) {
     | undefined;
   if (!person || !car) throw new Error("Invalid person_id or car_id");
   const km = input.end_odometer - input.start_odometer;
-  const amount = calcTripAmount(km, car.price_per_km, person.discount, person.discount_long);
+  const rates = [car.price_per_km, person.discount, person.discount_long] as const;
+  const keepsPrice = saved?.car_id === input.car_id && saved.person_id === input.person_id;
+  const amount = keepsPrice ? rescaleTripAmount(saved, km, ...rates) : calcTripAmount(km, ...rates);
   return { km, amount };
 }
 
@@ -95,7 +98,7 @@ export function updateTrip(
       throw new ConflictError("Trip was modified after this offline edit");
     }
   }
-  const { km, amount } = compute(db, input);
+  const { km, amount } = compute(db, input, getTripById(db, id));
   db.prepare(
     `
     UPDATE trips SET person_id=?,car_id=?,date=?,start_odometer=?,end_odometer=?,km=?,amount=?,location=?,parking=?,gps_coords=? WHERE id=?

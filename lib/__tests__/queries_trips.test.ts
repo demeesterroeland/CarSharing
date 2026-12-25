@@ -66,6 +66,50 @@ describe("getTripById", () => {
   });
 });
 
+describe("updateTrip after a price change", () => {
+  const setup = () => {
+    const db = makeDb();
+    const pid = insertPerson(db, { ...basePerson, first_name: "Alice" });
+    const other = insertPerson(db, { ...basePerson, first_name: "Bob" });
+    const car = { price_per_km: 0.2, brand: null, color: null };
+    const cid = insertCar(db, { ...car, short: "CA", name: "Car A" });
+    const otherCar = insertCar(db, { ...car, short: "CB", name: "Car B", price_per_km: 0.5 });
+    const trip = {
+      person_id: pid,
+      car_id: cid,
+      date: "2026-05-01",
+      start_odometer: 0,
+      end_odometer: 100,
+      location: null,
+    };
+    const tid = insertTrip(db, trip);
+    db.prepare("UPDATE cars SET price_per_km = 0.3 WHERE id = ?").run(cid);
+    db.prepare("UPDATE people SET discount = 0.5 WHERE id = ?").run(pid);
+    const amountAfter = (change: Partial<typeof trip> | { location: string }) => {
+      updateTrip(db, tid, { ...trip, ...change });
+      return getTripById(db, tid)?.amount;
+    };
+    return { amountAfter, other, otherCar };
+  };
+
+  it("keeps the amount when only the location or date changes", () => {
+    const { amountAfter } = setup();
+    expect(amountAfter({ location: "Home" })).toBe(20);
+    expect(amountAfter({ date: "2026-05-02" })).toBe(20);
+  });
+
+  it("keeps the original price when the distance changes", () => {
+    expect(setup().amountAfter({ end_odometer: 150 })).toBeCloseTo(30);
+  });
+
+  it("uses today's price and discount when the driver or car changes", () => {
+    const a = setup();
+    expect(a.amountAfter({ person_id: a.other })).toBeCloseTo(30);
+    const b = setup();
+    expect(b.amountAfter({ car_id: b.otherCar })).toBeCloseTo(25);
+  });
+});
+
 describe("updateTrip", () => {
   it("with expectedUpdatedAt: succeeds when timestamp matches", () => {
     const db = makeDb();

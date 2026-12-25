@@ -179,6 +179,7 @@ export const nl = {
   "form.parking_note": "Parkeernotitie",
   "form.breakdown": "Overzicht",
   "form.rate": "TARIEF",
+  "form.rate_original": "OORSPRONKELIJK TARIEF",
   "form.base_rate": "BASIS · {km} KM · -{pct}%",
   "form.total_discount": "TOTALE KORTING",
   "form.tier_short": "{km} KM · −{pct}%",
