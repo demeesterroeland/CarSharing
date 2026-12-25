@@ -135,8 +135,11 @@ export function useUpdateTrip() {
           body: JSON.stringify(input),
         });
         if (!res.ok) throw await toApiError(res);
+        const { km, amount } = (await res.json()) as Pick<Trip, "km" | "amount">;
+        // The form works out a new amount from these, so they must belong to the new car and driver.
+        applyUpdate<Trip>(qc, [QUERY_KEY], id, { km, amount });
         invalidateAll(qc);
-        return res.json();
+        return {};
       } catch (e) {
         if (typeof navigator !== "undefined" && !navigator.onLine) {
           await enqueue({

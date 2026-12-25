@@ -243,8 +243,9 @@ export function TripForm({
         discLong
       )
     : amountToday;
-  // Today's price and discounts don't explain this amount, so they are not shown.
-  const earlierPrice = km > 0 && Math.abs(amount - amountToday) >= 0.005;
+  // Today's price and discounts don't explain this amount, so they are not shown. Without the
+  // driver, whose discount may still load, that is not known yet.
+  const earlierPrice = keepsPrice && person && km > 0 && Math.abs(amount - amountToday) >= 0.005;
 
   // A trip in the past starts at the car's reading on that date; today's uses the latest.
   const readingDate = date && date < new Date().toISOString().slice(0, 10) ? date : undefined;

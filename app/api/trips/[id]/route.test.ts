@@ -34,6 +34,8 @@ const existingTrip = {
   car_id: 10,
   start_odometer: 100,
   end_odometer: 200,
+  km: 100,
+  amount: 20,
 };
 
 const mockGetTripById = vi.fn();
@@ -117,7 +119,7 @@ describe("PUT /api/trips/[id]", () => {
   it("updates the trip and returns ok when the user is an admin", async () => {
     const res = await PUT(mutReq("PUT", validTrip), ctx);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    expect(await res.json()).toEqual({ ok: true, km: 100, amount: 20 });
     expect(mockUpdateTrip).toHaveBeenCalledWith(
       {},
       5,

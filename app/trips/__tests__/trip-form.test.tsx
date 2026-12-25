@@ -52,6 +52,7 @@ vi.mock("@/hooks/use-people", () => ({
   usePeople: () => ({
     data: [
       { id: 1, first_name: "Test", last_name: "Driver", discount: 0, discount_long: 0, active: 1 },
+      { id: 2, first_name: "Other", last_name: "Driver", discount: 0, discount_long: 0, active: 1 },
     ],
   }),
 }));
@@ -314,6 +315,7 @@ describe("cost of a saved trip after a price change", () => {
   it("shows the original amount and rate, also after a new distance", async () => {
     renderForm({ defaultValues: saved });
     expect(screen.getByText(t("form.rate_original"))).toBeInTheDocument();
+    expect(screen.getByText("€ 0,20 / km")).toBeInTheDocument();
     expect(screen.getAllByText(euro(20))).not.toHaveLength(0);
     fireEvent.change(document.querySelector('input[name="end_odometer"]') as HTMLInputElement, {
       target: { value: "250" },
@@ -325,6 +327,7 @@ describe("cost of a saved trip after a price change", () => {
     renderForm({ defaultValues: saved });
     await userEvent.click(screen.getByRole("button", { name: "Car B" }));
     expect(await screen.findAllByText(euro(40))).not.toHaveLength(0);
+    expect(screen.getByText("€ 0,40 / km")).toBeInTheDocument();
     expect(screen.queryByText(t("form.rate_original"))).not.toBeInTheDocument();
   });
 
