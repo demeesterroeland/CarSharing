@@ -2,6 +2,7 @@
 import { CarToggle } from "@/components/car-toggle";
 import { useLocale } from "@/components/locale-provider";
 import { LocationPicker } from "@/components/location-picker";
+import { useYearLocked } from "@/hooks/use-locked-years";
 import { useMe } from "@/hooks/use-me";
 import { usePeople } from "@/hooks/use-people";
 import { useLastCarState } from "@/hooks/use-vehicle-state";
@@ -118,15 +119,19 @@ export function TripForm({
   defaultValues,
   onSubmit,
   onCancel,
-  onDelete,
+  onDelete: onDeleteEntry,
   pending = false,
-  readOnly = pending,
+  readOnly: readOnlyEntry = pending,
 }: Props) {
   const { data: people = [] } = usePeople();
   const { data: cars = [] } = useCars();
   const { data: me } = useMe();
   const isAddMode = !defaultValues?.id;
   const isAdmin = me?.isAdmin ?? false;
+  const yearLocked = useYearLocked();
+  const inLockedYear = !pending && !isAddMode && yearLocked(defaultValues?.date);
+  const readOnly = readOnlyEntry || inLockedYear;
+  const onDelete = inLockedYear ? undefined : onDeleteEntry;
   const ownerOf = (id: number | undefined) => cars.find((c) => c.id === id)?.owner_person_id;
   // For a new entry only an admin chooses the driver; a saved one also the car's owner.
   const canChooseDriver = (newCarId: number | undefined) =>
@@ -192,7 +197,9 @@ export function TripForm({
       setValue("person_id", defaultValues.person_id);
     }
   };
-  const canSubmit = !!(personId && carId && date && readingsOk);
+  // Also when the date is moved into a locked year.
+  const dateLocked = !pending && yearLocked(date);
+  const canSubmit = !!(!dateLocked && personId && carId && date && readingsOk);
   const km = readingsKnown ? Math.max(0, endNum - startNum) : 0;
   // Typed, or an old value that was changed: not the suggestion that equals start.
   const orderError =
@@ -480,7 +487,7 @@ export function TripForm({
       </div>
 
       <fieldset disabled={readOnly} style={fieldsetReset}>
-        {readOnly && (
+        {(readOnly || dateLocked) && (
           <div
             style={{
               padding: "8px 14px",
@@ -492,7 +499,9 @@ export function TripForm({
               borderBottom: rowBorder,
             }}
           >
-            {pending ? `↻ ${t("form.pending_hint")}` : `🔒 ${t("form.read_only_hint")}`}
+            {pending
+              ? `↻ ${t("form.pending_hint")}`
+              : `🔒 ${t(dateLocked ? "form.year_locked_hint" : "form.read_only_hint")}`}
           </div>
         )}
 

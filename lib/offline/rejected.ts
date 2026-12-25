@@ -1,4 +1,5 @@
 import type { TFunction } from "@/lib/i18n";
+import { describeServerMessage } from "@/lib/locked-year";
 import { parseReading, readingsOrdered } from "@/lib/odometer";
 import type { QueuedMutation } from "./outbox";
 
@@ -11,6 +12,7 @@ export function describeRejected(
   serverMessage: string,
   t: TFunction
 ): { title: string; reason: string } {
+  serverMessage = describeServerMessage(serverMessage, t);
   const body = (item.body ?? {}) as Record<string, unknown>;
   if (item.resource !== "trips" || typeof body.date !== "string") {
     return { title: t("offline.rejected_generic"), reason: serverMessage };

@@ -1,3 +1,6 @@
+import { t } from "@/lib/i18n";
+import { describeServerMessage } from "@/lib/locked-year";
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -57,8 +60,19 @@ export async function apiFetch<T>(path: string, options?: RequestInit): Promise<
     if (res.status === 403 && body?.error === "Session revoked" && typeof window !== "undefined") {
       window.dispatchEvent(new Event("session-revoked"));
     }
-    throw new ApiError(res.status, body.error ?? "Request failed");
+    throw new ApiError(res.status, describeServerMessage(body.error ?? "Request failed", t));
   }
 
   return res.json() as Promise<T>;
+}
+
+/** What went wrong with a request sent without `apiFetch`. */
+export async function toApiError(res: Response): Promise<ApiError> {
+  const body = await res.json().catch(() => null);
+  return new ApiError(res.status, describeServerMessage(body?.error ?? `HTTP ${res.status}`, t));
+}
+
+/** The error to show: that the year is locked, or else the general message. */
+export function saveError(error: unknown, general: string): Error {
+  return error instanceof ApiError && error.status === 423 ? error : new Error(general);
 }

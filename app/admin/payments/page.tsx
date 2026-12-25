@@ -1,6 +1,7 @@
 "use client";
 import { Fab } from "@/components/fab";
 import { useT } from "@/components/locale-provider";
+import { useYearLocked } from "@/hooks/use-locked-years";
 import {
   useCreatePayment,
   useDeletePayment,
@@ -8,6 +9,7 @@ import {
   useUpdatePayment,
 } from "@/hooks/use-payments";
 import { usePeople } from "@/hooks/use-people";
+import { calcPaymentYear } from "@/lib/formulas";
 import { fullNameOf } from "@/lib/person-utils";
 import {
   amtColor,
@@ -21,6 +23,7 @@ import {
 import type { Payment } from "@/types";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
+import { toast } from "sonner";
 
 // ── Sheet styles ──────────────────────────────────────────────
 const overlayStyle: React.CSSProperties = {
@@ -87,6 +90,15 @@ function fromPayment(p: Payment): FormState {
   };
 }
 
+function LockedHint() {
+  const t = useT();
+  return (
+    <div style={{ padding: "0 0 12px", fontFamily: fontMono, fontSize: 9, color: tokens.amber }}>
+      🔒 {t("form.year_locked_hint")}
+    </div>
+  );
+}
+
 // ── Add payment sheet ─────────────────────────────────────────
 function AddPaymentSheet({ onClose }: { onClose: () => void }) {
   const t = useT();
@@ -95,7 +107,9 @@ function AddPaymentSheet({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState<FormState>(emptyForm());
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((p) => ({ ...p, [k]: v }));
 
-  const valid = f.person_id !== "" && f.date.length >= 10 && Number(f.amount) !== 0;
+  // A payment counts for the year before it.
+  const locked = useYearLocked()(calcPaymentYear(f.date));
+  const valid = !locked && f.person_id !== "" && f.date.length >= 10 && Number(f.amount) !== 0;
 
   function handleSave() {
     if (!valid || create.isPending) return;
@@ -106,7 +120,7 @@ function AddPaymentSheet({ onClose }: { onClose: () => void }) {
         amount: Number(f.amount),
         note: f.note || null,
       },
-      { onSuccess: onClose }
+      { onSuccess: onClose, onError: (e) => toast.error(e.message) }
     );
   }
 
@@ -178,6 +192,7 @@ function AddPaymentSheet({ onClose }: { onClose: () => void }) {
       </div>
 
       <div style={{ padding: 16 }}>
+        {locked && <LockedHint />}
         <div style={{ marginBottom: 8 }}>
           <label style={labelStyle}>{t("form.person")}</label>
           <select
@@ -248,8 +263,12 @@ function PaymentAccordion({
   const { data: people = [] } = usePeople();
   const update = useUpdatePayment();
   const remove = useDeletePayment();
+  const yearLocked = useYearLocked();
+  const locked = yearLocked(payment.year);
 
   const [f, setF] = useState<FormState>(() => fromPayment(payment));
+  // A payment counts for the year before it.
+  const dateLocked = yearLocked(calcPaymentYear(f.date));
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setF((p) => ({ ...p, [k]: v }));
   const [deleteConfirm, setDeleteConfirm] = useState(false);
 
@@ -267,6 +286,8 @@ function PaymentAccordion({
     Number(f.amount) !== payment.amount ||
     (f.note || null) !== (payment.note ?? null);
 
+  const canSave = dirty && !locked && !dateLocked && !update.isPending;
+
   function handleSave() {
     update.mutate(
       {
@@ -276,7 +297,7 @@ function PaymentAccordion({
         amount: Number(f.amount),
         note: f.note || null,
       },
-      { onSuccess: onToggle }
+      { onSuccess: onToggle, onError: (e) => toast.error(e.message) }
     );
   }
 
@@ -285,7 +306,10 @@ function PaymentAccordion({
       setDeleteConfirm(true);
       return;
     }
-    remove.mutate(payment.id, { onSuccess: () => setDeleteConfirm(false) });
+    remove.mutate(payment.id, {
+      onSuccess: () => setDeleteConfirm(false),
+      onError: (e) => toast.error(e.message),
+    });
   }
 
   function handleCancel() {
@@ -379,59 +403,65 @@ function PaymentAccordion({
       {/* Expanded edit form */}
       {expanded && (
         <div style={{ padding: "0 14px 14px", borderTop: `1px solid ${tokens.paperDark}` }}>
-          <div style={{ paddingTop: 12, marginBottom: 8 }}>
-            <label style={labelStyle}>{t("form.person")}</label>
-            <select
-              value={f.person_id}
-              onChange={(e) =>
-                set("person_id", e.target.value === "" ? "" : Number(e.target.value))
-              }
-              style={inputStyle}
-            >
-              <option value="">— {t("form.person")} —</option>
-              {people
-                .filter((p) => p.active)
-                .map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {fullNameOf(p)}
-                  </option>
-                ))}
-            </select>
-          </div>
+          <fieldset
+            disabled={locked}
+            style={{ border: 0, margin: 0, padding: 0, minInlineSize: "auto" }}
+          >
+            <div style={{ paddingTop: 12, marginBottom: 8 }}>
+              {(locked || dateLocked) && <LockedHint />}
+              <label style={labelStyle}>{t("form.person")}</label>
+              <select
+                value={f.person_id}
+                onChange={(e) =>
+                  set("person_id", e.target.value === "" ? "" : Number(e.target.value))
+                }
+                style={inputStyle}
+              >
+                <option value="">— {t("form.person")} —</option>
+                {people
+                  .filter((p) => p.active)
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {fullNameOf(p)}
+                    </option>
+                  ))}
+              </select>
+            </div>
 
-          <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t("form.date")}</label>
+            <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t("form.date")}</label>
+                <input
+                  type="date"
+                  value={f.date}
+                  onChange={(e) => set("date", e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={labelStyle}>{t("form.amount")} (€)</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={f.amount}
+                  onChange={(e) => set("amount", e.target.value)}
+                  style={inputStyle}
+                />
+              </div>
+            </div>
+
+            <div style={{ marginBottom: 12 }}>
+              <label style={labelStyle}>
+                {t("form.note")} ({t("form.optional")})
+              </label>
               <input
-                type="date"
-                value={f.date}
-                onChange={(e) => set("date", e.target.value)}
+                type="text"
+                value={f.note}
+                onChange={(e) => set("note", e.target.value)}
                 style={inputStyle}
               />
             </div>
-            <div style={{ flex: 1 }}>
-              <label style={labelStyle}>{t("form.amount")} (€)</label>
-              <input
-                type="number"
-                step="0.01"
-                value={f.amount}
-                onChange={(e) => set("amount", e.target.value)}
-                style={inputStyle}
-              />
-            </div>
-          </div>
-
-          <div style={{ marginBottom: 12 }}>
-            <label style={labelStyle}>
-              {t("form.note")} ({t("form.optional")})
-            </label>
-            <input
-              type="text"
-              value={f.note}
-              onChange={(e) => set("note", e.target.value)}
-              style={inputStyle}
-            />
-          </div>
+          </fieldset>
 
           <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
             <button
@@ -453,15 +483,15 @@ function PaymentAccordion({
               {t("action.cancel")}
             </button>
             <button
-              disabled={!dirty || update.isPending}
+              disabled={!canSave}
               onClick={handleSave}
               style={{
                 flex: 2,
                 padding: "9px",
-                background: dirty && !update.isPending ? tokens.ink : tokens.paperDark,
-                color: dirty && !update.isPending ? tokens.paper : tokens.inkMute,
+                background: canSave ? tokens.ink : tokens.paperDark,
+                color: canSave ? tokens.paper : tokens.inkMute,
                 border: "none",
-                cursor: dirty && !update.isPending ? "pointer" : "default",
+                cursor: canSave ? "pointer" : "default",
                 fontFamily: fontMono,
                 fontSize: 9,
                 fontWeight: 700,
@@ -475,7 +505,7 @@ function PaymentAccordion({
 
           <button
             onClick={handleDelete}
-            disabled={remove.isPending}
+            disabled={locked || remove.isPending}
             style={{
               width: "100%",
               padding: "9px",

@@ -15,6 +15,7 @@ import {
 import { amtColor, fmtMoney, fontMono, fontSerif, signPrefix, tokens } from "@/lib/theme-tokens";
 import type { AnnotatedTransfer, MemberStatement } from "@/types";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 
@@ -902,7 +903,7 @@ function AdminSettlementPageContent() {
 
   const lock = useMutation({
     mutationFn: () => apiFetch(`/api/settlement/${year}`, { method: "POST" }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["settlement", year] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["settlement"] }),
   });
 
   function handleDownload() {
@@ -1190,6 +1191,27 @@ function AdminSettlementPageContent() {
                   ? t("settlement.unfinalize")
                   : t("settlement.finalize")}
             </button>
+          )}
+          {me?.isAdmin && (
+            <Link
+              href="/admin/change-log"
+              style={{
+                display: "block",
+                marginTop: 8,
+                padding: "8px",
+                textAlign: "center",
+                fontFamily: fontMono,
+                fontSize: 9,
+                fontWeight: 700,
+                letterSpacing: 2,
+                textTransform: "uppercase",
+                color: tokens.inkDim,
+                border: `1px solid ${tokens.paperDark}`,
+                textDecoration: "none",
+              }}
+            >
+              {t("log.title")}
+            </Link>
           )}
         </>
       )}

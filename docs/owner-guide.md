@@ -111,7 +111,11 @@ Click **Send message** next to a member row to copy a pre-filled payment message
 
 ### Locking a settlement
 
-Once all transfers are confirmed, click **Finalize settlement** to close the period. Finalized settlements are archived and excluded from future calculations. A finalized settlement can be reopened with **Reopen settlement** if corrections are needed.
+Once all transfers are confirmed, click **Finalize settlement** to close the period. Finalized settlements are archived and excluded from future calculations.
+
+While a year is finalized nobody can add, change or delete trips, fill-ups, expenses or payments of that year, admins included. To correct something, an admin clicks **Reopen settlement**, makes the change and finalizes the year again.
+
+Admins find who changed what under **Changes**, below the button: every change and deletion of these entries, new prices and discounts, and when a year was finalized or reopened.
 
 ![Settlement — Finalize settlement button](screenshots/owner-112-settlement-lock.png)
 

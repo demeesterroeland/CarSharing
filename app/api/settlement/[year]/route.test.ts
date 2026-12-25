@@ -3,7 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/env", () => ({
   env: { SESSION_PASSWORD: "test-password-32-chars-minimum!!", NODE_ENV: "test" },
 }));
-vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
+vi.mock("@/lib/db", () => ({
+  getDb: vi.fn(() => ({ transaction: (run: () => void) => run })),
+}));
+vi.mock("@/lib/queries/change-log", () => ({ logYear: vi.fn() }));
 
 const mockSession: Record<string, unknown> = {
   tenantSlug: "primary",
@@ -69,7 +72,7 @@ describe("GET /api/settlement/[year]", () => {
     const res = await GET(getReq("2025"), makeCtx("2025"));
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(fakeSettlement);
-    expect(mockGetSettlement).toHaveBeenCalledWith({}, 2025);
+    expect(mockGetSettlement).toHaveBeenCalledWith(expect.anything(), 2025);
   });
 
   it("returns 403 for non-admin, non-owner", async () => {

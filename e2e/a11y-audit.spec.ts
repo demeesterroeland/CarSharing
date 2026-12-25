@@ -138,6 +138,7 @@ test.describe("a11y — admin routes", () => {
 
   for (const route of [
     "/admin",
+    "/admin/change-log",
     "/admin/members",
     "/admin/payments",
     "/admin/payout",

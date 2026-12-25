@@ -51,7 +51,7 @@ Click **← View as** next to any member to log in as them. Useful for troublesh
 
 The Payments page (`Admin → Payments`) is where you record money that members have actually transferred to the cooperative's bank account.
 
-After a settlement is finalized, members with a negative balance owe money. As those transfers arrive, log them here so the settlement page can track what is still outstanding.
+Members with a negative balance owe money. As their transfers arrive, log them here so the settlement page can track what is still outstanding. Finalize the settlement once all transfers are in: a finalized year accepts no more payments until an admin reopens it.
 
 ![Payments page with recorded transfers](screenshots/admin-202-payments.png)
 

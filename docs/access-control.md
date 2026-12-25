@@ -78,6 +78,11 @@ for auditing those routes.
    The `status` of a reservation is ignored on `POST` and `PUT` unless the
    caller may approve it.
 
+   **Locked year.** Once a year is locked, nobody adds, changes or deletes
+   trips, fill-ups, expenses or payments of that year, admins included (423,
+   `saveEntry`, #429). Only an admin locks and reopens a year, and only an
+   admin reads the log of changes (`/api/admin/change-log`).
+
 2. **(PII stripped).** `GET /api/people` returns names, usernames, and discounts
    to non-admins but removes `email` and `bank_account` (fixed in #268).
    `password_hash` and `session_epoch` are **always** stripped server-side in

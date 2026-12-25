@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError, type ZodSchema } from "zod";
 import { validateCsrfToken } from "./csrf";
+import { YearLockedError } from "./locked-year";
 import { canChangeDriver, canEdit } from "./permissions";
 import { checkRateLimit } from "./rate-limit";
 import type { SessionData } from "./session";
@@ -234,6 +235,9 @@ export function json<T>(handler: Handler<T>) {
     } catch (err) {
       if (err instanceof HttpError) {
         return NextResponse.json({ error: err.message }, { status: err.status });
+      }
+      if (err instanceof YearLockedError) {
+        return NextResponse.json({ error: err.message }, { status: 423 });
       }
       if (err instanceof ZodError) {
         return NextResponse.json(

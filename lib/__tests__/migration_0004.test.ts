@@ -48,6 +48,7 @@ describe("migration 0004 — car owner era", () => {
       INSERT INTO _migrations (filename) VALUES ('0025_reservation_times.sql');
       INSERT INTO _migrations (filename) VALUES ('0026_notifications.sql');
       INSERT INTO _migrations (filename) VALUES ('0027_owner_notify_prefs.sql');
+      INSERT INTO _migrations (filename) VALUES ('0028_change_log.sql');
     `);
     runMigrations(db2);
     const car = db2.prepare("SELECT owner_from FROM cars WHERE short = 'XX'").get() as {

@@ -46,6 +46,7 @@ const ALL_MIGRATIONS = [
   "0025_reservation_times.sql",
   "0026_notifications.sql",
   "0027_owner_notify_prefs.sql",
+  "0028_change_log.sql",
 ];
 
 const LATER_MIGRATIONS = ALL_MIGRATIONS.slice(10); // 0011–0022
@@ -203,7 +204,7 @@ describe("forward migration — 0001–0010 → 0011–0022", () => {
       .prepare("SELECT filename FROM _migrations ORDER BY filename")
       .pluck()
       .all() as string[];
-    expect(applied).toHaveLength(27);
+    expect(applied).toHaveLength(28);
     for (const f of ALL_MIGRATIONS) {
       expect(applied).toContain(f);
     }
@@ -214,6 +215,6 @@ describe("forward migration — 0001–0010 → 0011–0022", () => {
       .prepare("SELECT filename FROM _migrations ORDER BY filename")
       .pluck()
       .all() as string[];
-    expect(appliedAfter).toHaveLength(27);
+    expect(appliedAfter).toHaveLength(28);
   });
 });

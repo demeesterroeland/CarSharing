@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { runMigrations } from "../db/migrate";
 
 describe("runMigrations", () => {
-  it("creates all 15 tables", () => {
+  it("creates all 16 tables", () => {
     const db = new Database(":memory:");
     runMigrations(db);
     const tables = db
@@ -18,6 +18,7 @@ describe("runMigrations", () => {
       "calendar_sync_state",
       "car_price_history",
       "cars",
+      "change_log",
       "expenses",
       "fuel_fillups",
       "invite_tokens",

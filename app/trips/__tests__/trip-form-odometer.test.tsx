@@ -31,6 +31,7 @@ vi.mock("@/hooks/use-vehicles", () => ({
     ],
   }),
 }));
+vi.mock("@/hooks/use-locked-years", () => ({ useYearLocked: () => () => false }));
 vi.mock("@/hooks/use-me", () => ({
   useMe: () => ({ data: { personId: 1, shortName: "T", isAdmin: false } }),
 }));

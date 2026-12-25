@@ -15,5 +15,5 @@ export function calcPricePerLiter(amount: number, liters: number): number {
 }
 
 export function calcPaymentYear(date: string): number {
-  return new Date(date).getFullYear() - 1;
+  return Number(date.slice(0, 4)) - 1;
 }

@@ -7,4 +7,4 @@ import { paymentSchema } from "@/lib/schemas/payment";
 // page. The API must enforce the same restriction — without it any
 // authenticated member could read or forge payments.
 export const GET = listHandler(getPayments, requireAdmin);
-export const POST = createHandler(paymentSchema, insertPayment, requireAdmin);
+export const POST = createHandler(paymentSchema, insertPayment, "payment", requireAdmin);

@@ -2,6 +2,7 @@ import { json, notFound, readBody, readId, requireAllowedEdit, requireCanEdit } 
 import { getOneHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
+import { saveEntry } from "@/lib/queries/change-log";
 import {
   ConflictError,
   deleteFuelFillup,
@@ -23,7 +24,7 @@ export const PUT = json(async (req: Request, ctx) => {
   await requireAllowedEdit(session, db, existing, data, { ownerChangesDriver: true });
   const expectedUpdatedAt = req.headers.get("X-Expected-Updated-At") ?? undefined;
   try {
-    updateFuelFillup(db, id, data, { expectedUpdatedAt });
+    saveEntry(db, session, "fuel", id, () => updateFuelFillup(db, id, data, { expectedUpdatedAt }));
     notifyAdminOfChange({
       db,
       actor: session,
@@ -53,7 +54,7 @@ export const DELETE = json(async (req: Request, ctx) => {
   const existing = getFuelFillupById(db, id);
   if (!existing) notFound();
   const session = await requireCanEdit(req, existing, db);
-  deleteFuelFillup(db, id);
+  saveEntry(db, session, "fuel", id, () => deleteFuelFillup(db, id));
   notifyAdminOfChange({
     db,
     actor: session,

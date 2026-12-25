@@ -2,6 +2,7 @@ import { json, requireOwnEntry, requireSession } from "@/lib/api";
 import { listHandler } from "@/lib/api/crud-handler";
 import { getDb } from "@/lib/db";
 import { notifyAdminOfChange } from "@/lib/notify-admin";
+import { saveEntry } from "@/lib/queries/change-log";
 import { findIdByClientId } from "@/lib/queries/client-id";
 import { getExpenseById, getExpenses, insertExpense } from "@/lib/queries/expenses";
 import { expenseSchema } from "@/lib/schemas/expense";
@@ -19,7 +20,9 @@ export const POST = json(async (req: Request) => {
   // Sent again because the first answer got lost: already saved, notified and synced.
   const saved = findIdByClientId(db, "expenses", client_id);
   if (saved !== null) return NextResponse.json(getExpenseById(db, saved));
-  const id = insertExpense(db, { ...data, client_id });
+  const id = saveEntry(db, session, "expense", null, () =>
+    insertExpense(db, { ...data, client_id })
+  );
   const expense = getExpenseById(db, id);
   notifyAdminOfChange({
     db,

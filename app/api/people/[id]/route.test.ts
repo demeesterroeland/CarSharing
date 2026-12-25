@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/env", () => ({
   env: { SESSION_PASSWORD: "test-password-32-chars-minimum!!", NODE_ENV: "test" },
 }));
+vi.mock("@/lib/queries/change-log", () => ({
+  saveEntry: (_db: unknown, _actor: unknown, _entity: string, _id: unknown, write: () => unknown) =>
+    write(),
+}));
 vi.mock("@/lib/db", () => ({ getDb: vi.fn(() => ({})) }));
 
 const mockSession: Record<string, unknown> = {
