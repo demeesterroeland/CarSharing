@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.0](https://github.com/demeesterroeland/CarSharing/compare/v1.24.0...v1.25.0) (2026-12-25)
+
+
+### ✨ New features
+
+* **settlement:** block changes in a locked year and log changes ([#430](https://github.com/demeesterroeland/CarSharing/issues/430)) ([381b1ae](https://github.com/demeesterroeland/CarSharing/commit/381b1aead539ee5a0c047786fc14816106a56404))
+
 ## [1.24.0](https://github.com/demeesterroeland/CarSharing/compare/v1.23.2...v1.24.0) (2026-12-24)
 
 
