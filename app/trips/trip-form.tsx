@@ -9,6 +9,7 @@ import { useLastCarState } from "@/hooks/use-vehicle-state";
 import { useCars } from "@/hooks/use-vehicles";
 import { monoLabel, paperLabel } from "@/lib/form-styles";
 import { selectOnFirstTap } from "@/lib/form-utils";
+import { rescaleTripAmount } from "@/lib/formulas";
 import { buildMissingLabel, t } from "@/lib/i18n";
 import {
   MAX_TRIP_KM,
@@ -223,7 +224,28 @@ export function TripForm({
   const discLong = person?.discount_long ?? 0;
   const shortAmount = car ? car.price_per_km * shortKm * (1 - disc) : 0;
   const longAmount = car ? car.price_per_km * longKm * (1 - discLong) : 0;
-  const amount = shortAmount + longAmount;
+  const amountToday = shortAmount + longAmount;
+  // With the same car and driver a saved trip keeps the price it was entered with (as the server).
+  const keepsPrice =
+    !isAddMode &&
+    !pending &&
+    car &&
+    carId === defaultValues?.car_id &&
+    personId === defaultValues?.person_id &&
+    defaultValues?.amount !== undefined &&
+    defaultValues.km !== undefined;
+  const amount = keepsPrice
+    ? rescaleTripAmount(
+        { km: defaultValues.km as number, amount: defaultValues.amount as number },
+        km,
+        car.price_per_km,
+        disc,
+        discLong
+      )
+    : amountToday;
+  // Today's price and discounts don't explain this amount, so they are not shown. Without the
+  // driver, whose discount may still load, that is not known yet.
+  const earlierPrice = keepsPrice && person && km > 0 && Math.abs(amount - amountToday) >= 0.005;
 
   // A trip in the past starts at the car's reading on that date; today's uses the latest.
   const readingDate = date && date < new Date().toISOString().slice(0, 10) ? date : undefined;
@@ -929,19 +951,29 @@ export function TripForm({
           >
             {mono ? t("form.breakdown") : `— ${t("form.breakdown")} —`}
           </div>
-          <BreakdownRow
-            label={t("form.rate")}
-            value={car ? `€ ${car.price_per_km.toFixed(2).replace(".", ",")} / km` : "—"}
-            mono={mono}
-            muted={!car}
-          />
-          <BreakdownRow
-            label={t("form.tier_short", { km: String(shortKm), pct: String(pctShort) })}
-            value={shortKm > 0 ? fmtMoney(shortAmount) : "—"}
-            mono={mono}
-            muted={shortKm === 0}
-          />
-          {longKm > 0 && (
+          {earlierPrice ? (
+            <BreakdownRow
+              label={t("form.rate_original")}
+              value={`€ ${(amount / km).toFixed(2).replace(".", ",")} / km`}
+              mono={mono}
+            />
+          ) : (
+            <>
+              <BreakdownRow
+                label={t("form.rate")}
+                value={car ? `€ ${car.price_per_km.toFixed(2).replace(".", ",")} / km` : "—"}
+                mono={mono}
+                muted={!car}
+              />
+              <BreakdownRow
+                label={t("form.tier_short", { km: String(shortKm), pct: String(pctShort) })}
+                value={shortKm > 0 ? fmtMoney(shortAmount) : "—"}
+                mono={mono}
+                muted={shortKm === 0}
+              />
+            </>
+          )}
+          {!earlierPrice && longKm > 0 && (
             <BreakdownRow
               label={t("form.tier_long", { km: String(longKm), pct: String(pctLong) })}
               value={fmtMoney(longAmount)}
@@ -960,7 +992,7 @@ export function TripForm({
             valueStyle={{ color: tokens.accent, fontSize: mono ? 16 : 15, fontWeight: 700 }}
             mono={mono}
           />
-          {car && shortAmount + longAmount < car.price_per_km * km && km > 0 && (
+          {car && !earlierPrice && amount < car.price_per_km * km && km > 0 && (
             <div
               style={{
                 textAlign: "right",

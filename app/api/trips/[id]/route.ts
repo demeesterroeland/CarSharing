@@ -50,7 +50,8 @@ export const PUT = json(async (req: Request, ctx) => {
         ...(data.location ? [`Location: ${data.location}`] : []),
       ].join("\n"),
     }).catch(() => {});
-    return NextResponse.json({ ok: true });
+    const saved = getTripById(db, id);
+    return NextResponse.json({ ok: true, km: saved?.km, amount: saved?.amount });
   } catch (e) {
     if (e instanceof ConflictError) {
       return NextResponse.json({ error: e.message }, { status: 409 });

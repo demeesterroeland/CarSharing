@@ -42,7 +42,8 @@ vi.mock("@/lib/api/client", () => ({
 }));
 
 const submitted = vi.fn();
-const TODAY = new Date().toISOString().slice(0, 10);
+// Not a constant: the tests may run past midnight.
+const today = () => new Date().toISOString().slice(0, 10);
 
 const startEl = () => document.querySelector('input[name="start_odometer"]') as HTMLInputElement;
 const endEl = () => document.querySelector('input[name="end_odometer"]') as HTMLInputElement;
@@ -261,7 +262,7 @@ describe.each(["mono", "paper"] as const)("TripForm odometer, %s theme (#395)", 
       await answer(1, 1000);
       fireEvent.change(dateEl(), { target: { value: "2026-01-10" } });
       await answer(1, 900, "2026-01-10");
-      fireEvent.change(dateEl(), { target: { value: TODAY } });
+      fireEvent.change(dateEl(), { target: { value: today() } });
       await waitFor(() => expect([startEl().value, endEl().value]).toEqual(["1000", "1000"]));
     });
 

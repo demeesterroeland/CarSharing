@@ -69,6 +69,8 @@ The trips page lists all recorded drives.
 
 Each trip card shows: parking location, driver, date, odometer range, and cost. Click a trip to view and edit its details.
 
+A saved trip keeps the price and discount it was entered with, also when you correct its kilometres. The cost is calculated again with today's price and discount when you change the car or the driver, or when the trip had 0 km. If your discount changed since and the trip is longer than 500 km, corrected kilometres can make the cost differ slightly from the original rate.
+
 ![Trips page full view](screenshots/member-07-trips.png)
 
 ### Filters
