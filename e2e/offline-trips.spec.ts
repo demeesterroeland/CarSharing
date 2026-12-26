@@ -74,7 +74,11 @@ test.describe("trips without a connection", () => {
     const cars = (await (await page.request.get("/api/vehicles")).json()) as { short: string }[];
     await page.context().setOffline(true);
     await enterTrip(page, cars[0].short, 12);
-    await waiting(page).click();
+    // With the keyboard: the message "not sent yet" can slide over the row during a click.
+    await page
+      .getByRole("button")
+      .filter({ has: waiting(page) })
+      .press("Enter");
     const form = page.locator("form");
     await expect(form.locator('input[name="end_odometer"]')).toBeDisabled();
     await form.getByRole("button", { name: /^(verwijderen|delete)$/i }).click();
