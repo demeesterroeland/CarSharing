@@ -87,6 +87,17 @@ export function t(key: MessageKey, params?: Params): string {
   return translate(activeLocale, key, params);
 }
 
+const NOUNS = {
+  trip: ["dashboard.noun_trip", "dashboard.noun_trips"],
+  fillup: ["dashboard.noun_fillup", "dashboard.noun_fillups"],
+  expense: ["stats.expense", "stats.expenses"],
+} as const satisfies Record<string, readonly [MessageKey, MessageKey]>;
+
+/** "1 trip", "2 trips" */
+export function countOf(t: TFunction, n: number, noun: keyof typeof NOUNS): string {
+  return `${n} ${t(NOUNS[noun][n === 1 ? 0 : 1])}`;
+}
+
 export function buildMissingLabel(fields: (string | false | null | undefined)[]): string {
   const missing = fields.filter(Boolean) as string[];
   if (missing.length === 0) return "";

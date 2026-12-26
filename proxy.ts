@@ -108,7 +108,7 @@ export async function proxy(req: NextRequest) {
   // /admin/vehicles is an OWNER page, so it stays open to a cloaked car owner —
   // matching the access the impersonated person has when logged in directly (#179).
   if (session.cloakedAs && !session.cloakedAs.isAdmin) {
-    const blockedPaths = ["/admin/members", "/admin/payout"];
+    const blockedPaths = ["/admin/members"];
     if (!session.cloakedAs.isOwner) {
       blockedPaths.push("/admin/vehicles");
     }

@@ -123,8 +123,8 @@ test.describe("a11y — owner routes", () => {
     await loginAs(page, "owner", "owner");
   });
 
-  test("/owner", async ({ page }) => {
-    await auditRoute(page, "/owner", "owner:/owner");
+  test("/admin/vehicles", async ({ page }) => {
+    await auditRoute(page, "/admin/vehicles", "owner:/admin/vehicles");
   });
 });
 
@@ -141,7 +141,6 @@ test.describe("a11y — admin routes", () => {
     "/admin/change-log",
     "/admin/members",
     "/admin/payments",
-    "/admin/payout",
     "/admin/settings",
     "/admin/settlement",
     "/admin/vehicles",

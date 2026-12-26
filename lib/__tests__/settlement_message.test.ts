@@ -1,17 +1,10 @@
 // lib/__tests__/settlement_message.test.ts
+import { getTranslator } from "@/lib/i18n";
 import type { MemberStatement } from "@/types";
 import { describe, expect, it } from "vitest";
 import { buildSettlementMessage } from "../settlement-message";
 
-const mockT = (key: string): string => {
-  const map: Record<string, string> = {
-    "settlement.section_own_car": "Eigen wagen",
-    "page.trips": "Ritten",
-    "settlement.breakdown_fuel": "Brandstof",
-    "settlement.breakdown_costs": "Kosten",
-  };
-  return map[key] ?? key;
-};
+const nl = getTranslator("nl");
 
 const nonOwner: MemberStatement = {
   person_id: 3,
@@ -45,7 +38,7 @@ describe("buildSettlementMessage — no payments", () => {
       personFullName: "Alice",
       crossRows: [],
       alreadyPaid: 0,
-      t: mockT,
+      t: nl,
     });
     expect(msg).toContain("Saldo");
     expect(msg).not.toContain("Bruto saldo");
@@ -63,7 +56,7 @@ describe("buildSettlementMessage — with partial payment", () => {
       personFullName: "Alice",
       crossRows: [],
       alreadyPaid: 50,
-      t: mockT,
+      t: nl,
     });
     expect(msg).toContain("Bruto saldo");
     expect(msg).toContain("Al betaald");
@@ -79,7 +72,7 @@ describe("buildSettlementMessage — with partial payment", () => {
       personFullName: "Alice",
       crossRows: [],
       alreadyPaid: 50,
-      t: mockT,
+      t: nl,
     });
     expect(msg).toContain("98,01");
     expect(msg).toContain("Gelieve");
@@ -95,7 +88,7 @@ describe("buildSettlementMessage — with partial payment", () => {
       personFullName: "Alice",
       crossRows: [],
       alreadyPaid: 150,
-      t: mockT,
+      t: nl,
     });
     expect(msg).toContain("50,00");
     expect(msg).toContain("Coöp schrijft");
@@ -111,7 +104,7 @@ describe("buildSettlementMessage — with partial payment", () => {
       personFullName: "Bob",
       crossRows: [],
       alreadyPaid: 21,
-      t: mockT,
+      t: nl,
     });
     expect(msg).toContain("Bruto saldo");
     expect(msg).toContain("Al betaald");
@@ -132,7 +125,7 @@ describe("buildSettlementMessage — with partial payment", () => {
       personFullName: "Bob",
       crossRows: [],
       alreadyPaid: -2,
-      t: mockT,
+      t: nl,
     });
     expect(msg).toContain("Bruto saldo");
     expect(msg).toContain("Al betaald");
@@ -151,7 +144,7 @@ describe("buildSettlementMessage — with partial payment", () => {
       personFullName: "Alice",
       crossRows: [],
       alreadyPaid: 148.01,
-      t: mockT,
+      t: nl,
     });
     expect(msg).toContain("Bruto saldo");
     expect(msg).toContain("Al betaald");

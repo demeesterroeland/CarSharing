@@ -263,6 +263,8 @@ const baseSecurityHeaders = [
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Compiled into the server and the browser code alike, see hooks/use-current-year.ts.
+  env: { BUILD_YEAR: String(new Date().getFullYear()) },
   outputFileTracingRoot: __dirname,
   serverExternalPackages: ["better-sqlite3"],
   // Same scope as `npm run typecheck` in CI: test files do not block a build.
@@ -274,6 +276,13 @@ const nextConfig: NextConfig = {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean),
+  // Old addresses. Temporary, so a browser does not remember them for good.
+  async redirects() {
+    return [
+      { source: "/owner", destination: "/admin/vehicles", permanent: false },
+      { source: "/admin/payout", destination: "/admin/vehicles", permanent: false },
+    ];
+  },
   async rewrites() {
     return [{ source: "/uploads/:path*", destination: "/api/static/:path*" }];
   },

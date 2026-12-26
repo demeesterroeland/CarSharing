@@ -112,7 +112,8 @@ export interface AdminSummary {
   historicalExpenses: CarYearExpenses[];
 }
 
-export function useAdminSummary(year: number) {
+// The route only allows owners and admins; pass `enabled: false` for anyone else.
+export function useAdminSummary(year: number, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery<AdminSummary>({
     queryKey: ["admin-summary", year],
     queryFn: async () => {
@@ -120,6 +121,7 @@ export function useAdminSummary(year: number) {
       if (!res.ok) throw new Error("Failed to load admin summary");
       return res.json();
     },
+    enabled,
   });
 }
 
@@ -161,11 +163,14 @@ export function useOwnerCarShorts(): Set<string> | null {
   return new Set(cars.filter((c) => c.owner_person_id === me.personId).map((c) => c.short));
 }
 
-export function useInboxCount(): { count: number; isLoading: boolean } {
+export function useInboxCount({ enabled }: { enabled: boolean }): {
+  count: number;
+  isLoading: boolean;
+} {
   const { data: reservations = [], isLoading: isResLoading } = useReservations();
   const ownerCarShorts = useOwnerCarShorts();
   const year = new Date().getFullYear();
-  const { data: adminData, isLoading: isAdminLoading } = useAdminSummary(year);
+  const { data: adminData, isLoading: isAdminLoading } = useAdminSummary(year, { enabled });
 
   const pending = reservations.filter(
     (r) => r.status === "pending" && (!ownerCarShorts || ownerCarShorts.has(r.car_short ?? ""))
@@ -177,7 +182,10 @@ export function useInboxCount(): { count: number; isLoading: boolean } {
     (g) => !ownerCarShorts || ownerCarShorts.has(g.car_short)
   ).length;
 
-  return { count: pending + duplicates + gaps, isLoading: isResLoading || isAdminLoading };
+  return {
+    count: pending + duplicates + gaps,
+    isLoading: !enabled || isResLoading || isAdminLoading,
+  };
 }
 
 // ── Fleet economics helpers ───────────────────────────────────

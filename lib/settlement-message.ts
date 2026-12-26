@@ -1,3 +1,4 @@
+import type { TFunction } from "@/lib/i18n";
 import type { CarParticipantRow, MemberStatement } from "@/types";
 import { buildSettlementLines, type SettlementLine } from "./settlement-lines";
 
@@ -12,7 +13,7 @@ export interface SettlementMessageParams {
   personFullName: string;
   crossRows: { car_short: string; row: CarParticipantRow }[];
   alreadyPaid: number;
-  t: (key: string) => string;
+  t: TFunction;
 }
 
 const W = 40;

@@ -1,3 +1,4 @@
+import { countOf, type TFunction } from "@/lib/i18n";
 import type { CarParticipantRow, MemberStatement } from "@/types";
 
 function fmtL(liters: number): string {
@@ -22,7 +23,7 @@ export interface BuildSettlementLinesParams {
   personBankAccount: string;
   crossRows: { car_short: string; row: CarParticipantRow }[];
   alreadyPaid: number;
-  t: (key: string) => string;
+  t: TFunction;
 }
 
 export function buildSettlementLines({
@@ -73,14 +74,14 @@ export function buildSettlementLines({
       if (fuelLiters > 0.05) {
         lines.push({
           kind: "note",
-          text: `(*) ${fuelCount} tankbeurt${fuelCount !== 1 ? "en" : ""} (${fmtL(fuelLiters)} L) buiten afrekening`,
+          text: `(*) ${countOf(t, fuelCount, "fillup")} (${fmtL(fuelLiters)} L) ${t("settlement.outside")}`,
         });
       }
       if (expAmt > 0.005) {
         const prefix = fuelLiters > 0.05 ? "(**)" : "(*)";
         lines.push({
           kind: "note",
-          text: `${prefix} ${expCount} kost${expCount !== 1 ? "en" : ""} (€ ${expAmt.toFixed(2).replace(".", ",")}) buiten afrekening`,
+          text: `${prefix} ${countOf(t, expCount, "expense")} (€ ${expAmt.toFixed(2).replace(".", ",")}) ${t("settlement.outside")}`,
         });
       }
     }
@@ -97,7 +98,7 @@ export function buildSettlementLines({
         if (r.trip_km > 0) {
           lines.push({
             kind: "row",
-            label: `ritten (${r.trip_km} km)`,
+            label: `${t("page.trips").toLowerCase()} (${r.trip_km} km)`,
             sign: "−",
             amount: r.trip_amount,
           });
@@ -106,7 +107,7 @@ export function buildSettlementLines({
           const hasFuelStar = r.fuel_settled_liters > 0.05;
           lines.push({
             kind: "row",
-            label: `brandstof (${fmtL(r.fuel_liters)} L)${hasFuelStar ? " (*)" : ""}`,
+            label: `${t("settlement.breakdown_fuel").toLowerCase()} (${fmtL(r.fuel_liters)} L)${hasFuelStar ? " (*)" : ""}`,
             sign: "+",
             amount: r.fuel_amount,
           });
@@ -116,7 +117,7 @@ export function buildSettlementLines({
           const hasExpStar = r.expense_settled_amount > 0.005;
           lines.push({
             kind: "row",
-            label: `kosten${hasExpStar ? (hasFuelStar ? " (**)" : " (*)") : ""}`,
+            label: `${t("settlement.breakdown_costs").toLowerCase()}${hasExpStar ? (hasFuelStar ? " (**)" : " (*)") : ""}`,
             sign: "+",
             amount: r.expense_amount,
           });
@@ -124,14 +125,14 @@ export function buildSettlementLines({
         if (r.fuel_settled_liters > 0.05) {
           lines.push({
             kind: "note",
-            text: `(*) ${r.fuel_settled_count} tankbeurt${r.fuel_settled_count !== 1 ? "en" : ""} (${fmtL(r.fuel_settled_liters)} L) buiten afrekening`,
+            text: `(*) ${countOf(t, r.fuel_settled_count, "fillup")} (${fmtL(r.fuel_settled_liters)} L) ${t("settlement.outside")}`,
           });
         }
         if (r.expense_settled_amount > 0.005) {
           const prefix = r.fuel_settled_liters > 0.05 ? "(**)" : "(*)";
           lines.push({
             kind: "note",
-            text: `${prefix} ${r.expense_settled_count} kost${r.expense_settled_count !== 1 ? "en" : ""} (€ ${r.expense_settled_amount.toFixed(2).replace(".", ",")}) buiten afrekening`,
+            text: `${prefix} ${countOf(t, r.expense_settled_count, "expense")} (€ ${r.expense_settled_amount.toFixed(2).replace(".", ",")}) ${t("settlement.outside")}`,
           });
         }
       }
@@ -177,14 +178,14 @@ export function buildSettlementLines({
       if (hasFuelStar) {
         lines.push({
           kind: "note",
-          text: `(*) ${era.fuel_settled_count} tankbeurt${(era.fuel_settled_count ?? 0) !== 1 ? "en" : ""} (${fmtL(era.fuel_settled_liters ?? 0)} L) buiten afrekening`,
+          text: `(*) ${countOf(t, era.fuel_settled_count ?? 0, "fillup")} (${fmtL(era.fuel_settled_liters ?? 0)} L) ${t("settlement.outside")}`,
         });
       }
       if (hasExpStar) {
         const prefix = hasFuelStar ? "(**)" : "(*)";
         lines.push({
           kind: "note",
-          text: `${prefix} ${era.expense_settled_count} kost${(era.expense_settled_count ?? 0) !== 1 ? "en" : ""} (€ ${(era.expense_settled_amount ?? 0).toFixed(2).replace(".", ",")}) buiten afrekening`,
+          text: `${prefix} ${countOf(t, era.expense_settled_count ?? 0, "expense")} (€ ${(era.expense_settled_amount ?? 0).toFixed(2).replace(".", ",")}) ${t("settlement.outside")}`,
         });
       }
     }
@@ -198,16 +199,20 @@ export function buildSettlementLines({
   if (paid > 0.005) {
     lines.push({
       kind: "summary",
-      label: "Bruto saldo",
+      label: t("settlement.gross_balance"),
       sign: net >= 0 ? "+" : "−",
       amount: Math.abs(net),
     });
-    lines.push({ kind: "summary", label: "Al betaald", sign: "+", amount: paid });
+    lines.push({ kind: "summary", label: t("settlement.already_paid"), sign: "+", amount: paid });
     lines.push({ kind: "separator" });
   }
 
   const finalLabel =
-    paid > 0.005 ? (remaining >= 0 ? "Nog te ontvangen" : "Nog te betalen") : "Saldo";
+    paid > 0.005
+      ? remaining >= 0
+        ? t("settlement.to_receive")
+        : t("settlement.to_pay")
+      : t("settlement.balance");
   lines.push({
     kind: "summary",
     label: finalLabel,

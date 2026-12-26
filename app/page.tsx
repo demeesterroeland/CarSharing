@@ -8,7 +8,7 @@ import { ErrorBoundary } from "@/components/error-boundary";
 import { ExpenseCard } from "@/components/expense-card";
 import { MultiFab } from "@/components/fab";
 import { FuelCard } from "@/components/fuel-card";
-import { useT } from "@/components/locale-provider";
+import { useLocale, useT } from "@/components/locale-provider";
 import { PageHeader } from "@/components/page-header";
 import { ReservationCard } from "@/components/reservation-card";
 import { ShimmerBar, shimmerKeyframes } from "@/components/shimmer";
@@ -23,6 +23,7 @@ import { useReservations } from "@/hooks/use-reservations";
 import { useSettlement } from "@/hooks/use-settlement";
 import { useTrips } from "@/hooks/use-trips";
 import { useCars } from "@/hooks/use-vehicles";
+import { countOf } from "@/lib/i18n";
 import { isPendingId } from "@/lib/offline/pending-trips";
 import { useTheme } from "@/lib/theme-context";
 import {
@@ -205,6 +206,7 @@ function DashboardSettledNote({
   expCount?: number;
   expAmt?: number;
 }) {
+  const t = useT();
   const fuelHas = (fuelLiters ?? 0) > 0.05;
   const expHas = (expAmt ?? 0) > 0.005;
   if (!fuelHas && !expHas) return null;
@@ -222,13 +224,13 @@ function DashboardSettledNote({
       {fuelHas && (
         <div style={noteStyle}>
           {"(*) "}
-          {fuelCount} tankbeurt{fuelCount !== 1 ? "en" : ""} ({(fuelLiters ?? 0).toFixed(1)} L){" "}
-          buiten afrekening
+          {countOf(t, fuelCount ?? 0, "fillup")} ({(fuelLiters ?? 0).toFixed(1)} L){" "}
+          {t("settlement.outside")}
         </div>
       )}
       {expHas && (
         <div style={noteStyle}>
-          {expPrefix} {expCount} kost{expCount !== 1 ? "en" : ""} buiten afrekening
+          {expPrefix} {countOf(t, expCount ?? 0, "expense")} {t("settlement.outside")}
         </div>
       )}
     </div>
@@ -237,11 +239,12 @@ function DashboardSettledNote({
 
 // ── Car Breakdown Section ─────────────────────────────────────────
 function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: number }) {
+  const t = useT();
   const { theme } = useTheme();
   const mono = theme === "mono";
   const fmtL = (l: number) => l.toFixed(0);
   const headerLabel = bd.is_own_car
-    ? `${bd.car_short} — ${bd.car_name} (Eigen wagen)`
+    ? `${bd.car_short} — ${bd.car_name} (${t("settlement.section_own_car")})`
     : `${bd.car_short} — ${bd.car_name}`;
   const headerNet = bd.net_car;
 
@@ -285,11 +288,11 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
 
         {othersHasData && (
           <div style={{ paddingLeft: 8, marginTop: 2 }}>
-            {subLabel("Anderen")}
+            {subLabel(t("dashboard.others"))}
             {bd.trip_count > 0 && (
               <ReceiptRow
                 href={`/trips?mine=false&car=${bd.car_short}&year=${year}`}
-                label={`${bd.trip_count} ritten · ${bd.trip_km.toLocaleString("nl-BE")} km`}
+                label={`${countOf(t, bd.trip_count, "trip")} · ${bd.trip_km.toLocaleString("nl-BE")} km`}
                 value={`+ ${fmtMoney(bd.trip_amount)}`}
                 color={tokens.green}
                 icon={<Navigation size={11} />}
@@ -298,7 +301,7 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
             {bd.fuel_count > 0 && (
               <ReceiptRow
                 href={`/fuel?mine=false&car=${bd.car_short}&year=${year}`}
-                label={`${bd.fuel_count} tankbeurten, ${fmtL(bd.fuel_liters)} L${(bd.fuel_settled_liters ?? 0) > 0.05 ? " (*)" : ""}`}
+                label={`${countOf(t, bd.fuel_count, "fillup")}, ${fmtL(bd.fuel_liters)} L${(bd.fuel_settled_liters ?? 0) > 0.05 ? " (*)" : ""}`}
                 value={`− ${fmtMoney(bd.fuel_amount)}`}
                 color={tokens.accent}
                 icon={<FuelIcon size={11} />}
@@ -307,7 +310,7 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
             {bd.expense_count > 0 && (
               <ReceiptRow
                 href={`/expenses?mine=false&car=${bd.car_short}&year=${year}`}
-                label={`${bd.expense_count} kosten${(bd.expense_settled_amount ?? 0) > 0.005 ? ((bd.fuel_settled_liters ?? 0) > 0.05 ? " (**)" : " (*)") : ""}`}
+                label={`${countOf(t, bd.expense_count, "expense")}${(bd.expense_settled_amount ?? 0) > 0.005 ? ((bd.fuel_settled_liters ?? 0) > 0.05 ? " (**)" : " (*)") : ""}`}
                 value={`− ${fmtMoney(bd.expense_amount)}`}
                 color={tokens.accent}
                 icon={<ReceiptIcon size={11} />}
@@ -324,11 +327,11 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
 
         {ownHasData && (
           <div style={{ paddingLeft: 8, marginTop: 4 }}>
-            {subLabel("Eigen")}
+            {subLabel(t("dashboard.own"))}
             {bd.own_trip_count > 0 && (
               <ReceiptRow
                 href={`/trips?mine=true&car=${bd.car_short}&year=${year}`}
-                label={`${bd.own_trip_count} ritten · ${bd.own_trip_km.toLocaleString("nl-BE")} km`}
+                label={`${countOf(t, bd.own_trip_count, "trip")} · ${bd.own_trip_km.toLocaleString("nl-BE")} km`}
                 color={tokens.inkDim}
                 icon={<Navigation size={11} />}
               />
@@ -336,7 +339,7 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
             {bd.own_fuel_count > 0 && (
               <ReceiptRow
                 href={`/fuel?mine=true&car=${bd.car_short}&year=${year}`}
-                label={`${bd.own_fuel_count} tankbeurten, ${fmtL(bd.own_fuel_liters)} L`}
+                label={`${countOf(t, bd.own_fuel_count, "fillup")}, ${fmtL(bd.own_fuel_liters)} L`}
                 color={tokens.inkDim}
                 icon={<FuelIcon size={11} />}
               />
@@ -344,7 +347,7 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
             {bd.own_expense_count > 0 && (
               <ReceiptRow
                 href={`/expenses?mine=true&car=${bd.car_short}&year=${year}`}
-                label={`${bd.own_expense_count} kosten`}
+                label={`${countOf(t, bd.own_expense_count, "expense")}`}
                 color={tokens.inkDim}
                 icon={<ReceiptIcon size={11} />}
               />
@@ -381,7 +384,7 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
         {bd.trip_count > 0 && (
           <ReceiptRow
             href={`/trips?mine=true&year=${year}`}
-            label={`${bd.trip_count} ritten · ${bd.trip_km.toLocaleString("nl-BE")} km`}
+            label={`${countOf(t, bd.trip_count, "trip")} · ${bd.trip_km.toLocaleString("nl-BE")} km`}
             value={`− ${fmtMoney(bd.trip_amount)}`}
             color={tokens.accent}
             icon={<Navigation size={11} />}
@@ -390,7 +393,7 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
         {bd.fuel_count > 0 && (
           <ReceiptRow
             href={`/fuel?mine=true&car=${bd.car_short}&year=${year}`}
-            label={`${bd.fuel_count} tankbeurten, ${fmtL(bd.fuel_liters)} L${(bd.fuel_settled_liters ?? 0) > 0.05 ? " (*)" : ""}`}
+            label={`${countOf(t, bd.fuel_count, "fillup")}, ${fmtL(bd.fuel_liters)} L${(bd.fuel_settled_liters ?? 0) > 0.05 ? " (*)" : ""}`}
             value={`+ ${fmtMoney(bd.fuel_amount)}`}
             color={tokens.green}
             icon={<FuelIcon size={11} />}
@@ -399,7 +402,7 @@ function CarBreakdownSection({ bd, year }: { bd: CarDashboardBreakdown; year: nu
         {bd.expense_count > 0 && (
           <ReceiptRow
             href={`/expenses?mine=true&car=${bd.car_short}&year=${year}`}
-            label={`${bd.expense_count} kosten${(bd.expense_settled_amount ?? 0) > 0.005 ? ((bd.fuel_settled_liters ?? 0) > 0.05 ? " (**)" : " (*)") : ""}`}
+            label={`${countOf(t, bd.expense_count, "expense")}${(bd.expense_settled_amount ?? 0) > 0.005 ? ((bd.fuel_settled_liters ?? 0) > 0.05 ? " (**)" : " (*)") : ""}`}
             value={`+ ${fmtMoney(bd.expense_amount)}`}
             color={tokens.green}
             icon={<ReceiptIcon size={11} />}
@@ -697,7 +700,7 @@ function BalanceReceipt({ fullName, personId }: { fullName: string; personId: nu
                   padding: mono ? "2px 9px" : "2px 7px",
                 }}
               >
-                eigenaar
+                {t("cloak.role_owner")}
               </span>
             )}
           </div>
@@ -940,6 +943,7 @@ function CarLocations({
   onTripClick: (trip: Trip) => void;
 }) {
   const t = useT();
+  const { locale } = useLocale();
   const { theme } = useTheme();
   const mono = theme === "mono";
   const { data: cars = [] } = useCars();
@@ -1030,7 +1034,7 @@ function CarLocations({
                     marginTop: 2,
                   }}
                 >
-                  {t("dashboard.last_seen")} · {fmtDate(trip.date)}
+                  {t("dashboard.last_seen")} · {fmtDate(trip.date, locale)}
                 </div>
               </div>
               <div
@@ -1166,6 +1170,7 @@ function Sheets({ sheet, setSheet }: { sheet: SheetType; setSheet: (s: SheetType
 // ── Main Dashboard ────────────────────────────────────────────
 function DashboardContent() {
   const t = useT();
+  const { locale } = useLocale();
   const { theme } = useTheme();
   const mono = theme === "mono";
   const { data: me } = useMe();
@@ -1204,8 +1209,12 @@ function DashboardContent() {
 
   const todayFmt = useMemo(
     () =>
-      new Date().toLocaleDateString("nl-BE", { weekday: "short", day: "numeric", month: "short" }),
-    []
+      new Date().toLocaleDateString(locale === "nl" ? "nl-BE" : "en-GB", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+      }),
+    [locale]
   );
 
   const sheetStyle: React.CSSProperties = {
