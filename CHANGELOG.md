@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.25.2](https://github.com/demeesterroeland/CarSharing/compare/v1.25.1...v1.25.2) (2026-12-26)
+
+
+### 🐛 Bug fixes
+
+* show the right year, language, location and page ([#435](https://github.com/demeesterroeland/CarSharing/issues/435)) ([11f0cc2](https://github.com/demeesterroeland/CarSharing/commit/11f0cc29376543c5bceb61f56d07d1e421e16773))
+
 ## [1.25.1](https://github.com/demeesterroeland/CarSharing/compare/v1.25.0...v1.25.1) (2026-12-26)
 
 
