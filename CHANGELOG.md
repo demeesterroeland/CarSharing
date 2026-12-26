@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.25.1](https://github.com/demeesterroeland/CarSharing/compare/v1.25.0...v1.25.1) (2026-12-26)
+
+
+### 🐛 Bug fixes
+
+* **trips:** keep the original price when a saved trip is edited ([09ca5f0](https://github.com/demeesterroeland/CarSharing/commit/09ca5f060bbfa32655c5ecf428ed3dd3e4470c3d))
+* **trips:** keep the original price when a saved trip is edited ([5f97ef5](https://github.com/demeesterroeland/CarSharing/commit/5f97ef5d41d964356baf66ddd3de831240a0ec0c)), closes [#432](https://github.com/demeesterroeland/CarSharing/issues/432)
+* **trips:** show the right amount directly after a change of car ([d74759b](https://github.com/demeesterroeland/CarSharing/commit/d74759bddb398692336ca85f60d0f975e3839e23))
+
 ## [1.25.0](https://github.com/demeesterroeland/CarSharing/compare/v1.24.0...v1.25.0) (2026-12-25)
 
 
