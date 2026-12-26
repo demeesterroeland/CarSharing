@@ -11,19 +11,24 @@ import { useInboxCount } from "./_shared";
 
 const OWNER_PAGES = ["/admin", "/admin/settlement", "/admin/vehicles"];
 
+// Requests the data behind the count, so only render this for someone with access.
+function InboxLabel() {
+  const t = useT();
+  const { count, isLoading } = useInboxCount();
+  if (isLoading) return <>{t("admin.sub_inbox")} (—)</>;
+  return <>{t("admin.sub_inbox") + (count > 0 ? ` (${count})` : "")}</>;
+}
+
 function SubNav({ hasAccess }: { hasAccess: boolean }) {
   const t = useT();
   const pathname = usePathname();
   const { data: me } = useMe();
-  const { count: inboxCount, isLoading: isInboxLoading } = useInboxCount({ enabled: hasAccess });
   const year = useCurrentYear();
 
   const ALL_PAGES = [
     {
       href: "/admin",
-      label: isInboxLoading
-        ? t("admin.sub_inbox") + " (—)"
-        : t("admin.sub_inbox") + (inboxCount > 0 ? ` (${inboxCount})` : ""),
+      label: hasAccess ? <InboxLabel /> : `${t("admin.sub_inbox")} (—)`,
     },
     { href: "/admin/vehicles", label: t("admin.sub_cars") },
     { href: "/admin/members", label: t("admin.sub_members") },

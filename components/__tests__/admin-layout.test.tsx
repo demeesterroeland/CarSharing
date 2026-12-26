@@ -36,7 +36,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const summaryRequests = () => requests.filter((url) => url.startsWith("/api/admin/"));
+const dataRequests = () => requests.filter((url) => !url.startsWith("/api/me"));
 
 // Issue #410: the page requested data the server refuses before the redirect.
 it("sends a member without rights home without showing the page or requesting its data", async () => {
@@ -44,7 +44,14 @@ it("sends a member without rights home without showing the page or requesting it
   answerMe(Response.json({ personId: 1, isAdmin: false, isOwner: false }));
   await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
   expect(screen.queryByText("page")).toBeNull();
-  expect(summaryRequests()).toEqual([]);
+  expect(dataRequests()).toEqual([]);
+});
+
+it("requests nothing for someone whose session has ended", async () => {
+  answerMe(Response.json(null));
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(screen.queryByText("page")).toBeNull();
+  expect(dataRequests()).toEqual([]);
 });
 
 it.each([
@@ -53,7 +60,9 @@ it.each([
 ])("shows the page to %s", async (_name, rights) => {
   answerMe(Response.json({ personId: 1, ...rights }));
   expect(await screen.findByText("page")).toBeInTheDocument();
-  await waitFor(() => expect(summaryRequests()).toHaveLength(1));
+  await waitFor(() =>
+    expect(dataRequests().filter((url) => url.startsWith("/api/admin/summary"))).toHaveLength(1)
+  );
   expect(router.replace).not.toHaveBeenCalled();
 });
 
