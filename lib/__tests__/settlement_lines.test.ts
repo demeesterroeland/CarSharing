@@ -1,18 +1,11 @@
 // lib/__tests__/settlement_lines.test.ts
+import { getTranslator } from "@/lib/i18n";
 import type { MemberStatement } from "@/types";
 import { describe, expect, it } from "vitest";
 import type { SettlementLine } from "../settlement-lines";
 import { buildSettlementLines } from "../settlement-lines";
 
-const mockT = (key: string): string => {
-  const map: Record<string, string> = {
-    "settlement.section_own_car": "Eigen wagen",
-    "page.trips": "Ritten",
-    "settlement.breakdown_fuel": "Brandstof",
-    "settlement.breakdown_costs": "Kosten",
-  };
-  return map[key] ?? key;
-};
+const nl = getTranslator("nl");
 
 const kinds = (lines: SettlementLine[]) => lines.map((l) => l.kind);
 
@@ -47,7 +40,7 @@ describe("buildSettlementLines — non-owner, no payments", () => {
       personBankAccount: "",
       crossRows: [],
       alreadyPaid: 0,
-      t: mockT,
+      t: nl,
     });
 
   it("produces car_header → row(trips) → row(fuel) → separator → summary(Saldo) → instruction_pay", () => {
@@ -109,7 +102,7 @@ describe("buildSettlementLines — non-owner, with partial payment", () => {
       personBankAccount: "",
       crossRows: [],
       alreadyPaid: 50,
-      t: mockT,
+      t: nl,
     });
 
   it("produces car_header → row → row → separator → summary(Bruto) → summary(Al betaald) → separator → summary(Nog te betalen)", () => {
@@ -164,7 +157,7 @@ describe("buildSettlementLines — non-owner, net > 0 with payments", () => {
       personBankAccount: "BE00 0000 0000 0004",
       crossRows: [],
       alreadyPaid: -2, // raw sum: 22 + (-24)
-      t: mockT,
+      t: nl,
     });
     const inst = lines.find((l) => l.kind === "instruction_receive") as
       | Extract<SettlementLine, { kind: "instruction_receive" }>
@@ -182,7 +175,7 @@ describe("buildSettlementLines — non-owner, net > 0 with payments", () => {
       personBankAccount: "",
       crossRows: [],
       alreadyPaid: -2,
-      t: mockT,
+      t: nl,
     });
     const summaries = lines.filter((l) => l.kind === "summary") as Extract<
       SettlementLine,
@@ -216,7 +209,7 @@ describe("buildSettlementLines — two car eras → section_break between them",
       personBankAccount: "",
       crossRows: [],
       alreadyPaid: 0,
-      t: mockT,
+      t: nl,
     });
     expect(kinds(lines)).toContain("section_break");
     // section_break appears between the two car_headers
@@ -245,7 +238,7 @@ describe("buildSettlementLines — settled-outside notes", () => {
       personBankAccount: "",
       crossRows: [],
       alreadyPaid: 0,
-      t: mockT,
+      t: nl,
     });
     const note = lines.find((l) => l.kind === "note") as
       | Extract<SettlementLine, { kind: "note" }>
@@ -303,7 +296,7 @@ describe("buildSettlementLines — owner, own car section", () => {
       personBankAccount: "",
       crossRows: [],
       alreadyPaid: 0,
-      t: mockT,
+      t: nl,
     });
     const header = lines.find((l) => l.kind === "car_header") as Extract<
       SettlementLine,
@@ -320,7 +313,7 @@ describe("buildSettlementLines — owner, own car section", () => {
       personBankAccount: "",
       crossRows: [],
       alreadyPaid: 0,
-      t: mockT,
+      t: nl,
     });
     const rows = lines.filter((l) => l.kind === "row") as Extract<
       SettlementLine,
@@ -328,5 +321,58 @@ describe("buildSettlementLines — owner, own car section", () => {
     >[];
     expect(rows.length).toBe(1);
     expect(rows[0].label).toContain("Bob");
+  });
+});
+
+describe("buildSettlementLines — language (#400)", () => {
+  const labels = (locale: "nl" | "en") =>
+    buildSettlementLines({
+      m: {
+        ...nonOwner,
+        car_eras: [
+          {
+            ...nonOwner.car_eras[0],
+            expense_amount: 5,
+            fuel_settled_liters: 10,
+            fuel_settled_count: 1,
+            expense_settled_amount: 20,
+            expense_settled_count: 2,
+          },
+        ],
+      },
+      year: 2024,
+      bankAccount: "BE00 0000 0000 0000",
+      personBankAccount: "",
+      crossRows: [],
+      alreadyPaid: 50,
+      t: getTranslator(locale),
+    }).flatMap((l) => ("label" in l ? [l.label] : "text" in l ? [l.text] : []));
+
+  it("is in Dutch", () => {
+    expect(labels("nl")).toEqual([
+      "CA",
+      "Ritten (500 km)",
+      "Brandstof (20,0 L) (*)",
+      "Kosten (**)",
+      "(*) 1 tankbeurt (10,0 L) buiten afrekening",
+      "(**) 2 kosten (€ 20,00) buiten afrekening",
+      "Bruto saldo",
+      "Al betaald",
+      "Nog te betalen",
+    ]);
+  });
+
+  it("is in English", () => {
+    expect(labels("en")).toEqual([
+      "CA",
+      "Trips (500 km)",
+      "Fuel (20,0 L) (*)",
+      "Costs (**)",
+      "(*) 1 fill-up (10,0 L) outside the settlement",
+      "(**) 2 expenses (€ 20,00) outside the settlement",
+      "Gross balance",
+      "Already paid",
+      "Still to pay",
+    ]);
   });
 });

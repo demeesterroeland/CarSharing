@@ -6,6 +6,7 @@ import { useMe } from "@/hooks/use-me";
 import { usePeople } from "@/hooks/use-people";
 import { useSettlement } from "@/hooks/use-settlement";
 import { apiFetch } from "@/lib/api/client";
+import { getTranslator } from "@/lib/i18n";
 import { fullNameOf } from "@/lib/person-utils";
 import {
   buildSettlementLines,
@@ -43,49 +44,6 @@ function fmtDetail(
     parts.push(`− € ${expAmt.toFixed(2).replace(".", ",")}${star}`);
   }
   return parts.length > 0 ? `(${parts.join(", ")})` : "";
-}
-
-function SettledNote({
-  fuelCount,
-  fuelLiters,
-  expCount,
-  expAmt,
-}: {
-  fuelCount: number;
-  fuelLiters: number;
-  expCount: number;
-  expAmt: number;
-}) {
-  const t = useT();
-  const fuelHas = fuelLiters > 0.05;
-  const expHas = expAmt > 0.005;
-  if (!fuelHas && !expHas) return null;
-  const expPrefix = fuelHas ? "(**)" : "(*)";
-  const noteStyle: React.CSSProperties = {
-    fontFamily: fontMono,
-    fontSize: 8,
-    color: tokens.inkDim,
-    paddingLeft: 16,
-    marginTop: 4,
-    fontStyle: "italic",
-  };
-  return (
-    <div style={{ marginTop: 6 }}>
-      {fuelHas && (
-        <div style={noteStyle}>
-          {"(*) "}
-          {fuelCount} tankbeurt{fuelCount !== 1 ? "en" : ""} ({fmtL(fuelLiters)} L){" "}
-          {t("settlement.settled_outside_note")}
-        </div>
-      )}
-      {expHas && (
-        <div style={noteStyle}>
-          {expPrefix} {expCount} kost{expCount !== 1 ? "en" : ""} ({fmtMoney(expAmt)}){" "}
-          {t("settlement.settled_outside_note")}
-        </div>
-      )}
-    </div>
-  );
 }
 
 function SectionLabel({
@@ -602,7 +560,8 @@ function MemberCard({
       personFullName,
       crossRows,
       alreadyPaid,
-      t: (key: string) => t(key as Parameters<typeof t>[0]),
+      // The message goes to the member, so it does not follow the language of the sender.
+      t: getTranslator("nl"),
     }).replace(
       "Je overzicht: ",
       `Je overzicht: ${typeof window !== "undefined" ? window.location.origin : ""}`
@@ -712,7 +671,7 @@ function MemberCard({
             personBankAccount,
             crossRows,
             alreadyPaid,
-            t: (key: string) => t(key as Parameters<typeof t>[0]),
+            t,
           }).map((line, i) => renderLineJsx(line, i))}
 
           {/* Transfer direction */}
@@ -727,8 +686,8 @@ function MemberCard({
               }}
             >
               {net > 0
-                ? `coöp (${bankAccount}) → ${m.person_name}`
-                : `${m.person_name} → coöp (${bankAccount})`}
+                ? `${t("settlement.coop")} (${bankAccount}) → ${m.person_name}`
+                : `${m.person_name} → ${t("settlement.coop")} (${bankAccount})`}
             </div>
           )}
 
@@ -756,6 +715,7 @@ function MemberCard({
   );
 }
 
+// The downloaded report is in Dutch, whatever the language of the screen.
 function generateSettlementMd(data: import("@/types").SettlementResult, year: number): string {
   const fmt = (n: number) =>
     n.toLocaleString("nl-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

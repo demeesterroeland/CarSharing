@@ -320,14 +320,14 @@ function CarAccordion({
             <Toggle value={activeLocal} onChange={setActiveLocal} />
           </div>
           <div style={{ marginBottom: 12 }}>
-            <label style={labelStyle}>Eigenaar (persoon)</label>
+            <label style={labelStyle}>{t("form.owner_person")}</label>
             {me?.isAdmin ? (
               <select
                 value={ownerPersonId ?? ""}
                 onChange={(e) => setOwnerPersonId(e.target.value ? Number(e.target.value) : null)}
                 style={inputStyle}
               >
-                <option value="">— geen —</option>
+                <option value="">{t("form.owner_none")}</option>
                 {people.map((p) => (
                   <option key={p.id} value={p.id}>
                     {displayName(p)}
@@ -568,14 +568,14 @@ function AddCarForm({ onBack }: { onBack: () => void }) {
           />
         </div>
         <div style={{ marginBottom: 16 }}>
-          <label style={labelStyle}>Eigenaar (persoon)</label>
+          <label style={labelStyle}>{t("form.owner_person")}</label>
           {me?.isAdmin ? (
             <select
               value={ownerPersonId ?? ""}
               onChange={(e) => setOwnerPersonId(e.target.value ? Number(e.target.value) : null)}
               style={inputStyle}
             >
-              <option value="">— geen —</option>
+              <option value="">{t("form.owner_none")}</option>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
                   {displayName(p)}
@@ -615,6 +615,7 @@ function priceForYear(
 }
 
 // ── Helper: generate markdown report for a car/year ───────────
+// In Dutch, whatever the language of the screen.
 function generateCarDetailMd(car: CarPnL, year: number): string {
   const fmt = (n: number) =>
     n.toLocaleString("nl-BE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -805,7 +806,7 @@ function OwnerFleet() {
         <div style={{ padding: 16 }}>
           {yearSelector}
           <div style={{ fontFamily: fontMono, fontSize: 11, color: tokens.inkDim }}>
-            geen data voor dit jaar
+            {t("settlement.no_data", { year })}
           </div>
         </div>
       );
@@ -844,7 +845,7 @@ function OwnerFleet() {
           </button>
           <button
             onClick={handleDownload}
-            title="Download als .md"
+            title={t("settlement.download")}
             style={{
               position: "absolute",
               right: 0,

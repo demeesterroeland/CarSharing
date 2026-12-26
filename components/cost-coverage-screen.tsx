@@ -42,6 +42,7 @@ function ZoneBar({
   fuelCoverThreshold: number;
   currentPrice: number;
 }) {
+  const t = useT();
   const maxPrice = Math.max(fuelCoverThreshold * 1.4, currentPrice * 1.2, 0.01);
 
   const pct = (v: number) => `${Math.min(100, Math.max(0, (v / maxPrice) * 100)).toFixed(1)}%`;
@@ -105,9 +106,15 @@ function ZoneBar({
         }}
       >
         <span>0</span>
-        <span>€{fuelThreshold.toFixed(2)} brandstof</span>
-        <span>€{expenseThreshold.toFixed(2)} kosten</span>
-        <span>€{fuelCoverThreshold.toFixed(2)} brandstof+</span>
+        <span>
+          €{fuelThreshold.toFixed(2)} {t("settlement.breakdown_fuel").toLowerCase()}
+        </span>
+        <span>
+          €{expenseThreshold.toFixed(2)} {t("settlement.breakdown_costs").toLowerCase()}
+        </span>
+        <span>
+          €{fuelCoverThreshold.toFixed(2)} {t("settlement.breakdown_fuel").toLowerCase()}+
+        </span>
       </div>
     </div>
   );

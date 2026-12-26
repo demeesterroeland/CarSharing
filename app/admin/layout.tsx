@@ -1,6 +1,7 @@
 "use client";
 import { useT } from "@/components/locale-provider";
 import { PageHeader, TITLE_BAR_HEIGHT } from "@/components/page-header";
+import { useCurrentYear } from "@/hooks/use-current-year";
 import { useMe } from "@/hooks/use-me";
 import { fontMono, tokens } from "@/lib/theme-tokens";
 import Link from "next/link";
@@ -10,19 +11,24 @@ import { useInboxCount } from "./_shared";
 
 const OWNER_PAGES = ["/admin", "/admin/settlement", "/admin/vehicles"];
 
-function SubNav() {
+// Requests the data behind the count, so only render this for someone with access.
+function InboxLabel() {
+  const t = useT();
+  const { count, isLoading } = useInboxCount();
+  if (isLoading) return <>{t("admin.sub_inbox")} (—)</>;
+  return <>{t("admin.sub_inbox") + (count > 0 ? ` (${count})` : "")}</>;
+}
+
+function SubNav({ hasAccess }: { hasAccess: boolean }) {
   const t = useT();
   const pathname = usePathname();
   const { data: me } = useMe();
-  const { count: inboxCount, isLoading: isInboxLoading } = useInboxCount();
-  const year = new Date().getFullYear();
+  const year = useCurrentYear();
 
   const ALL_PAGES = [
     {
       href: "/admin",
-      label: isInboxLoading
-        ? t("admin.sub_inbox") + " (—)"
-        : t("admin.sub_inbox") + (inboxCount > 0 ? ` (${inboxCount})` : ""),
+      label: hasAccess ? <InboxLabel /> : `${t("admin.sub_inbox")} (—)`,
     },
     { href: "/admin/vehicles", label: t("admin.sub_cars") },
     { href: "/admin/members", label: t("admin.sub_members") },
@@ -81,29 +87,30 @@ function SubNav() {
   );
 }
 
-// The /admin area is for admins and car owners only. Bounce everyone else to the
-// dashboard — including an admin cloaked as a plain member, whose useMe reflects
-// the cloaked (non-admin, non-owner) identity (#179). Page-level data APIs already
-// enforce this server-side; this stops the shells/chrome from rendering at all.
-function AdminAccessGuard() {
-  const { data: me, isFetched } = useMe();
-  const router = useRouter();
-  useEffect(() => {
-    if (isFetched && me && !me.isAdmin && !me.isOwner) {
-      router.replace("/");
-    }
-  }, [isFetched, me, router]);
-  return null;
-}
-
+// The /admin area is for admins and car owners only. Everyone else goes to the dashboard,
+// including an admin cloaked as a plain member, whose useMe reflects the cloaked identity
+// (#179). The data APIs enforce this too; the page is only rendered once access is known, so
+// it does not request data the server refuses (#410).
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  const { data: me, failureCount } = useMe();
+  const router = useRouter();
+  const refused = !!me && !me.isAdmin && !me.isOwner;
+  // If we can't find out who this is (server restarting), show the page and let the APIs decide.
+  const unknown = me === undefined && failureCount > 0;
+  const hasAccess = (!!me && !refused) || unknown;
+
+  useEffect(() => {
+    if (refused) router.replace("/");
+  }, [refused, router]);
+
   return (
     <div style={{ background: tokens.paperDeep, minHeight: "100dvh", paddingBottom: 80 }}>
-      <AdminAccessGuard />
-      <Suspense>
-        <SubNav />
-      </Suspense>
-      {children}
+      {!refused && (
+        <Suspense>
+          <SubNav hasAccess={hasAccess} />
+        </Suspense>
+      )}
+      {hasAccess && children}
     </div>
   );
 }

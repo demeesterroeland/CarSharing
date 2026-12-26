@@ -16,6 +16,7 @@ export function FuelCard({ fuel, onClick }: FuelCardProps) {
   const { locale } = useLocale();
   const { theme } = useTheme();
   const mono = theme === "mono";
+  const location = fuel.location ?? fuel.gps_coords;
 
   return (
     <button
@@ -53,7 +54,7 @@ export function FuelCard({ fuel, onClick }: FuelCardProps) {
           }}
         >
           {fuel.liters.toFixed(1)}L {t("fuel.card_refueled")}
-          {fuel.location ? ` · ${fuel.location}` : ""}
+          {location ? ` · ${location}` : ""}
           {fuel.id < 0 && <PendingBadge />}
         </div>
         <div
